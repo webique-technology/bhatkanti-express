@@ -1,0 +1,367 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Award, Car, CheckCircle2, Compass, Crown, Layers, MapPin } from 'lucide-react';
+import { Breadcrumbs } from '../components/Breadcrumbs';
+import { SectionWave } from '../components/SectionWaves';
+import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS, SUBSCRIPTION_TIER_RANK } from '../data/businesses';
+import { UI } from '../data/i18n';
+import { IMAGES } from '../data/images';
+import { REGIONS } from '../data/regionsAndCategories';
+import type { Language, RegionId, TravelSubCategory } from '../types/content';
+
+interface TravelServicesPageProps {
+  lang: Language;
+  initialMode?: 'all' | 'packages';
+  initialSub?: string;
+  onNavigate: (subpath: string) => void;
+}
+
+type TravelFilter = 'all' | 'packages-only' | TravelSubCategory;
+
+export const TRAVEL_SEO_FAQS = {
+  mr: [
+    {
+      q: 'भटकंती एक्सप्रेस स्वतः टूर पॅकेज किंवा टॅक्सी सेवा चालवते का?',
+      a: 'नाही. भटकंती एक्सप्रेस स्वतः टूर ऑपरेटर किंवा कॅब एजन्सी नाही. आम्ही प्रवाशांना महाराष्ट्रातील स्वतंत्र नोंदणीकृत टॅक्सी सेवा व टूर ऑपरेटर्स शोधण्यासाठी माहितीपूर्ण व्यासपीठ देतो.',
+    },
+    {
+      q: 'टूर्स आणि ट्रॅव्हल्सच्या पानावर कोणती वाहने उपलब्ध आहेत हे कसे कळेल?',
+      a: 'प्रत्येक ट्रॅव्हल ऑपरेटरच्या तपशील पृष्ठावर उपलब्ध वाहनांची यादी (सेडान, एर्टिगा/इनोव्हा एसयूव्ही, टेम्पो ट्रॅव्हलर), आसन क्षमता आणि थेट चौकशी फॉर्म दिसतो.',
+    },
+  ],
+  hi: [
+    {
+      q: 'क्या भटकंती एक्सप्रेस स्वयं टूर पैकेज या टैक्सी सेवा संचालित करता है?',
+      a: 'नहीं। भटकंती एक्सप्रेस कोई ट्रैवल एजेंसी या टूर ऑपरेटर नहीं है। हम यात्रियों को महाराष्ट्र के स्वतंत्र कैब व टूर ऑपरेटरों से सीधे जुड़ने का मंच प्रदान करते हैं।',
+    },
+    {
+      q: 'यात्रा के लिए कौन-कौन से वाहन उपलब्ध हैं, यह कैसे देखें?',
+      a: 'प्रत्येक ट्रैवल प्रोफाइल पर उपलब्ध वाहनों की सूची (सेडान, अर्टिगा/इनोवा एसयूवी, टेम्पो ट्रैवलर), सीटिंग क्षमता और विस्तृत पूछताछ फॉर्म दिया जाता है।',
+    },
+  ],
+  en: [
+    {
+      q: 'Does Bhatkanti Express operate tours, cabs, or travel packages?',
+      a: 'No. Bhatkanti Express is a Maharashtra travel information and independent business discovery platform with zero booking commission.',
+    },
+    {
+      q: 'Can I see available vehicles before sending a travel enquiry?',
+      a: 'Yes. Travel listing pages display available vehicle types (AC Sedan, Innova SUV, Tempo Traveller), seating capacity, and direct route enquiry forms.',
+    },
+  ],
+};
+
+const COPY = {
+  mr: {
+    kicker: 'टूर्स आणि ट्रॅव्हल्स',
+    titleAll: 'महाराष्ट्रातील टूर्स, ट्रॅव्हल्स आणि कॅब सेवा',
+    titlePackages: 'महाराष्ट्र टूर पॅकेजेस',
+    subtitle: 'उपलब्ध वाहने, सेवा आणि लोकेशननुसार स्वतंत्र ट्रॅव्हल व टॅक्सी सेवा शोधा.',
+    tabs: {
+      all: 'सर्व सेवा',
+      'local-taxi': 'लोकल टॅक्सी',
+      'outstation-cab': 'आंतरशहर कॅब्स',
+      'packages-only': 'टूर पॅकेजेस',
+      'heritage-package': 'वारसा पॅकेज',
+      'coastal-package': 'कोकण पॅकेज',
+    } as Record<TravelFilter, string>,
+    regionFilter: 'विभाग',
+    allRegions: 'सर्व विभाग',
+    viewDetails: 'तपशील पहा',
+  },
+  hi: {
+    kicker: 'टूर्स और ट्रैवल्स',
+    titleAll: 'महाराष्ट्र के टूर्स, ट्रैवल्स और कैब सेवाएं',
+    titlePackages: 'महाराष्ट्र टूर पैकेज',
+    subtitle: 'उपलब्ध वाहन प्रकार, सेवा और लोकेशन के अनुसार स्वतंत्र ट्रैवल सेवाएं खोजें।',
+    tabs: {
+      all: 'सभी सेवाएं',
+      'local-taxi': 'लोकल टैक्सी',
+      'outstation-cab': 'आउटस्टेशन कैब',
+      'packages-only': 'टूर पैकेज',
+      'heritage-package': 'विरासत पैकेज',
+      'coastal-package': 'कोंकण पैकेज',
+    } as Record<TravelFilter, string>,
+    regionFilter: 'क्षेत्र',
+    allRegions: 'सभी क्षेत्र',
+    viewDetails: 'विवरण देखें',
+  },
+  en: {
+    kicker: 'Tours & Travels',
+    titleAll: 'Maharashtra Tours, Travels & Cab Services',
+    titlePackages: 'Maharashtra Tour Packages',
+    subtitle: 'Browse independent travel operators by vehicle type, service, and location.',
+    tabs: {
+      all: 'All Services',
+      'local-taxi': 'Local Taxi',
+      'outstation-cab': 'Outstation Cabs',
+      'packages-only': 'Tour Packages',
+      'heritage-package': 'Heritage Tours',
+      'coastal-package': 'Coastal Tours',
+    } as Record<TravelFilter, string>,
+    regionFilter: 'Region',
+    allRegions: 'All Regions',
+    viewDetails: 'View Details',
+  },
+};
+
+const VALID_TRAVEL_SUBS: TravelFilter[] = [
+  'all',
+  'local-taxi',
+  'outstation-cab',
+  'packages-only',
+  'heritage-package',
+  'coastal-package',
+];
+
+export function TravelServicesPage({
+  lang,
+  initialMode = 'all',
+  initialSub,
+  onNavigate,
+}: TravelServicesPageProps) {
+  const t = UI[lang];
+  const copy = COPY[lang];
+
+  const resolveInitialFilter = (): TravelFilter => {
+    if (initialSub && VALID_TRAVEL_SUBS.includes(initialSub as TravelFilter)) {
+      return initialSub as TravelFilter;
+    }
+    return initialMode === 'packages' ? 'packages-only' : 'all';
+  };
+
+  const [activeSub, setActiveSub] = useState<TravelFilter>(resolveInitialFilter);
+  const [selectedRegion, setSelectedRegion] = useState<'all' | RegionId>('all');
+
+  useEffect(() => {
+    setActiveSub(resolveInitialFilter());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialMode, initialSub]);
+
+  const travelListings = useMemo(
+    () =>
+      DEMO_BUSINESSES.filter((b) => b.domain === 'travel').sort(
+        (a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier],
+      ),
+    [],
+  );
+
+  const filtered = useMemo(() => {
+    return travelListings.filter((item) => {
+      const subOk =
+        activeSub === 'all' ||
+        (activeSub === 'packages-only' && item.category === 'tour-packages') ||
+        item.subCategory === activeSub;
+      const regOk = selectedRegion === 'all' || item.region === selectedRegion;
+      return subOk && regOk;
+    });
+  }, [travelListings, activeSub, selectedRegion]);
+
+  const availableRegions = useMemo(() => {
+    const ids = new Set(travelListings.map((s) => s.region));
+    return REGIONS.filter((r) => ids.has(r.id));
+  }, [travelListings]);
+
+  const breadcrumbs = [
+    { label: t.nav.home, subpath: '/' },
+    { label: initialMode === 'packages' ? copy.titlePackages : copy.kicker },
+  ];
+
+  return (
+    <div className="bg-white">
+      {/* Monsoon Teal Hero */}
+      <section className="relative bg-monsoon-950 bg-topo-dark text-white overflow-hidden">
+        <img
+          src={IMAGES.sahyadriFort}
+          alt={copy.titleAll}
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-24"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-monsoon-950/95 via-monsoon-950/85 to-sahyadri-950/85" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 space-y-5">
+          <Breadcrumbs items={breadcrumbs} lang={lang} onNavigate={onNavigate} tone="dark" />
+          <div className="max-w-3xl space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-ochre-400">
+              {initialMode === 'packages' ? <Compass className="w-4 h-4" /> : <Car className="w-4 h-4" />}
+              <span>{copy.kicker}</span>
+            </div>
+            <h1 className="font-editorial text-4xl sm:text-5xl font-bold leading-tight">
+              {initialMode === 'packages' ? copy.titlePackages : copy.titleAll}
+            </h1>
+            <p className="text-base sm:text-lg text-white/85 leading-relaxed">{copy.subtitle}</p>
+          </div>
+        </div>
+      </section>
+
+      <SectionWave fillClass="fill-white" bgClass="bg-monsoon-950" variant="ridge" className="-mt-1" />
+
+      {/* Main Content */}
+      <section className="py-10 sm:py-14 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* Sub-Category Tabs & Region Select */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-paper-200">
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={copy.titleAll}>
+              {VALID_TRAVEL_SUBS.map((sub) => {
+                const active = activeSub === sub;
+                return (
+                  <button
+                    key={sub}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveSub(sub)}
+                    className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-monsoon-900 text-white shadow-xs'
+                        : 'bg-paper-50 text-ink-700 border border-paper-200 hover:border-monsoon-900 hover:text-monsoon-900'
+                    }`}
+                  >
+                    {copy.tabs[sub]}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <label htmlFor="travel-region-filter" className="text-xs font-semibold text-ink-600 whitespace-nowrap">
+                {copy.regionFilter}:
+              </label>
+              <select
+                id="travel-region-filter"
+                value={selectedRegion}
+                onChange={(e) => setSelectedRegion(e.target.value as 'all' | RegionId)}
+                className="px-3.5 py-2 rounded-lg border border-paper-200 bg-white text-sm text-ink-900 focus:outline-none focus:border-sahyadri-800"
+              >
+                <option value="all">{copy.allRegions}</option>
+                {availableRegions.map((reg) => (
+                  <option key={reg.id} value={reg.id}>
+                    {reg.name[lang]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Streamlined Tour Cards: Image, Title, Vehicle Type, Service, Location, Detail Btn */}
+          {filtered.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {filtered.map((svc) => (
+                <article
+                  key={svc.id}
+                  className="group rounded-2xl overflow-hidden border border-paper-200 bg-white shadow-xs hover:shadow-xl card-hover-lift flex flex-col justify-between"
+                >
+                  <div>
+                    {/* 1. Clean Image (No overlays/badges) */}
+                    <a
+                      href={`/${lang}/businesses/${svc.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/businesses/${svc.slug}`);
+                      }}
+                      className="relative aspect-[16/10] overflow-hidden bg-paper-200 block"
+                    >
+                      <img
+                        src={svc.coverImage}
+                        alt={svc.name[lang]}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-106"
+                      />
+                    </a>
+
+                    <div className="p-6 space-y-3.5">
+                      {/* Chosen Subscription Package Label */}
+                      <p
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                          svc.planTier === 'premium'
+                            ? 'text-terracotta-700'
+                            : svc.planTier === 'standard'
+                              ? 'text-sahyadri-800'
+                              : 'text-ink-500'
+                        }`}
+                      >
+                        {svc.planTier === 'premium' ? (
+                          <Crown className="w-3.5 h-3.5 text-ochre-500" aria-hidden="true" />
+                        ) : svc.planTier === 'standard' ? (
+                          <Award className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
+                        ) : (
+                          <Layers className="w-3.5 h-3.5 text-ink-500" aria-hidden="true" />
+                        )}
+                        <span>{SUBSCRIPTION_TIER_LABELS[svc.planTier][lang]}</span>
+                      </p>
+
+                      {/* 2. Title */}
+                      <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-sahyadri-800 transition-colors leading-snug">
+                        <a
+                          href={`/${lang}/businesses/${svc.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/businesses/${svc.slug}`);
+                          }}
+                        >
+                          {svc.name[lang]}
+                        </a>
+                      </h2>
+
+                      {/* 3. Vehicle Type */}
+                      {svc.availableVehicles && svc.availableVehicles.length > 0 && (
+                        <p className="text-xs sm:text-sm font-semibold text-sahyadri-900 flex items-start gap-2">
+                          <Car className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{svc.availableVehicles.map((v) => v.category[lang]).join(' · ')}</span>
+                        </p>
+                      )}
+
+                      {/* 4. Service */}
+                      {svc.services[0] && (
+                        <p className="text-xs sm:text-sm text-ink-600 leading-relaxed flex items-start gap-2 line-clamp-2">
+                          <CheckCircle2 className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{svc.services[0][lang]}</span>
+                        </p>
+                      )}
+
+                      {/* 5. Location */}
+                      <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" aria-hidden="true" />
+                        <span>{svc.location[lang]}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 6. Detail Page Button */}
+                  <div className="px-6 pb-6">
+                    <a
+                      href={`/${lang}/businesses/${svc.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/businesses/${svc.slug}`);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sahyadri-800 text-white text-sm font-bold hover:bg-terracotta-600 transition-colors"
+                    >
+                      <span>{copy.viewDetails}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="p-10 rounded-2xl bg-paper-50 border border-paper-200 text-center space-y-3">
+              <p className="text-ink-700">{t.common.noResults}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSub('all');
+                  setSelectedRegion('all');
+                }}
+                className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
+              >
+                {t.common.resetFilters}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

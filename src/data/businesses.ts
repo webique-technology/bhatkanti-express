@@ -1,0 +1,1087 @@
+import { IMAGES } from './images';
+import type { BusinessListing, InstagramReel, SubscriptionPlan } from '../types/content';
+
+export const DEMO_BUSINESSES: BusinessListing[] = [
+  // =========================================================================
+  // STAYS: HOTELS, RESORTS & HOMESTAYS (STRICTLY DEMO / SAMPLE PREVIEWS)
+  // =========================================================================
+  {
+    id: 'DEMO-STAY-001',
+    slug: 'demo-sahyadri-courtyard-homestay-igatpuri',
+    isDemo: true,
+    domain: 'stay',
+    subCategory: 'homestay',
+    name: {
+      mr: 'सह्याद्री कोर्टयार्ड होमस्टे (नमुना नोंद)',
+      hi: 'सह्याद्रि कोर्टयार्ड होमस्टे (नमूना प्रविष्टि)',
+      en: 'Sahyadri Courtyard Homestay (Demo Listing)',
+    },
+    category: 'homestays',
+    region: 'north-maharashtra',
+    location: {
+      mr: 'इगतपुरी परिसर, जि. नाशिक',
+      hi: 'इगतपुरी क्षेत्र, जिला नाशिक',
+      en: 'Igatpuri Area, Nashik District',
+    },
+    planTier: 'premium',
+    coverImage: IMAGES.myanmarGate,
+    galleryImages: [
+      {
+        src: IMAGES.myanmarGate,
+        caption: { mr: 'इगतपुरी परिसरातील निसर्गरम्य परिसर (नमुना दृश्य)', hi: 'इगतपुरी क्षेत्र की प्राकृतिक झलक (नमूना)', en: 'Surrounding misty hills of Igatpuri (Sample context)' },
+      },
+      {
+        src: IMAGES.sahyadriWaterfall,
+        caption: { mr: 'पावसाळ्यातील जवळील सह्याद्री परिसर (नमुना)', hi: 'मानसून में आसपास की सह्याद्रि वादियाँ (नमूना)', en: 'Monsoon valleys nearby in the Igatpuri belt (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'पावसाळी इगतपुरी व सह्याद्री परिसरातील स्वतंत्र होमस्टे प्रोफाइल कशी दिसेल याचे प्रात्यक्षिक.',
+      hi: 'इगतपुरी व सह्याद्रि क्षेत्र में स्वतंत्र होमस्टे प्रोफाइल की प्रस्तुति का नमूना।',
+      en: 'Sample profile illustrating how an independent monsoon-hill homestay will present rooms, meals, and direct enquiries.',
+    },
+    description: {
+      mr: 'ही केवळ नमुना होमस्टे प्रोफाइल आहे. प्रत्यक्ष सदस्यत्व नोंदणीनंतर स्वतंत्र मालक त्यांच्या स्वतःच्या खोल्यांचे फोटो, घरगुती भोजनाची माहिती आणि थेट संपर्क येथे प्रकाशित करतील.',
+      hi: 'यह केवल एक नमूना होमस्टे प्रोफाइल है। वास्तविक सदस्यता के बाद स्वामी स्वयं विवरण और संपर्क साझा करेंगे।',
+      en: 'Demonstration stay profile only. When directory onboarding opens, independent homestay owners will publish verified room photos, meal options, and direct phone/WhatsApp links.',
+    },
+    services: [
+      { mr: 'कुटुंबासाठी शांत खोल्या (नमुना)', hi: 'परिवार के लिए शांत कमरे (नमूना)', en: 'Family-friendly quiet rooms (Sample)' },
+      { mr: 'स्थानिक महाराष्ट्रीयन घरगुती जेवण (नमुना)', hi: 'स्थानीय महाराष्ट्रीयन भोजन (नमूना)', en: 'Home-style regional meals on prior request (Sample)' },
+      { mr: 'खाजगी वाहन पार्किंग (नमुना)', hi: 'निजी वाहन पार्किंग (नमूना)', en: 'Private vehicle parking (Sample)' },
+    ],
+    highlights: [
+      { mr: 'इगतपुरी स्टेशनजवळ (नमुना अंतर)', hi: 'इगतपुरी स्टेशन के निकट (नमूना)', en: 'Near Igatpuri corridor (Sample)' },
+      { mr: '०% बुकिंग कमिशन', hi: '०% बुकिंग कमीशन', en: '0% platform booking commission' },
+    ],
+    checkInOut: {
+      mr: 'चेक-इन: दुपारी १२:०० · चेक-आउट: सकाळी ११:०० (नमुना वेळ)',
+      hi: 'चेक-इन: दोपहर १२:०० · चेक-आउट: सुबह ११:०० (नमूना)',
+      en: 'Check-in: 12:00 PM · Check-out: 11:00 AM (Sample timing)',
+    },
+    propertyAmenities: [
+      { mr: 'मोफत खाजगी पार्किंग', hi: 'निःशुल्क पार्किंग', en: 'Free private parking' },
+      { mr: 'गरम पाणी व पॉवर बॅकअप', hi: 'गर्म पानी व पावर बैकअप', en: 'Hot water & power backup' },
+      { mr: 'मोकळे अंगण व डोंगर दृश्य', hi: 'खुला आँगन व पर्वत दृश्य', en: 'Open courtyard & hill view' },
+      { mr: 'घरगुती शाकाहारी भोजन (आगाऊ विनंतीवर)', hi: 'घरेलू शाकाहारी भोजन', en: 'Home-cooked veg meals on request' },
+    ],
+    roomTypes: [
+      {
+        id: 'room-courtyard-deluxe',
+        name: { mr: 'कोर्टयार्ड डिलक्स खोली (नमुना)', hi: 'कोर्टयार्ड डीलक्स रूम (नमूना)', en: 'Courtyard Deluxe Room (Sample)' },
+        bedType: { mr: '१ किंग साईझ बेड', hi: '१ किंग साइज़ बेड', en: '1 King Size Bed' },
+        maxGuests: { mr: '२ प्रौढ + १ लहान मूल', hi: '२ वयस्क + १ बच्चा', en: '2 Adults + 1 Child' },
+        acType: { mr: 'एसी / नॉन-एसी पर्याय', hi: 'एसी / नॉन-एसी विकल्प', en: 'AC / Non-AC Option' },
+        viewOrSize: { mr: 'बाग व सह्याद्री डोंगर दृश्य · २६० चौ.फूट', hi: 'गार्डन व पहाड़ दृश्य · २६० वर्ग फुट', en: 'Garden & Hill View · 260 sq.ft' },
+        mealPlan: { mr: 'नाश्ता पर्याय उपलब्ध (नमुना)', hi: 'नाश्ता विकल्प उपलब्ध (नमूना)', en: 'Breakfast option available (Sample)' },
+        amenities: [
+          { mr: 'संलग्न स्वच्छतागृह', hi: 'अटैच्ड बाथरूम', en: 'Attached bathroom' },
+          { mr: 'वाय-फाय व बाल्कनी', hi: 'वाई-फाई व बालकनी', en: 'Wi-Fi & sit-out balcony' },
+        ],
+        sampleRateNote: { mr: 'नमुना दर: थेट मालकाकडून निश्चित', hi: 'नमूना: सीधे स्वामी से पुष्टि', en: 'Sample tier — confirm live tariff directly' },
+      },
+      {
+        id: 'room-family-veranda',
+        name: { mr: 'फॅमिली व्हरांडा सूट (नमुना)', hi: 'फैमिली बरामदा सुइट (नमूना)', en: 'Family Veranda Suite (Sample)' },
+        bedType: { mr: '२ डबल बेड', hi: '२ डबल बेड', en: '2 Double Beds' },
+        maxGuests: { mr: '४ ते ५ पाहुणे', hi: '४ से ५ अतिथि', en: '4 to 5 Guests' },
+        acType: { mr: 'पूर्ण एसी (AC)', hi: 'पूर्ण एसी (AC)', en: 'Air Conditioned (AC)' },
+        viewOrSize: { mr: 'खाजगी व्हरांडा · ४२० चौ.फूट', hi: 'निजी बरामदा · ४२० वर्ग फुट', en: 'Private Veranda · 420 sq.ft' },
+        mealPlan: { mr: 'सकाळचा नाश्ता व पारंपरिक थाळी पर्याय', hi: 'नाश्ता व पारंपरिक थाली विकल्प', en: 'Breakfast & regional thali option' },
+        amenities: [
+          { mr: 'कुटुंबासाठी प्रशस्त बैठक', hi: 'परिवार हेतु बैठक क्षेत्र', en: 'Family seating area' },
+          { mr: '२४ तास गरम पाणी', hi: '२४ घंटे गर्म पानी', en: '24-hour hot water' },
+        ],
+        sampleRateNote: { mr: 'नमुना दर: हंगामानुसार बदल', hi: 'नमूना: मौसम के अनुसार दरें', en: 'Sample tier — seasonal owner tariff' },
+      },
+    ],
+    policiesNote: {
+      mr: 'ओळखपत्र (आधार/पॅन) चेक-इन वेळी आवश्यक. प्रत्यक्ष नियम व रद्द करण्याच्या अटी मालकाशी थेट निश्चित कराव्यात.',
+      hi: 'चेक-इन के समय वैध पहचान पत्र आवश्यक। वास्तविक नियम सीधे मेजबान से पुष्टि करें।',
+      en: 'Valid government ID required at check-in. Confirm actual house rules and cancellation terms directly with the independent host.',
+    },
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_sahyadri_stay',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष दर व उपलब्धता मालकाशी थेट बोलून निश्चित केली जाईल.',
+      hi: 'नमूना प्रविष्टि — वास्तविक दरें सीधे स्वामी से पूछी जाएंगी।',
+      en: 'Demo listing — actual tariffs and check-in rules are confirmed directly with the independent owner.',
+    },
+  },
+  {
+    id: 'DEMO-STAY-002',
+    slug: 'demo-godavari-heritage-retreat-nashik',
+    isDemo: true,
+    domain: 'stay',
+    subCategory: 'heritage-hotel',
+    name: {
+      mr: 'गोदावरी हेरिटेज हॉटेल, नाशिक (नमुना नोंद)',
+      hi: 'गोदावरी हेरिटेज होटल, नाशिक (नमूना प्रविष्टि)',
+      en: 'Godavari Heritage Hotel, Nashik (Demo Listing)',
+    },
+    category: 'hotels-resorts',
+    region: 'north-maharashtra',
+    location: {
+      mr: 'पंचवटी – मध्य नाशिक परिसर, महाराष्ट्र',
+      hi: 'पंचवटी – मध्य नाशिक क्षेत्र, महाराष्ट्र',
+      en: 'Panchavati – Central Nashik Area, Maharashtra',
+    },
+    planTier: 'standard',
+    coverImage: IMAGES.panchavatiGhats,
+    galleryImages: [
+      {
+        src: IMAGES.panchavatiGhats,
+        caption: { mr: 'पंचवटी गोदावरी घाट परिसर (नमुना संदर्भ)', hi: 'पंचवटी गोदावरी घाट क्षेत्र (नमूना संदर्भ)', en: 'Panchavati riverfront neighborhood context (Sample)' },
+      },
+      {
+        src: IMAGES.pandavleniCaves,
+        caption: { mr: 'नाशिक शहर व पांडवलेणी परिसर (नमुना)', hi: 'नाशिक शहर व पांडवलेणी क्षेत्र (नमूना)', en: 'Easy city access toward Pandavleni & Trimbak Road (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'पंचवटी, त्र्यंबकेश्वर व सिन्नर भेटीसाठी येणाऱ्या कुटुंबांकरिता शहर हॉटेल प्रोफाइलचा नमुना.',
+      hi: 'पंचवटी और त्र्यंबकेश्वर यात्रियों के लिए शहर के होटल प्रोफाइल का नमूना।',
+      en: 'Sample city-hotel profile tailored for families visiting Panchavati, Trimbakeshwar, and Sinnar.',
+    },
+    description: {
+      mr: 'ही नमुना हॉटेल नोंद आहे. भविष्यातील निर्देशिकेत स्वतंत्र हॉटेल्स त्यांच्या खोल्यांचे प्रकार, चेक-इन वेळा आणि थेट चौकशी सुविधा येथे देतील.',
+      hi: 'यह एक नमूना होटल सूची है। भविष्य में पंजीकृत होटल अपनी वास्तविक सुविधाएँ स्वयं साझा करेंगे।',
+      en: 'Sample listing illustrating how independent city hotels in Nashik will display facilities, parking, and direct reservation enquiries without commission fees.',
+    },
+    services: [
+      { mr: 'एसी आणि कुटुंब खोल्या (नमुना)', hi: 'एसी और फैमिली कमरे (नमूना)', en: 'AC & family rooms (Sample)' },
+      { mr: 'ज्येष्ठ नागरिकांसाठी लिफ्ट व सोयीस्कर प्रवेश (नमुना)', hi: 'वरिष्ठ नागरिकों के लिए सुगम प्रवेश (नमूना)', en: 'Senior-friendly elevator access (Sample)' },
+      { mr: 'स्थानिक प्रवास मार्गदर्शक माहिती डेस्क (नमुना)', hi: 'स्थानीय यात्रा सूचना डेस्क (नमूना)', en: 'Local route information desk (Sample)' },
+    ],
+    highlights: [
+      { mr: 'गोदावरी घाटाजवळ (नमुना)', hi: 'गोदावरी घाट के निकट (नमूना)', en: 'Central Nashik heritage access (Sample)' },
+      { mr: 'थेट हॉटेलशी संपर्क', hi: 'होटल से सीधा संपर्क', en: 'Direct hotel contact' },
+    ],
+    checkInOut: {
+      mr: 'चेक-इन: दुपारी १२:०० · चेक-आउट: सकाळी ११:०० (नमुना)',
+      hi: 'चेक-इन: दोपहर १२:०० · चेक-आउट: सुबह ११:०० (नमूना)',
+      en: 'Check-in: 12:00 PM · Check-out: 11:00 AM (Sample)',
+    },
+    propertyAmenities: [
+      { mr: 'लिफ्ट सुविधा', hi: 'लिफ्ट सुविधा', en: 'Elevator access' },
+      { mr: 'तळमजला पार्किंग', hi: 'बेसमेंट पार्किंग', en: 'Covered parking' },
+      { mr: 'शाकाहारी डायनिंग हॉल', hi: 'शाकाहारी डाइनिंग हॉल', en: 'Pure veg dining hall' },
+    ],
+    roomTypes: [
+      {
+        id: 'room-executive-ac',
+        name: { mr: 'एक्झिक्युटिव्ह एसी रूम (नमुना)', hi: 'एग्जीक्यूटिव एसी रूम (नमूना)', en: 'Executive AC Room (Sample)' },
+        bedType: { mr: '१ क्वीन बेड', hi: '१ क्वीन बेड', en: '1 Queen Bed' },
+        maxGuests: { mr: '२ प्रौढ', hi: '२ वयस्क', en: '2 Adults' },
+        acType: { mr: 'एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        viewOrSize: { mr: 'शहर दृश्य · २४० चौ.फूट', hi: 'शहर दृश्य · २४० वर्ग फुट', en: 'City View · 240 sq.ft' },
+        mealPlan: { mr: 'केवळ खोली / नाश्ता पर्याय', hi: 'रूम ओनली / नाश्ता विकल्प', en: 'Room Only / Breakfast Option' },
+        amenities: [
+          { mr: 'टीव्ही व वाय-फाय', hi: 'टीवी व वाई-फाई', en: 'TV & Wi-Fi' },
+          { mr: 'चहा-कॉफी सुविधा', hi: 'चाय-कॉफी किट', en: 'Tea/coffee kettle' },
+        ],
+        sampleRateNote: { mr: 'नमुना — थेट हॉटेलशी संपर्क साधा', hi: 'नमूना — सीधे होटल से पूछें', en: 'Sample — confirm rates directly' },
+      },
+      {
+        id: 'room-pilgrim-family',
+        name: { mr: 'कुटुंब ट्रिपल बेड रूम (नमुना)', hi: 'फैमिली ट्रिपल बेड रूम (नमूना)', en: 'Family Triple Bed Room (Sample)' },
+        bedType: { mr: '१ डबल + १ सिंगल बेड', hi: '१ डबल + १ सिंगल बेड', en: '1 Double + 1 Single Bed' },
+        maxGuests: { mr: '३ ते ४ पाहुणे', hi: '३ से ४ अतिथि', en: '3 to 4 Guests' },
+        acType: { mr: 'एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        viewOrSize: { mr: '३२० चौ.फूट', hi: '३२० वर्ग फुट', en: '320 sq.ft' },
+        mealPlan: { mr: 'नाश्ता समाविष्ट पर्याय', hi: 'नाश्ता विकल्प', en: 'Optional breakfast plan' },
+        amenities: [
+          { mr: 'ज्येष्ठ नागरिकांसाठी लिफ्टजवळ', hi: 'लिफ्ट के निकट', en: 'Near elevator for seniors' },
+          { mr: 'इंटरकॉम व रूम सर्व्हिस', hi: 'इंटरकॉम व रूम सर्विस', en: 'Intercom & room service' },
+        ],
+        sampleRateNote: { mr: 'नमुना — प्रत्यक्ष दर लागू नाहीत', hi: 'नमूना — लाइव दरें नहीं', en: 'Sample — no live booking tariffs' },
+      },
+    ],
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_godavari_hotel',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — थेट हॉटेल व्यवस्थापनाकडून अद्ययावत दर तपासावेत.',
+      hi: 'नमूना — नवीनतम दरों के लिए सीधे होटल प्रबंधन से संपर्क करें।',
+      en: 'Demo listing — verify live room rates directly with the independent hotel.',
+    },
+  },
+  {
+    id: 'DEMO-STAY-003',
+    slug: 'demo-brahmagiri-valley-resort-trimbak',
+    isDemo: true,
+    domain: 'stay',
+    subCategory: 'sahyadri-resort',
+    name: {
+      mr: 'ब्रह्मगिरी व्हॅली रिसॉर्ट, त्र्यंबक रोड (नमुना नोंद)',
+      hi: 'ब्रह्मगिरि वैली रिसॉर्ट, त्र्यंबक रोड (नमूना प्रविष्टि)',
+      en: 'Brahmagiri Valley Resort, Trimbak Road (Demo Listing)',
+    },
+    category: 'hotels-resorts',
+    region: 'north-maharashtra',
+    location: {
+      mr: 'अंजनेरी – त्र्यंबकेश्वर मार्ग, जि. नाशिक',
+      hi: 'अंजनेरी – त्र्यंबकेश्वर मार्ग, जिला नाशिक',
+      en: 'Anjaneri – Trimbakeshwar Corridor, Nashik',
+    },
+    planTier: 'premium',
+    coverImage: IMAGES.anjaneriPlateau,
+    galleryImages: [
+      {
+        src: IMAGES.anjaneriPlateau,
+        caption: { mr: 'अंजनेरी व सह्याद्री डोंगररांगांचे दृश्य (नमुना)', hi: 'अंजनेरी व सह्याद्रि पहाड़ियों का दृश्य (नमूना)', en: 'Sahyadri valley landscape along Trimbak Road (Sample)' },
+      },
+      {
+        src: IMAGES.trimbakeshwarBrahmagiri,
+        caption: { mr: 'त्र्यंबकेश्वर परिसर (नमुना संदर्भ)', hi: 'त्र्यंबकेश्वर क्षेत्र (नमूना संदर्भ)', en: 'Proximity to Trimbakeshwar foothills (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'वीकेंड रिसॉर्ट आणि निसर्ग निवासासाठी स्वतंत्र व्यवसाय प्रोफाइलचा नमुना.',
+      hi: 'वीकेंड रिसॉर्ट और नेचर स्टे प्रोफाइल की रूपरेखा का नमूना।',
+      en: 'Sample nature-resort listing preview for properties along the scenic Anjaneri–Trimbakeshwar valley.',
+    },
+    description: {
+      mr: 'ही नमुना रिसॉर्ट नोंद आहे. भविष्यातील सदस्यत्व निर्देशिकेत सह्याद्री परिसरातील स्वतंत्र रिसॉर्ट्स येथे त्यांची अधिकृत माहिती देऊ शकतील.',
+      hi: 'यह एक नमूना रिसॉर्ट प्रविष्टि है। भविष्य में स्वतंत्र रिसॉर्ट अपनी वास्तविक जानकारी यहाँ सूचीबद्ध करेंगे।',
+      en: 'Sample showcase demonstrating how Sahyadri nature resorts will present cottages, gardens, and direct enquiries on Bhatkanti Express.',
+    },
+    services: [
+      { mr: 'निसर्गरम्य कॉटेजेस व मोकळे उद्यान (नमुना)', hi: 'प्रकृति कॉटेज और खुला उद्यान (नमूना)', en: 'Garden-view cottages & open lawns (Sample)' },
+      { mr: 'कुटुंब व समूह सहलींसाठी निवास (नमुना)', hi: 'परिवार और समूह आवास (नमूना)', en: 'Family & weekend group stays (Sample)' },
+    ],
+    highlights: [
+      { mr: 'अंजनेरी-त्र्यंबक महामार्ग (नमुना)', hi: 'अंजनेरी-त्र्यंबक रोड (नमूना)', en: 'Trimbak scenic corridor (Sample)' },
+      { mr: 'स्वतंत्र रिसॉर्ट मालक', hi: 'स्वतंत्र रिसॉर्ट स्वामी', en: 'Independent resort operator' },
+    ],
+    checkInOut: {
+      mr: 'चेक-इन: दुपारी १:०० · चेक-आउट: सकाळी ११:०० (नमुना)',
+      hi: 'चेक-इन: दोपहर १:०० · चेक-आउट: सुबह ११:०० (नमूना)',
+      en: 'Check-in: 1:00 PM · Check-out: 11:00 AM (Sample)',
+    },
+    propertyAmenities: [
+      { mr: 'मोकळे हिरवे लॉन व मुलांचे खेळण्याचे क्षेत्र', hi: 'खुला लॉन व बच्चों का क्षेत्र', en: 'Open lawns & kids play area' },
+      { mr: 'स्वतंत्र कॉटेज प्रवेश', hi: 'स्वतंत्र कॉटेज प्रवेश', en: 'Private cottage entry' },
+      { mr: 'इन-हाउस रेस्टॉरंट', hi: 'इन-हाउस रेस्तरां', en: 'In-house dining restaurant' },
+    ],
+    roomTypes: [
+      {
+        id: 'room-valley-cottage',
+        name: { mr: 'सह्याद्री व्हॅली कॉटेज (नमुना)', hi: 'सह्याद्रि वैली कॉटेज (नमूना)', en: 'Sahyadri Valley Cottage (Sample)' },
+        bedType: { mr: '१ किंग बेड + सोफा कम बेड', hi: '१ किंग बेड + सोफा बेड', en: '1 King Bed + Daybed' },
+        maxGuests: { mr: '३ पाहुणे', hi: '३ अतिथि', en: 'Up to 3 Guests' },
+        acType: { mr: 'पूर्ण एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        viewOrSize: { mr: 'दरी दृश्य बाल्कनी · ३८० चौ.फूट', hi: 'घाटी दृश्य · ३८० वर्ग फुट', en: 'Valley Balcony · 380 sq.ft' },
+        mealPlan: { mr: 'नाश्ता व रात्रीचे जेवण पर्याय', hi: 'नाश्ता व डिनर विकल्प', en: 'Breakfast & Dinner plans' },
+        amenities: [
+          { mr: 'खाजगी सिट-आउट', hi: 'प्राइवेट सिट-आउट', en: 'Private sit-out patio' },
+          { mr: 'मिनी फ्रिज व वाय-फाय', hi: 'मिनी फ्रिज व वाई-फाई', en: 'Mini-fridge & Wi-Fi' },
+        ],
+        sampleRateNote: { mr: 'नमुना रिसॉर्ट वर्गवारी', hi: 'नमूना रिसॉर्ट श्रेणी', en: 'Sample resort room category' },
+      },
+      {
+        id: 'room-group-villa',
+        name: { mr: '२ बीएचके फॅमिली व्हिला (नमुना)', hi: '२ बीएचके फैमिली विला (नमूना)', en: '2 BHK Family Villa (Sample)' },
+        bedType: { mr: '२ किंग बेड्स + स्वतंत्र हॉल', hi: '२ किंग बेड + लिविंग हॉल', en: '2 King Beds + Living Hall' },
+        maxGuests: { mr: '६ पाहुणे', hi: '६ अतिथि', en: 'Up to 6 Guests' },
+        acType: { mr: 'सर्व खोल्या एसी', hi: 'सभी कमरे एसी', en: 'All Rooms AC' },
+        viewOrSize: { mr: 'बाग दृश्य · ७५० चौ.फूट', hi: 'गार्डन व्यू · ७५० वर्ग फुट', en: 'Garden View · 750 sq.ft' },
+        mealPlan: { mr: 'सर्व जेवण पर्याय उपलब्ध', hi: 'सभी भोजन विकल्प', en: 'Full meal plan option' },
+        amenities: [
+          { mr: 'खाजगी अंगण व पार्किंग', hi: 'निजी आँगन व पार्किंग', en: 'Private lawn & parking' },
+          { mr: 'समूह सहलींसाठी योग्य', hi: 'परिवार समूहों के लिए उपयुक्त', en: 'Ideal for family groups' },
+        ],
+        sampleRateNote: { mr: 'नमुना — थेट रिसॉर्टशी दर विचारा', hi: 'नमूना — सीधे रिसॉर्ट से पूछें', en: 'Sample — enquire directly with resort' },
+      },
+    ],
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_brahmagiri_resort',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — कोणतेही प्रत्यक्ष बुकिंग स्वीकारले जात नाही.',
+      hi: 'नमूना प्रविष्टि — कोई वास्तविक बुकिंग नहीं ली जाती।',
+      en: 'Sample preview only — no live bookings are taken on this platform.',
+    },
+  },
+  {
+    id: 'DEMO-STAY-004',
+    slug: 'demo-malvan-laterite-homestay-konkan',
+    isDemo: true,
+    domain: 'stay',
+    subCategory: 'homestay',
+    name: {
+      mr: 'मालवण कोकण वाडी होमस्टे (नमुना नोंद)',
+      hi: 'मालवण कोंकण वाडी होमस्टे (नमूना प्रविष्टि)',
+      en: 'Malvan Coastal Wadi Homestay (Demo Listing)',
+    },
+    category: 'homestays',
+    region: 'konkan',
+    location: {
+      mr: 'तारकर्ली – मालवण परिसर, जि. सिंधुदुर्ग',
+      hi: 'तारकर्ली – मालवण क्षेत्र, जिला सिंधुदुर्ग',
+      en: 'Tarkarli – Malvan Belt, Sindhudurg',
+    },
+    planTier: 'basic',
+    coverImage: IMAGES.konkanCoast,
+    galleryImages: [
+      {
+        src: IMAGES.konkanCoast,
+        caption: { mr: 'कोकण किनारा व नारळीची बाग (नमुना संदर्भ)', hi: 'कोंकण तट व नारियल बाग (नमूना संदर्भ)', en: 'Konkan palm groves and coastal cove context (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'सिंधुदुर्ग व तारकर्ली परिसरातील कोकणी घरगुती निवासासाठी नमुना पृष्ठ.',
+      hi: 'सिंधुदुर्ग और तारकर्ली क्षेत्र के कोकणी होमस्टे का नमूना पृष्ठ।',
+      en: 'Sample Konkan homestay listing illustrating how coastal family-run properties will connect directly with travelers.',
+    },
+    description: {
+      mr: 'ही नमुना कोकण होमस्टे नोंद आहे. भटकंती एक्सप्रेस कोणत्याही होमस्टेचे मालक किंवा बुकिंग एजंट नाही.',
+      hi: 'यह केवल एक नमूना कोंकण होमस्टे सूची है। भटकंती एक्सप्रेस किसी संपत्ति का स्वामी या बुकिंग एजेंट नहीं है।',
+      en: 'Demonstration listing only. Bhatkanti Express does not own or manage any property; travelers contact listed coastal hosts directly.',
+    },
+    services: [
+      { mr: 'नारळीच्या बागेजवळील साध्या खोल्या (नमुना)', hi: 'नारियल बाग के पास शांत कमरे (नमूना)', en: 'Simple palm-grove guest rooms (Sample)' },
+      { mr: 'पारंपरिक मालवणी भोजन (नमुना)', hi: 'पारंपरिक मालवणी भोजन (नमूना)', en: 'Traditional Malvani meals (Sample)' },
+    ],
+    highlights: [
+      { mr: 'कोकण किनारा परिसर (नमुना)', hi: 'कोंकण तट क्षेत्र (नमूना)', en: 'South Konkan coast (Sample)' },
+      { mr: 'थेट घरमालकाशी संवाद', hi: 'सीधे मेजबान से संपर्क', en: 'Direct host enquiry' },
+    ],
+    checkInOut: {
+      mr: 'चेक-इन: सकाळी ११:०० · चेक-आउट: सकाळी १०:०० (नमुना)',
+      hi: 'चेक-इन: सुबह ११:०० · चेक-आउट: सुबह १०:०० (नमूना)',
+      en: 'Check-in: 11:00 AM · Check-out: 10:00 AM (Sample)',
+    },
+    propertyAmenities: [
+      { mr: 'नारळी-पोफळीची शांत वाडी', hi: 'नारियल-सुपारी की शांत वाड़ी', en: 'Quiet coconut & betel-nut orchard' },
+      { mr: 'पारंपरिक मालवणी भोजन', hi: 'पारंपरिक मालवणी भोजन', en: 'Authentic home-style Malvani meals' },
+    ],
+    roomTypes: [
+      {
+        id: 'room-konkan-standard',
+        name: { mr: 'जांभ्या दगडातील कोकणी खोली (नमुना)', hi: 'कोंकणी लेटराइट रूम (नमूना)', en: 'Laterite Garden Room (Sample)' },
+        bedType: { mr: '१ डबल बेड', hi: '१ डबल बेड', en: '1 Double Bed' },
+        maxGuests: { mr: '२ ते ३ पाहुणे', hi: '२ से ३ अतिथि', en: '2 to 3 Guests' },
+        acType: { mr: 'एसी / नॉन-एसी पर्याय', hi: 'एसी / नॉन-एसी विकल्प', en: 'AC / Non-AC Option' },
+        viewOrSize: { mr: 'वाडी दृश्य · २३० चौ.फूट', hi: 'बाग दृश्य · २३० वर्ग फुट', en: 'Orchard View · 230 sq.ft' },
+        mealPlan: { mr: 'नाश्ता व मालवणी थाळी पर्याय', hi: 'नाश्ता व मालवणी थाली', en: 'Breakfast & Malvani thali option' },
+        amenities: [
+          { mr: 'समोरील पडवी (ओटा)', hi: 'पारंपरिक बरामदा', en: 'Traditional Konkan veranda' },
+          { mr: 'मोफत पार्किंग', hi: 'पार्किंग सुविधा', en: 'Free vehicle parking' },
+        ],
+        sampleRateNote: { mr: 'नमुना — हंगामानुसार थेट दर विचारा', hi: 'नमूना — सीधे मेजबान से पूछें', en: 'Sample — confirm seasonal tariff directly' },
+      },
+    ],
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_malvan_wadi',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — हंगामानुसार दर थेट घरमालकाकडून कळतील.',
+      hi: 'नमूना — मौसम के अनुसार दरें सीधे मेजबान द्वारा बताई जाएँगी।',
+      en: 'Sample listing — seasonal availability is confirmed directly with the independent host.',
+    },
+  },
+  {
+    id: 'DEMO-REST-001',
+    slug: 'demo-sahyadri-thali-bhojanalay-nashik',
+    isDemo: true,
+    domain: 'stay',
+    subCategory: 'restaurant',
+    name: {
+      mr: 'सह्याद्री अस्सल महाराष्ट्रीयन थाळी व भोजनालय (नमुना नोंद)',
+      hi: 'सह्याद्रि महाराष्ट्रीयन थाली व भोजनालय (नमूना प्रविष्टि)',
+      en: 'Sahyadri Traditional Maharashtrian Thali & Dining (Demo Listing)',
+    },
+    category: 'restaurants',
+    region: 'north-maharashtra',
+    location: {
+      mr: 'गंगापूर रोड – पंचवटी मार्ग, नाशिक',
+      hi: 'गंगापुर रोड – पंचवटी मार्ग, नाशिक',
+      en: 'Gangapur Road – Panchavati Corridor, Nashik',
+    },
+    planTier: 'standard',
+    coverImage: IMAGES.panchavatiGhats,
+    galleryImages: [
+      {
+        src: IMAGES.panchavatiGhats,
+        caption: { mr: 'नाशिक शहर व गोदावरी परिसर संदर्भ (नमुना)', hi: 'नाशिक शहर व गोदावरी संदर्भ (नमूना)', en: 'Nashik heritage neighborhood context (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'पर्यटकांसाठी अस्सल महाराष्ट्रीयन थाळी, मिसळ आणि कुटुंब भोजनगृहांच्या प्रोफाइलचा नमुना.',
+      hi: 'पर्यटकों के लिए पारंपरिक महाराष्ट्रीयन थाली और पारिवारिक रेस्तरां प्रोफाइल का नमूना।',
+      en: 'Sample listing showing how authentic Maharashtrian thali houses and family restaurants will present menus and group dining enquiries.',
+    },
+    description: {
+      mr: 'ही नमुना रेस्टॉरंट प्रोफाइल आहे. भविष्यात महाराष्ट्रातील स्थानिक भोजनगृहे व मिसळ हाऊसेस त्यांच्या वेळा, थाळी प्रकार आणि कुटुंब बैठक व्यवस्थेची माहिती येथे देऊ शकतील.',
+      hi: 'यह एक नमूना रेस्तरां सूची है। भविष्य में स्थानीय रेस्तरां अपनी वास्तविक मेनू जानकारी व समय यहाँ प्रकाशित करेंगे।',
+      en: 'Demonstration dining profile only. Independent restaurants and regional eateries can list seating, specialties, and group meal enquiries via fixed subscriptions.',
+    },
+    services: [
+      { mr: 'पारंपरिक शाकाहारी महाराष्ट्रीयन थाळी (नमुना)', hi: 'पारंपरिक शाकाहारी महाराष्ट्रीयन थाली (नमूना)', en: 'Traditional vegetarian Maharashtrian Thali (Sample)' },
+      { mr: 'कुटुंब व प्रवासी समूहांसाठी आगाऊ टेबल चौकशी (नमुना)', hi: 'समूह भोजन हेतु पूर्व पूछताछ (नमूना)', en: 'Group dining & family seating enquiries (Sample)' },
+      { mr: 'स्वच्छ वाहन पार्किंग व प्रसाधनगृह सुविधा (नमुना)', hi: 'पार्किंग व स्वच्छ सुविधाएँ (नमूना)', en: 'Traveler parking & clean washrooms (Sample)' },
+    ],
+    highlights: [
+      { mr: 'नाशिक शहर व महामार्ग प्रवेश (नमुना)', hi: 'नाशिक मुख्य मार्ग (नमूना)', en: 'Easy Nashik sightseeing stop (Sample)' },
+      { mr: 'थेट रेस्टॉरंट संपर्क', hi: 'सीधे रेस्तरां से संपर्क', en: 'Direct restaurant contact' },
+    ],
+    diningSpecialties: [
+      { mr: 'पुरणपोळी व भाकरी थाळी (नमुना)', hi: 'पूरनपोली व भाकरी थाली (नमूना)', en: 'Puranpoli & Bhakri Thali (Sample)' },
+      { mr: 'नाशिक स्टाईल झणझणीत मिसळ (नमुना)', hi: 'नाशिक स्टाइल मिसल (नमूना)', en: 'Nashik-style Misal (Sample)' },
+      { mr: 'कोकम सरबत व ताक (नमुना)', hi: 'कोकम शरबत व छाछ (नमूना)', en: 'Sol Kadhi, Kokum & Buttermilk (Sample)' },
+    ],
+    operatingHours: {
+      mr: 'सकाळी ८:३० ते रात्री १०:३० (नमुना वेळ — प्रत्यक्ष वेळ मालकाकडून तपासा)',
+      hi: 'सुबह ८:३० से रात १०:३० (नमूना समय)',
+      en: '8:30 AM – 10:30 PM (Sample hours — confirm live hours directly)',
+    },
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_sahyadri_thali',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष दर व मेनू रेस्टॉरंटमध्ये उपलब्ध असतील.',
+      hi: 'नमूना प्रविष्टि — वास्तविक मेनू दरें सीधे रेस्तरां में उपलब्ध होंगी।',
+      en: 'Demo listing — live menu prices are confirmed directly at the independent restaurant.',
+    },
+  },
+
+  // =========================================================================
+  // TRAVEL SERVICES & TOUR PACKAGES (STRICTLY DEMO / SAMPLE PREVIEWS)
+  // =========================================================================
+  {
+    id: 'DEMO-TRV-001',
+    slug: 'demo-nashik-sahyadri-cabs',
+    isDemo: true,
+    domain: 'travel',
+    subCategory: 'local-taxi',
+    name: {
+      mr: 'सह्याद्री लोकल टॅक्सी सेवा, नाशिक (नमुना नोंद)',
+      hi: 'सह्याद्रि लोकल टैक्सी सेवा, नाशिक (नमूना प्रविष्टि)',
+      en: 'Sahyadri Local Cab Service, Nashik (Demo Listing)',
+    },
+    category: 'taxi-travel-services',
+    region: 'north-maharashtra',
+    location: {
+      mr: 'नाशिक · त्र्यंबकेश्वर · सिन्नर मार्ग',
+      hi: 'नाशिक · त्र्यंबकेश्वर · सिन्नर मार्ग',
+      en: 'Nashik · Trimbakeshwar · Sinnar Corridor',
+    },
+    planTier: 'standard',
+    coverImage: IMAGES.gondeshwarTemple,
+    galleryImages: [
+      {
+        src: IMAGES.gondeshwarTemple,
+        caption: { mr: 'सिन्नर व नाशिक वारसा मार्ग (नमुना)', hi: 'सिन्नर और नाशिक विरासत मार्ग (नमूना)', en: 'Nashik–Sinnar heritage driving route (Sample)' },
+      },
+      {
+        src: IMAGES.nandurMadhmeshwar,
+        caption: { mr: 'निफाड व नांदूर मधमेश्वर मार्ग (नमुना)', hi: 'निफाड और नांदूर मधमेश्वर मार्ग (नमूना)', en: 'Niphad & Nandur Madhmeshwar morning route (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'नाशिक, त्र्यंबकेश्वर, अंजनेरी, सिन्नर व नांदूर मधमेश्वर मार्गासाठी स्वतंत्र टॅक्सी सेवा प्रोफाइलचा नमुना.',
+      hi: 'नाशिक, त्र्यंबकेश्वर, सिन्नर और नांदूर मधमेश्वर मार्ग हेतु स्वतंत्र टैक्सी सेवा का नमूना।',
+      en: 'Sample listing for independent cab operators serving Nashik sightseeing, temple visits, and railway transfers.',
+    },
+    description: {
+      mr: 'ही नमुना प्रवास सेवा नोंद आहे. भटकंती एक्सप्रेस स्वतः टॅक्सी सेवा चालवत नाही; प्रवासी थेट स्वतंत्र वाहन ऑपरेटरशी संवाद साधतील.',
+      hi: 'यह एक नमूना यात्रा सेवा प्रविष्टि है। भटकंती एक्सप्रेस स्वयं वाहन सेवा संचालित नहीं करता; यात्री सीधे स्वतंत्र ऑपरेटर से संपर्क करते हैं।',
+      en: 'Demonstration transport listing. Bhatkanti Express does not own or dispatch vehicles; visitors enquire directly with independent local operators.',
+    },
+    services: [
+      { mr: 'नाशिक – त्र्यंबकेश्वर – अंजनेरी एकदिवसीय प्रवास (नमुना)', hi: 'नाशिक – त्र्यंबकेश्वर – अंजनेरी डे ट्रिप (नमूना)', en: 'Nashik–Trimbakeshwar–Anjaneri day circuit (Sample)' },
+      { mr: 'सिन्नर गोंदेश्वर व नांदूर मधमेश्वर मार्ग (नमुना)', hi: 'गोंदेश्वर व नांदूर मधमेश्वर मार्ग (नमूना)', en: 'Gondeshwar & Nandur Madhmeshwar route (Sample)' },
+      { mr: 'नाशिक रोड रेल्वे स्थानक व ओझर विमानतळ पिकअप (नमुना)', hi: 'रेलवे स्टेशन व एयरपोर्ट ट्रांसफर (नमूना)', en: 'Nashik Road rail & Ozar airport transfers (Sample)' },
+    ],
+    highlights: [
+      { mr: 'नाशिक जिल्हा मार्ग (नमुना)', hi: 'नाशिक जिला कॉरिडोर (नमूना)', en: 'Nashik district corridor (Sample)' },
+      { mr: 'थेट ऑपरेटरशी संवाद', hi: 'सीधे ऑपरेटर से संवाद', en: 'Direct operator enquiry' },
+    ],
+    pickupHubs: {
+      mr: 'नाशिक रोड रेल्वे स्थानक · सीबीएस · पंचवटी · ओझर विमानतळ (नमुना)',
+      hi: 'नाशिक रोड स्टेशन · सीबीएस · पंचवटी · ओझर एयरपोर्ट (नमूना)',
+      en: 'Nashik Road Station · CBS · Panchavati · Ozar Airport (Sample)',
+    },
+    availableVehicles: [
+      {
+        id: 'veh-sedan-dzire',
+        name: { mr: 'सेडान (डिझायर / इटियॉस वर्गवारी — नमुना)', hi: 'सेडान (डिजायर / इटियोस श्रेणी — नमूना)', en: 'AC Sedan (Dzire / Etios Class — Sample)' },
+        category: { mr: '४ आसनी सेडान', hi: '४ सीटर सेडान', en: '4-Seater Sedan' },
+        seating: { mr: '४ प्रवासी + चालक', hi: '४ यात्री + चालक', en: '4 Passengers + Driver' },
+        acType: { mr: 'एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        luggageNote: { mr: '२ मध्यम बॅगा + २ हँडबॅग', hi: '२ मध्यम बैग + २ हैंडबैग', en: '2 Medium Bags + 2 Cabin Bags' },
+        bestFor: { mr: 'जोडपी व लहान कुटुंबासाठी पंचवटी–त्र्यंबकेश्वर दर्शन', hi: 'छोटे परिवार के लिए नाशिक–त्र्यंबकेश्वर दर्शन', en: 'Couples & small families for Nashik–Trimbak circuit' },
+        sampleRateNote: { mr: 'नमुना — अंतरानुसार थेट दर विचारा', hi: 'नमूना — दूरी अनुसार सीधे दरें पूछें', en: 'Sample — confirm per-km/day quote directly' },
+      },
+      {
+        id: 'veh-suv-ertiga-innova',
+        name: { mr: 'एसयूव्ही (अर्टिगा / इनोव्हा क्रिस्टा — नमुना)', hi: 'एसयूवी (अर्टिगा / इनोवा क्रिस्टा — नमूना)', en: 'AC SUV (Ertiga / Innova Crysta — Sample)' },
+        category: { mr: '६ ते ७ आसनी एसयूव्ही', hi: '६ से ७ सीटर एसयूवी', en: '6–7 Seater SUV' },
+        seating: { mr: '६ ते ७ प्रवासी + चालक', hi: '६ से ७ यात्री + चालक', en: '6–7 Passengers + Driver' },
+        acType: { mr: 'ड्युअल एसी (Dual AC)', hi: 'ड्युअल एसी (Dual AC)', en: 'Dual-Zone AC' },
+        luggageNote: { mr: '४ बॅगा (कॅरियरसह)', hi: '४ बैग (रूफ कैरियर सहित)', en: '4 Bags (with roof carrier)' },
+        bestFor: { mr: 'कुटुंब सहली, सिन्नर गोंदेश्वर व अंजनेरी–इगतपुरी घाट प्रवास', hi: 'परिवार यात्राएँ व इगतपुरी घाट मार्ग', en: 'Families & comfortable ghat drives to Igatpuri & Sinnar' },
+        sampleRateNote: { mr: 'नमुना — टोल व पार्किंग स्वतंत्र', hi: 'नमूना — टोल व पार्किंग अतिरिक्त', en: 'Sample — toll & parking as actuals' },
+      },
+      {
+        id: 'veh-tempo-17',
+        name: { mr: 'टेम्पो ट्रॅव्हलर (१३ / १७ आसनी — नमुना)', hi: 'टेम्पो ट्रैवलर (१३ / १७ सीटर — नमूना)', en: 'Tempo Traveller (13 / 17 Seater — Sample)' },
+        category: { mr: 'समूह प्रवास वाहन', hi: 'समूह यात्रा वाहन', en: 'Group Coach' },
+        seating: { mr: '१३ ते १७ प्रवासी + चालक', hi: '१३ से १७ यात्री + चालक', en: '13–17 Passengers + Driver' },
+        acType: { mr: 'एसी पुशबॅक सीट्स', hi: 'एसी पुशबैक सीट्स', en: 'AC Pushback Seats' },
+        luggageNote: { mr: 'मोठे ग्रुप लगेज बूथ', hi: 'बड़ा लगेज स्पेस', en: 'Dedicated group luggage bay' },
+        bestFor: { mr: 'मोठे कुटुंब, ज्येष्ठ नागरिक गट आणि मंदिर दर्शन सहली', hi: 'बड़े परिवार और तीर्थ यात्रा समूह', en: 'Large families, senior groups & heritage circuits' },
+        sampleRateNote: { mr: 'नमुना — ऑपरेटरकडून लेखी कोटेशन घ्या', hi: 'नमूना — सीधे ऑपरेटर से कोटेशन लें', en: 'Sample — confirm written quote with operator' },
+      },
+    ],
+    inclusionsAndTollNote: {
+      mr: 'टोल, राज्य कर, पार्किंग आणि रात्रीचा चालक भत्ता याबाबत प्रवासापूर्वी थेट स्वतंत्र ऑपरेटरशी स्पष्टता करून घ्यावी.',
+      hi: 'टोल, पार्किंग, राज्य कर और चालक भत्ता यात्रा से पहले सीधे ऑपरेटर से स्पष्ट कर लें।',
+      en: 'Always confirm toll charges, parking, state permits, and driver night allowance directly with the independent operator before departure.',
+    },
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_nashik_cabs',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — अंतर व वाहन प्रकारानुसार भाडे थेट ऑपरेटरकडून ठरवले जाईल.',
+      hi: 'नमूना — दूरी और वाहन के अनुसार किराया सीधे ऑपरेटर तय करेगा।',
+      en: 'Sample listing — exact km fares are quoted directly by the independent transport provider.',
+    },
+  },
+  {
+    id: 'DEMO-TRV-002',
+    slug: 'demo-mumbai-pune-nashik-outstation-travel',
+    isDemo: true,
+    domain: 'travel',
+    subCategory: 'outstation-cab',
+    name: {
+      mr: 'सह्याद्री महामार्ग इंटरसिटी कॅब्स (नमुना नोंद)',
+      hi: 'सह्याद्रि हाईवे इंटरसिटी कैब्स (नमूना प्रविष्टि)',
+      en: 'Sahyadri Highway Intercity Cabs (Demo Listing)',
+    },
+    category: 'taxi-travel-services',
+    region: 'pune-region',
+    location: {
+      mr: 'मुंबई · पुणे · नाशिक · इगतपुरी महामार्ग',
+      hi: 'मुंबई · पुणे · नाशिक · इगतपुरी मार्ग',
+      en: 'Mumbai · Pune · Nashik · Igatpuri Corridor',
+    },
+    planTier: 'basic',
+    coverImage: IMAGES.sahyadriFort,
+    galleryImages: [
+      {
+        src: IMAGES.sahyadriFort,
+        caption: { mr: 'पुणे-रायगड व सह्याद्री घाट प्रवास (नमुना)', hi: 'पुणे-रायगढ़ व सह्याद्रि घाट मार्ग (नमूना)', en: 'Sahyadri intercity highway corridor context (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'मुंबई, पुणे आणि नाशिकदरम्यान आंतरशहर प्रवास करणाऱ्या स्वतंत्र ट्रॅव्हल ऑपरेटर्ससाठी नमुना प्रोफाइल.',
+      hi: 'मुंबई, पुणे और नाशिक के बीच इंटरसिटी कैब सेवा का नमूना प्रोफाइल।',
+      en: 'Sample intercity transport profile for independent operators covering Mumbai–Igatpuri–Nashik and Pune–Nashik routes.',
+    },
+    description: {
+      mr: 'ही नमुना आंतरशहर टॅक्सी नोंद आहे. प्रत्यक्ष सेवेच्या शर्ती, टोल व दर थेट स्वतंत्र वाहतूकदाराकडून निश्चित होतात.',
+      hi: 'यह केवल एक नमूना इंटरसिटी कैब सूची है। किराया और शर्तें सीधे स्वतंत्र प्रदाता द्वारा तय होती हैं।',
+      en: 'Sample preview illustrating intercity cab listings. Bhatkanti Express neither dispatches vehicles nor guarantees fares.',
+    },
+    services: [
+      { mr: 'मुंबई – इगतपुरी – नाशिक महामार्ग सेवा (नमुना)', hi: 'मुंबई – इगतपुरी – नाशिक मार्ग (नमूना)', en: 'Mumbai–Igatpuri–Nashik highway transfers (Sample)' },
+      { mr: 'पुणे – संगमनेर – सिन्नर – नाशिक मार्ग (नमुना)', hi: 'पुणे – सिन्नर – नाशिक मार्ग (नमूना)', en: 'Pune–Sinnar–Nashik route (Sample)' },
+    ],
+    highlights: [
+      { mr: 'आंतरशहर प्रवास (नमुना)', hi: 'इंटरसिटी कॉरिडोर (नमूना)', en: 'Intercity highway routes (Sample)' },
+      { mr: '०% बुकिंग कमिशन', hi: '०% कमीशन', en: '0% booking commission' },
+    ],
+    pickupHubs: {
+      mr: 'मुंबई विमानतळ · ठाणे · पुणे स्टेशन · नाशिक शहर (नमुना)',
+      hi: 'मुंबई एयरपोर्ट · ठाणे · पुणे स्टेशन · नाशिक (नमूना)',
+      en: 'Mumbai Airport · Thane · Pune Station · Nashik (Sample)',
+    },
+    availableVehicles: [
+      {
+        id: 'veh-highway-sedan',
+        name: { mr: 'हायवे एसी सेडान (नमुना)', hi: 'हाईवे एसी सेडान (नमूना)', en: 'Highway AC Sedan (Sample)' },
+        category: { mr: '४ आसनी सेडान', hi: '४ सीटर सेडान', en: '4-Seater Sedan' },
+        seating: { mr: '४ प्रवासी', hi: '४ यात्री', en: '4 Passengers' },
+        acType: { mr: 'एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        luggageNote: { mr: '३ ट्रॉली बॅगा', hi: '३ ट्रॉली बैग', en: '3 Trolley Bags' },
+        bestFor: { mr: 'मुंबई–नाशिक किंवा पुणे–नाशिक एकतर्फी / परतीचा प्रवास', hi: 'मुंबई–नाशिक या पुणे–नाशिक इंटरसिटी यात्रा', en: 'Mumbai–Nashik & Pune–Nashik intercity transfers' },
+        sampleRateNote: { mr: 'नमुना — थेट कॅब ऑपरेटर दर', hi: 'नमूना — सीधे ऑपरेटर दरें', en: 'Sample — direct operator tariff' },
+      },
+      {
+        id: 'veh-highway-innova',
+        name: { mr: 'इनोव्हा क्रिस्टा / हायक्रॉस (नमुना)', hi: 'इनोवा क्रिस्टा / हाइक्रॉस (नमूना)', en: 'Innova Crysta / Hycross Class (Sample)' },
+        category: { mr: '६ ते ७ आसनी प्रीमियम एमपीव्ही', hi: '६ से ७ सीटर प्रीमियम एमपीवी', en: '6–7 Seater Premium MPV' },
+        seating: { mr: '६ ते ७ प्रवासी', hi: '६ से ७ यात्री', en: '6–7 Passengers' },
+        acType: { mr: 'क्लायमेट कंट्रोल एसी', hi: 'क्लाइमेट कंट्रोल एसी', en: 'Climate Control AC' },
+        luggageNote: { mr: '४ ते ५ बॅगा', hi: '४ से ५ बैग', en: '4–5 Large Bags' },
+        bestFor: { mr: 'लांब पल्ल्याचा कुटुंब व कॉर्पोरेट महामार्ग प्रवास', hi: 'लंबी दूरी की आरामदायक यात्रा', en: 'Long-distance highway & family travel' },
+        sampleRateNote: { mr: 'नमुना — टोल व फास्टॅग प्रत्यक्षानुसार', hi: 'नमूना — टोल वास्तविक अनुसार', en: 'Sample — FASTag tolls at actuals' },
+      },
+    ],
+    inclusionsAndTollNote: {
+      mr: 'समृद्धी महामार्ग / मुंबई-पुणे एक्स्प्रेसवे टोल स्वतंत्र असतो. प्रवासापूर्वी ऑपरेटरकडून एकूण भाडे निश्चित करा.',
+      hi: 'एक्सप्रेसवे टोल व पार्किंग शुल्क यात्रा से पहले सीधे ऑपरेटर से तय कर लें।',
+      en: 'Expressway tolls and airport parking are usually billed at actuals; confirm total package fare directly with the provider.',
+    },
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_highway_cabs',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष दर लागू नाहीत.',
+      hi: 'नमूना प्रविष्टि — कोई वास्तविक दर लागू नहीं।',
+      en: 'Sample preview only — no live tariffs apply.',
+    },
+  },
+  {
+    id: 'DEMO-TRV-003',
+    slug: 'demo-nashik-heritage-temple-circuit-package',
+    isDemo: true,
+    domain: 'travel',
+    subCategory: 'heritage-package',
+    name: {
+      mr: 'नाशिक वारसा व मंदिर दर्शन पॅकेज (स्वतंत्र ऑपरेटर नमुना)',
+      hi: 'नाशिक विरासत व मंदिर दर्शन पैकेज (स्वतंत्र ऑपरेटर नमूना)',
+      en: 'Nashik Heritage & Temple Circuit (Demo Operator Package)',
+    },
+    category: 'tour-packages',
+    region: 'north-maharashtra',
+    location: {
+      mr: 'पंचवटी · त्र्यंबकेश्वर · गोंदेश्वर · पांडवलेणी',
+      hi: 'पंचवटी · त्र्यंबकेश्वर · गोंदेश्वर · पांडवलेणी',
+      en: 'Panchavati · Trimbakeshwar · Gondeshwar · Pandavleni',
+    },
+    planTier: 'standard',
+    coverImage: IMAGES.trimbakeshwarBrahmagiri,
+    galleryImages: [
+      {
+        src: IMAGES.trimbakeshwarBrahmagiri,
+        caption: { mr: 'त्र्यंबकेश्वर व ब्रह्मगिरी (नमुना आराखडा)', hi: 'त्र्यंबकेश्वर व ब्रह्मगिरि (नमूना रूपरेखा)', en: 'Trimbakeshwar stop in sample heritage itinerary' },
+      },
+      {
+        src: IMAGES.gondeshwarTemple,
+        caption: { mr: 'सिन्नरचे गोंदेश्वर मंदिर (नमुना आराखडा)', hi: 'सिन्नर का गोंदेश्वर मंदिर (नमूना रूपरेखा)', en: 'Gondeshwar Temple stop in sample itinerary' },
+      },
+    ],
+    shortSummary: {
+      mr: 'स्वतंत्र टूर ऑपरेटरचा २ दिवसांचा नाशिक वारसा पॅकेज नमुना — भटकंती एक्सप्रेस स्वतः टूर चालवत नाही.',
+      hi: 'स्वतंत्र टूर ऑपरेटर के २ दिवसीय नाशिक विरासत पैकेज का नमूना पृष्ठ।',
+      en: 'Sample 2-day Nashik heritage circuit showing how independent third-party tour operators will list itineraries.',
+    },
+    description: {
+      mr: 'हा केवळ नमुना पॅकेज आराखडा आहे. भटकंती एक्सप्रेस कोणतीही सहल आयोजित करत नाही; भविष्यात नोंदणीकृत स्वतंत्र टूर ऑपरेटर्स त्यांची पॅकेजेस येथे सादर करतील.',
+      hi: 'यह केवल एक नमूना टूर पैकेज प्रस्तुति है। भटकंती एक्सप्रेस स्वयं टूर संचालित नहीं करता।',
+      en: 'Sample layout only. Bhatkanti Express does not organize or sell tour packages; independent licensed operators will list circuits via fixed subscriptions.',
+    },
+    services: [
+      { mr: 'दिवस ०१: पंचवटी, पांडवलेणी व दादासाहेब फाळके स्मारक (नमुना)', hi: 'दिन ०१: पंचवटी, पांडवलेणी व फाल्के स्मारक (नमूना)', en: 'Day 01: Panchavati, Pandavleni & Phalke Smarak (Sample)' },
+      { mr: 'दिवस ०२: अंजनेरी, त्र्यंबकेश्वर व सिन्नर गोंदेश्वर (नमुना)', hi: 'दिन ०२: अंजनेरी, त्र्यंबकेश्वर व गोंदेश्वर (नमूना)', en: 'Day 02: Anjaneri, Trimbakeshwar & Gondeshwar (Sample)' },
+    ],
+    highlights: [
+      { mr: '२ दिवस / १ रात्र नमुना आराखडा', hi: '२ दिन / १ रात नमूना', en: '2 Days / 1 Night Sample Outline' },
+      { mr: 'स्वतंत्र टूर ऑपरेटर (नमुना)', hi: 'स्वतंत्र टूर ऑपरेटर (नमूना)', en: 'Independent tour operator (Demo)' },
+    ],
+    pickupHubs: {
+      mr: 'नाशिक शहर · नाशिक रोड रेल्वे स्थानक (नमुना)',
+      hi: 'नाशिक शहर · नाशिक रोड स्टेशन (नमूना)',
+      en: 'Nashik City · Nashik Road Railway Station (Sample)',
+    },
+    availableVehicles: [
+      {
+        id: 'veh-pkg-sedan',
+        name: { mr: 'खाजगी एसी सेडान (२–४ प्रवासी)', hi: 'प्राइवेट एसी सेडान (२–४ यात्री)', en: 'Private AC Sedan (2–4 Travelers)' },
+        category: { mr: 'सेडान पॅकेज वाहन', hi: 'सेडान पैकेज वाहन', en: 'Private Sedan Option' },
+        seating: { mr: '२ ते ४ प्रवासी', hi: '२ से ४ यात्री', en: '2 to 4 Travelers' },
+        acType: { mr: 'एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        luggageNote: { mr: '२ ट्रॉली बॅगा', hi: '२ ट्रॉली बैग', en: '2 Trolley Bags' },
+        bestFor: { mr: 'लहान कुटुंबासाठी खासगी मंदिर व वारसा सहल', hi: 'छोटे परिवार के लिए निजी दर्शन यात्रा', en: 'Private family temple & heritage circuit' },
+        sampleRateNote: { mr: 'नमुना पॅकेज वाहन पर्याय', hi: 'नमूना पैकेज वाहन विकल्प', en: 'Sample package vehicle option' },
+      },
+      {
+        id: 'veh-pkg-innova',
+        name: { mr: 'एसी इनोव्हा / अर्टिगा (५–७ प्रवासी)', hi: 'एसी इनोवा / अर्टिगा (५–७ यात्री)', en: 'AC Innova / Ertiga (5–7 Travelers)' },
+        category: { mr: 'एसयूव्ही पॅकेज वाहन', hi: 'एसयूवी पैकेज वाहन', en: 'Private SUV Option' },
+        seating: { mr: '५ ते ७ प्रवासी', hi: '५ से ७ यात्री', en: '5 to 7 Travelers' },
+        acType: { mr: 'एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        luggageNote: { mr: '४ ट्रॉली बॅगा', hi: '४ ट्रॉली बैग', en: '4 Trolley Bags' },
+        bestFor: { mr: 'संयुक्त कुटुंबासाठी आरामदायी २ दिवसीय फेरी', hi: 'संयुक्त परिवार के लिए २ दिवसीय यात्रा', en: 'Extended family 2-day Nashik sightseeing' },
+        sampleRateNote: { mr: 'नमुना पॅकेज वाहन पर्याय', hi: 'नमूना पैकेज वाहन विकल्प', en: 'Sample package vehicle option' },
+      },
+      {
+        id: 'veh-pkg-traveller',
+        name: { mr: 'एसी टेम्पो ट्रॅव्हलर (१२–१७ प्रवासी)', hi: 'एसी टेम्पो ट्रैवलर (१२–१७ यात्री)', en: 'AC Tempo Traveller (12–17 Travelers)' },
+        category: { mr: 'समूह सहल वाहन', hi: 'ग्रुप टूर वाहन', en: 'Group Tour Coach' },
+        seating: { mr: '१२ ते १७ प्रवासी', hi: '१२ से १७ यात्री', en: '12 to 17 Travelers' },
+        acType: { mr: 'एसी पुशबॅक', hi: 'एसी पुशबैक', en: 'AC Pushback' },
+        luggageNote: { mr: 'संपूर्ण गटाचे साहित्य', hi: 'ग्रुप लगेज स्पेस', en: 'Full group luggage storage' },
+        bestFor: { mr: 'मित्रपरिवार व ज्येष्ठ नागरिक गट सहली', hi: 'बड़े समूह और परिवार टूर', en: 'Group pilgrimages & heritage outings' },
+        sampleRateNote: { mr: 'नमुना — कोणतेही प्रत्यक्ष बुकिंग नाही', hi: 'नमूना — लाइव बुकिंग नहीं', en: 'Sample — no live booking tariffs' },
+      },
+    ],
+    inclusionsAndTollNote: {
+      mr: 'भटकंती एक्सप्रेस स्वतः सहल आयोजित करत नाही. वाहन, निवास, मंदिर प्रवेश किंवा मार्गदर्शक समाविष्ट आहेत का याची खात्री थेट स्वतंत्र टूर ऑपरेटरकडे करावी.',
+      hi: 'भटकंती एक्सप्रेस स्वयं टूर नहीं चलाता। वाहन, होटल और प्रवेश शुल्क की शर्तें सीधे स्वतंत्र ऑपरेटर से पुष्टि करें।',
+      en: 'Bhatkanti Express does not organize tours. Verify vehicle inclusions, hotel stays, and exclusions directly with the independent tour operator.',
+    },
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_nashik_tours',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना पॅकेज — कोणतेही शुल्क किंवा बुकिंग उपलब्ध नाही.',
+      hi: 'नमूना पैकेज — कोई वास्तविक शुल्क या बुकिंग उपलब्ध नहीं है।',
+      en: 'Sample demonstration only — no live package pricing or bookings.',
+    },
+  },
+  {
+    id: 'DEMO-TRV-004',
+    slug: 'demo-konkan-heritage-circuits',
+    isDemo: true,
+    domain: 'travel',
+    subCategory: 'coastal-package',
+    name: {
+      mr: 'कोकण किनारा व जलदुर्ग पॅकेज (स्वतंत्र ऑपरेटर नमुना)',
+      hi: 'कोंकण तट व जलदुर्ग पैकेज (स्वतंत्र ऑपरेटर नमूना)',
+      en: 'Konkan Coastal & Sea-Fort Circuit (Demo Package)',
+    },
+    category: 'tour-packages',
+    region: 'konkan',
+    location: {
+      mr: 'मालवण · सिंधुदुर्ग · तारकर्ली, कोकण',
+      hi: 'मालवण · सिंधुदुर्ग · तारकर्ली, कोंकण',
+      en: 'Malvan · Sindhudurg · Tarkarli, Konkan',
+    },
+    planTier: 'premium',
+    coverImage: IMAGES.konkanCoast,
+    galleryImages: [
+      {
+        src: IMAGES.konkanCoast,
+        caption: { mr: 'सिंधुदुर्ग व तारकर्ली किनारा (नमुना)', hi: 'सिंधुदुर्ग व तारकर्ली तट (नमूना)', en: 'Sindhudurg coast sample itinerary view' },
+      },
+    ],
+    shortSummary: {
+      mr: 'स्वतंत्र टूर ऑपरेटर्सचे कोकण पॅकेज कसे दिसेल याचे प्रात्यक्षिक — भटकंती एक्सप्रेस स्वतः टूर चालवत नाही.',
+      hi: 'स्वतंत्र टूर ऑपरेटर का कोंकण पैकेज पृष्ठ — भटकंती एक्सप्रेस स्वयं टूर संचालित नहीं करता।',
+      en: 'Sample coastal circuit layout illustrating how independent Konkan tour operators will showcase itineraries.',
+    },
+    description: {
+      mr: 'हा केवळ नमुना पॅकेज लेआउट आहे. भविष्यातील निर्देशिकेत स्वतंत्र नोंदणीकृत टूर ऑपरेटर्स त्यांच्या सहलींचे वेळापत्रक येथे दाखवू शकतील.',
+      hi: 'यह केवल एक नमूना टूर पैकेज प्रस्तुति है। भविष्य में पंजीकृत स्वतंत्र ऑपरेटर अपने कार्यक्रम यहाँ साझा करेंगे।',
+      en: 'Sample preview only. Independent regional operators will list coastal circuits here; travelers deal directly with the operator.',
+    },
+    services: [
+      { mr: 'सिंधुदुर्ग जलदुर्ग व मालवण वारसा फेरी (नमुना)', hi: 'सिंधुदुर्ग किला व मालवण भ्रमण (नमूना)', en: 'Sindhudurg sea-fort & Malvan circuit (Sample)' },
+      { mr: 'तारकर्ली किनारा व देवबाग संगम दर्शन (नमुना)', hi: 'तारकर्ली तट व देवबाग संगम (नमूना)', en: 'Tarkarli beach & Devbag backwaters (Sample)' },
+    ],
+    highlights: [
+      { mr: '३ दिवस / २ रात्री नमुना आराखडा', hi: '३ दिन / २ रात नमूना', en: '3 Days / 2 Nights Sample Outline' },
+      { mr: 'स्वतंत्र ऑपरेटर चौकशी', hi: 'सीधे ऑपरेटर से पूछताछ', en: 'Direct operator enquiry' },
+    ],
+    pickupHubs: {
+      mr: 'कुडाळ / कणकवली कोकण रेल्वे स्थानक · पुणे · मुंबई (नमुना)',
+      hi: 'कुडाल / कणकवली स्टेशन · पुणे · मुंबई (नमूना)',
+      en: 'Kudal / Kankavli Konkan Rail Station · Pune · Mumbai (Sample)',
+    },
+    availableVehicles: [
+      {
+        id: 'veh-konkan-suv',
+        name: { mr: 'एसी एसयूव्ही (इनोव्हा / अर्टिगा — कोकण घाट)', hi: 'एसी एसयूवी (इनोवा / अर्टिगा — कोंकण घाट)', en: 'AC SUV (Innova / Ertiga — Konkan Ghats)' },
+        category: { mr: '६ ते ७ आसनी एसयूव्ही', hi: '६–७ सीटर एसयूवी', en: '6–7 Seater SUV' },
+        seating: { mr: '६ ते ७ प्रवासी', hi: '६ से ७ यात्री', en: '6–7 Passengers' },
+        acType: { mr: 'एसी (AC)', hi: 'एसी (AC)', en: 'Air Conditioned' },
+        luggageNote: { mr: '४ मध्यम बॅगा', hi: '४ बैग', en: '4 Medium Bags' },
+        bestFor: { mr: 'आंबोली / फोंडा घाट व किनारी रस्त्यांसाठी आरामदायी', hi: 'कोंकण घाट व तटीय मार्गों के लिए उपयुक्त', en: 'Ideal for Konkan ghats & coastal village lanes' },
+        sampleRateNote: { mr: 'नमुना कोकण पॅकेज वाहन', hi: 'नमूना कोंकण वाहन विकल्प', en: 'Sample Konkan circuit vehicle' },
+      },
+      {
+        id: 'veh-konkan-urbania',
+        name: { mr: 'लक्झरी अर्बानिया / टेम्पो ट्रॅव्हलर (१२–१७ आसनी)', hi: 'लग्जरी अर्बानिया / टेम्पो ट्रैवलर (१२–१७ सीटर)', en: 'Luxury Urbania / Tempo Traveller (12–17 Seater)' },
+        category: { mr: 'समूह कोकण सहल वाहन', hi: 'समूह कोंकण टूर कोच', en: 'Group Coastal Coach' },
+        seating: { mr: '१२ ते १७ प्रवासी', hi: '१२ से १७ यात्री', en: '12–17 Passengers' },
+        acType: { mr: 'प्रीमियम एसी', hi: 'प्रीमियम एसी', en: 'Premium AC' },
+        luggageNote: { mr: 'मोठे लगेज कंपार्टमेंट', hi: 'विस्तृत लगेज स्पेस', en: 'Large luggage compartment' },
+        bestFor: { mr: 'कुटुंब व मित्रमंडळींच्या ३ दिवसीय कोकण सहलीसाठी', hi: 'बड़े परिवारों की ३ दिवसीय कोंकण यात्रा', en: 'Extended family & group coastal road trips' },
+        sampleRateNote: { mr: 'नमुना — बोट फेरी तिकीट स्वतंत्र', hi: 'नमूना — बोट टिकट अतिरिक्त', en: 'Sample — island boat ferry separate' },
+      },
+    ],
+    inclusionsAndTollNote: {
+      mr: 'सिंधुदुर्ग किल्ल्यासाठीची मालवण जेटी बोट सेवा व जलक्रीडा स्थानिक नियमांनुसार स्वतंत्र असतात. थेट ऑपरेटरकडे सर्व तपशील तपासावेत.',
+      hi: 'सिंधुदुर्ग किला नौका सेवा व स्थानीय टिकट अलग हो सकते हैं; यात्रा से पहले सीधे ऑपरेटर से विवरण जानें।',
+      en: 'Malvan jetty ferry tickets to Sindhudurg fort and water-sport fees are governed locally; verify exact package inclusions directly with the independent operator.',
+    },
+    contactDisplay: {
+      phonePlaceholder: '+91 00000 00000 (Demo)',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_konkan_circuits',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — कोणतेही प्रत्यक्ष दर किंवा बुकिंग लागू नाही.',
+      hi: 'नमूना प्रविष्टि — कोई वास्तविक शुल्क या बुकिंग लागू नहीं है।',
+      en: 'Sample demonstration only — no live pricing or bookings are offered.',
+    },
+  },
+];
+
+export const SUBSCRIPTION_TIER_RANK: Record<'premium' | 'standard' | 'basic', number> = {
+  premium: 3,
+  standard: 2,
+  basic: 1,
+};
+
+export const SUBSCRIPTION_TIER_LABELS = {
+  basic: {
+    mr: 'बेसिक पॅकेज',
+    hi: 'बेसिक पैकेज',
+    en: 'Basic Package',
+    short: { mr: 'बेसिक', hi: 'बेसिक', en: 'Basic' },
+  },
+  standard: {
+    mr: 'स्टँडर्ड पॅकेज',
+    hi: 'स्टैंडर्ड पैकेज',
+    en: 'Standard Package',
+    short: { mr: 'स्टँडर्ड', hi: 'स्टैंडर्ड', en: 'Standard' },
+  },
+  premium: {
+    mr: 'प्रीमियम पॅकेज',
+    hi: 'प्रीमियम पैकेज',
+    en: 'Premium Package',
+    short: { mr: 'प्रीमियम', hi: 'प्रीमियम', en: 'Premium' },
+  },
+} as const;
+
+export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
+  {
+    id: 'basic',
+    name: { mr: 'बेसिक पॅकेज (Basic)', hi: 'बेसिक पैकेज (Basic)', en: 'Basic Package' },
+    monthlyPriceInr: '₹499',
+    yearlyPriceInr: '₹4,990',
+    summary: {
+      mr: 'लहान होमस्टे, स्थानिक टॅक्सी आणि भोजनालयांसाठी मूलभूत ऑनलाइन ओळख.',
+      hi: 'छोटे होमस्टे, स्थानीय टैक्सी और भोजनालयों के लिए बेसिक ऑनलाइन उपस्थिति।',
+      en: 'Essential profile features for local homestays, cab operators, and eateries.',
+    },
+    features: [
+      { mr: 'मुख्य फोटो, माहिती आणि सेवा यादी', hi: 'कवर फोटो, विवरण और सेवाओं की सूची', en: 'Cover photo, overview & services list' },
+      { mr: 'थेट कॉल बटण आणि शेअर पर्याय', hi: 'सीधा कॉल बटन और शेयर विकल्प', en: 'Direct Call button & social share' },
+      { mr: 'साधा ग्राहक चौकशी फॉर्म', hi: 'सामान्य ग्राहक पूछताछ फॉर्म', en: 'Basic customer enquiry form' },
+      { mr: 'प्रोफाइल व्हिजिटर काउंटर · ०% कमिशन', hi: 'प्रोफाइल विज़िटर काउंटर · ०% कमीशन', en: 'Live visitor counter · 0% commission' },
+    ],
+  },
+  {
+    id: 'standard',
+    name: { mr: 'स्टँडर्ड पॅकेज (Standard)', hi: 'स्टैंडर्ड पैकेज (Standard)', en: 'Standard Package' },
+    monthlyPriceInr: '₹999',
+    yearlyPriceInr: '₹9,990',
+    recommended: true,
+    summary: {
+      mr: 'हॉटेल्स, रिसॉर्ट्स आणि टूर ऑपरेटर्ससाठी मध्यम स्तरावरील प्रभावी सुविधा.',
+      hi: 'होटल, रिसॉर्ट्स और टूर ऑपरेटरों के लिए मध्यम स्तर की प्रभावी सुविधाएँ।',
+      en: 'Medium-tier showcase with room/vehicle table, photo gallery, WhatsApp connect & structured enquiries.',
+    },
+    features: [
+      { mr: 'बेसिक पॅकेजमधील सर्व सुविधा', hi: 'बेसिक पैकेज की सभी सुविधाएँ', en: 'Everything in Basic Package' },
+      { mr: 'उपलब्ध खोल्या / वाहनांची सारणी (निवड पर्यायासह)', hi: 'उपलब्ध कमरे / वाहनों की सूची (चयन सहित)', en: 'Rooms / Vehicles summary table with quick select' },
+      { mr: 'फोटो गॅलरी लाइटबॉक्स व थेट व्हॉट्सॲप संपर्क', hi: 'फोटो गैलरी लाइटबॉक्स व सीधा व्हाट्सऐप संपर्क', en: 'Interactive photo gallery & direct WhatsApp button' },
+      { mr: 'तारीख, प्रवासी व खोली/वाहन निवडीसह चौकशी फॉर्म', hi: 'तिथि, यात्री व कमरा/वाहन चयन पूछताछ फॉर्म', en: 'Structured enquiry form (dates, guests, room/vehicle)' },
+    ],
+  },
+  {
+    id: 'premium',
+    name: { mr: 'प्रीमियम पॅकेज (Premium)', hi: 'प्रीमियम पैकेज (Premium)', en: 'Premium Package' },
+    monthlyPriceInr: '₹1,999',
+    yearlyPriceInr: '₹19,990',
+    summary: {
+      mr: 'अत्याधुनिक प्रोफाइल, इंस्टाग्राम रील, सर्व सुविधा तपशील आणि सर्वोच्च प्राधान्य.',
+      hi: 'उन्नत प्रोफाइल, इंस्टाग्राम रील, पूर्ण सुविधा विवरण और सर्वोच्च प्राथमिकता।',
+      en: 'Advanced full-featured profile with rich room/vehicle cards, Instagram Reel showcase, full social links & priority placement.',
+    },
+    features: [
+      { mr: 'स्टँडर्ड पॅकेजमधील सर्व सुविधा + प्राधान्य क्रमवारी', hi: 'स्टैंडर्ड की सभी सुविधाएँ + प्राथमिकता क्रम', en: 'Everything in Standard + priority listing placement' },
+      { mr: 'सविस्तर खोली/वाहन कार्ड्स, चेक-इन, सुविधा, पिकअप व नियम', hi: 'विस्तृत कमरा/वाहन कार्ड, सुविधाएँ, पिकअप व नीतियाँ', en: 'Detailed Room/Vehicle cards, amenities, pickup hubs & policies' },
+      { mr: 'प्रोफाइलवर इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक्स', hi: 'प्रोफाइल पर इंस्टाग्राम रील + सभी सोशल मीडिया लिंक', en: 'Featured Instagram Reel + Instagram, Facebook & YouTube connect' },
+      { mr: 'प्रीमियम प्राधान्य चौकशी फॉर्म (संपूर्ण प्रवास/भोजन तपशीलासह)', hi: 'प्रीमियम प्राथमिकता फॉर्म (पूर्ण यात्रा/भोजन विकल्प सहित)', en: 'Premium priority enquiry form with meal plan & full trip options' },
+    ],
+  },
+];
+
+export const INSTAGRAM_REELS: InstagramReel[] = [
+  {
+    id: 'reel-panchavati-dawn',
+    title: {
+      mr: 'गोदावरीच्या घाटावरील पहाट — पंचवटी, नाशिक',
+      hi: 'गोदावरी घाट की सुबह — पंचवटी, नाशिक',
+      en: 'Dawn along the Godavari Ghats — Panchavati, Nashik',
+    },
+    location: { mr: 'पंचवटी, नाशिक', hi: 'पंचवटी, नाशिक', en: 'Panchavati, Nashik' },
+    duration: '0:42',
+    thumbnail: IMAGES.panchavatiGhats,
+    destinationSlug: 'panchavati-nashik',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_panchavati_dawn',
+  },
+  {
+    id: 'reel-panchavati-kalaram',
+    title: {
+      mr: 'काळ्या पाषाणातील काळाराम मंदिर आणि सीता गुंफा फेरफटका',
+      hi: 'काले पाषाण का कालाराम मंदिर और सीता गुफा झलक',
+      en: 'Black Basalt Stonework of Kalaram Mandir & Old Panchavati Lanes',
+    },
+    location: { mr: 'काळाराम मंदिर परिसर, नाशिक', hi: 'पंचवटी, नाशिक', en: 'Kalaram Quarter, Nashik' },
+    duration: '0:36',
+    thumbnail: IMAGES.gondeshwarTemple,
+    destinationSlug: 'panchavati-nashik',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_panchavati_kalaram',
+  },
+  {
+    id: 'reel-trimbak-brahmagiri',
+    title: {
+      mr: 'ब्रह्मगिरीच्या धुक्यातील त्र्यंबकेश्वर ज्योतिर्लिंग दर्शन',
+      hi: 'ब्रह्मगिरि की धुंध में त्र्यंबकेश्वर ज्योतिर्लिंग',
+      en: 'Trimbakeshwar Beneath the Mist-Draped Brahmagiri Cliffs',
+    },
+    location: { mr: 'त्र्यंबकेश्वर, नाशिक', hi: 'त्र्यंबकेश्वर, नाशिक', en: 'Trimbakeshwar, Nashik' },
+    duration: '0:48',
+    thumbnail: IMAGES.trimbakeshwarBrahmagiri,
+    destinationSlug: 'trimbakeshwar-jyotirlinga',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_trimbakeshwar',
+  },
+  {
+    id: 'reel-anjaneri-trail',
+    title: {
+      mr: 'अंजनेरी पठाराची पहाटेची सह्याद्री चढाई',
+      hi: 'अंजनेरी पठार की सुबह की सह्याद्रि चढ़ाई',
+      en: 'Golden Morning Light on the Stepped Trail to Anjaneri Plateau',
+    },
+    location: { mr: 'अंजनेरी, नाशिक', hi: 'अंजनेरी, नाशिक', en: 'Anjaneri, Nashik' },
+    duration: '0:52',
+    thumbnail: IMAGES.anjaneriPlateau,
+    destinationSlug: 'anjaneri-hills-nashik',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_anjaneri',
+  },
+  {
+    id: 'reel-gondeshwar',
+    title: {
+      mr: 'सिन्नरचे ११व्या शतकातील हेमाडपंथी गोंदेश्वर मंदिर',
+      hi: 'सिन्नर का ११वीं शताब्दी का हेमाडपंथी गोंदेश्वर मंदिर',
+      en: '11th-Century Hemadpanthi Architecture at Gondeshwar Temple',
+    },
+    location: { mr: 'सिन्नर, नाशिक', hi: 'सिन्नर, नाशिक', en: 'Sinnar, Nashik' },
+    duration: '0:45',
+    thumbnail: IMAGES.gondeshwarTemple,
+    destinationSlug: 'gondeshwar-temple-sinnar',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_gondeshwar',
+  },
+  {
+    id: 'reel-nandur',
+    title: {
+      mr: 'महाराष्ट्राचे पहिले रामसर पाणथळ — नांदूर मधमेश्वर',
+      hi: 'महाराष्ट्र की पहली रामसर आर्द्रभूमि — नांदूर मधमेश्वर',
+      en: 'Sunrise Over Nandur Madhmeshwar Bird Sanctuary',
+    },
+    location: { mr: 'निफाड, नाशिक', hi: 'निफाड, नाशिक', en: 'Niphad, Nashik' },
+    duration: '0:39',
+    thumbnail: IMAGES.nandurMadhmeshwar,
+    destinationSlug: 'nandur-madhmeshwar-bird-sanctuary',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_nandur',
+  },
+  {
+    id: 'reel-igatpuri',
+    title: {
+      mr: 'पावसाळ्यातील म्यानमार गेट आणि इगतपुरीचे धुके',
+      hi: 'मानसून में म्यांमार गेट और इगतपुरी की वादियाँ',
+      en: 'Monsoon Mist Around Myanmar Gate, Igatpuri',
+    },
+    location: { mr: 'इगतपुरी, नाशिक', hi: 'इगतपुरी, नाशिक', en: 'Igatpuri, Nashik' },
+    duration: '0:44',
+    thumbnail: IMAGES.myanmarGate,
+    destinationSlug: 'myanmar-gate-igatpuri',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_igatpuri',
+  },
+  {
+    id: 'reel-igatpuri-falls',
+    title: {
+      mr: 'कसारा घाट आणि इगतपुरीतील पावसाळी धबधबे',
+      hi: 'कसारा घाट और इगतपुरी के मानसून झरने',
+      en: 'Monsoon Waterfalls Cascading Down Igatpuri Cliffs',
+    },
+    location: { mr: 'कसारा – इगतपुरी, नाशिक', hi: 'इगतपुरी घाट', en: 'Kasara – Igatpuri, Nashik' },
+    duration: '0:34',
+    thumbnail: IMAGES.sahyadriWaterfall,
+    destinationSlug: 'myanmar-gate-igatpuri',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_igatpuri_falls',
+  },
+  {
+    id: 'reel-pandavleni',
+    title: {
+      mr: 'दोन हजार वर्षे जुनी त्रिरश्मी (पांडवलेणी) आणि फाळके स्मारक',
+      hi: 'प्राचीन पांडवलेणी गुफाएँ और दादासाहेब फाल्के स्मारक',
+      en: '2,000-Year-Old Pandavleni Caves & Phalke Smarak Trail',
+    },
+    location: { mr: 'पांडवलेणी, नाशिक', hi: 'पांडवलेणी, नाशिक', en: 'Pandavleni, Nashik' },
+    duration: '0:41',
+    thumbnail: IMAGES.pandavleniCaves,
+    destinationSlug: 'dadasaheb-phalke-smarak',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_pandavleni',
+  },
+  {
+    id: 'reel-raigad',
+    title: {
+      mr: 'धुक्यांत उभी स्वराज्याची राजधानी — किल्ले रायगड',
+      hi: 'कोहरे में लिपटा ऐतिहासिक रायगढ़ किला',
+      en: 'Morning Clouds Over the Basalt Bastions of Raigad Fort',
+    },
+    location: { mr: 'महाड, रायगड', hi: 'महाड, रायगढ़', en: 'Mahad, Raigad' },
+    duration: '0:55',
+    thumbnail: IMAGES.sahyadriFort,
+    destinationSlug: 'raigad-fort-maharashtra',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_raigad',
+  },
+  {
+    id: 'reel-konkan',
+    title: {
+      mr: 'मालवणचा जांभा किनारा आणि अभेद्य जलदुर्ग सिंधुदुर्ग',
+      hi: 'मालवण तट और ऐतिहासिक जलदुर्ग सिंधुदुर्ग',
+      en: 'Golden Hour Along Tarkarli & Sindhudurg Sea Fort',
+    },
+    location: { mr: 'मालवण, सिंधुदुर्ग', hi: 'मालवण, सिंधुदुर्ग', en: 'Malvan, Sindhudurg' },
+    duration: '0:47',
+    thumbnail: IMAGES.konkanCoast,
+    destinationSlug: 'tarkarli-sindhudurg-konkan',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    utmCampaign: 'ig_reel_konkan',
+  },
+];
+
+export function getReelsForDestination(slug: string): InstagramReel[] {
+  const exact = INSTAGRAM_REELS.filter((r) => r.destinationSlug === slug);
+  if (exact.length >= 2) return exact;
+  // Supplement with 1 related Maharashtra reel so every destination page showcases rich vertical Reels cleanly
+  const fallback = INSTAGRAM_REELS.filter((r) => r.destinationSlug !== slug).slice(0, 2 - exact.length);
+  return [...exact, ...fallback];
+}

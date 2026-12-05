@@ -1,0 +1,77 @@
+import { LANGUAGE_META } from '../data/i18n';
+import type { Language } from '../types/content';
+
+export interface SEOConfig {
+  title: string;
+  description: string;
+  lang: Language;
+  routePathWithoutLang: string; // e.g. "" or "/destinations/panchavati-nashik"
+  type?: 'website' | 'article';
+  image?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function upsertLink(rel: string, href: string, hreflang?: string) {
+  const selector = hreflang
+    ? `link[rel="${rel}"][hreflang="${hreflang}"]`
+    : `link[rel="${rel}"]:not([hreflang])`;
+  let el = document.querySelector(selector);
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', rel);
+    if (hreflang) el.setAttribute('hreflang', hreflang);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
+export function applySEO(config: SEOConfig) {
+  if (typeof document === 'undefined') return;
+  const origin = window.location.origin;
+  const cleanSubpath = config.routePathWithoutLang.startsWith('/')
+    ? config.routePathWithoutLang
+    : config.routePathWithoutLang
+      ? `/${config.routePathWithoutLang}`
+      : '';
+  const canonicalPath = `/${config.lang}${cleanSubpath || '/'}`;
+  const canonicalUrl = `${origin}${canonicalPath}`;
+
+  document.documentElement.lang = LANGUAGE_META[config.lang].htmlLang;
+  document.title = config.title;
+
+  upsertMeta('name', 'description', config.description);
+  upsertMeta('property', 'og:title', config.title);
+  upsertMeta('property', 'og:description', config.description);
+  upsertMeta('property', 'og:type', config.type || 'website');
+  upsertMeta('property', 'og:url', canonicalUrl);
+  upsertMeta('property', 'og:locale', LANGUAGE_META[config.lang].locale);
+  upsertMeta('name', 'twitter:title', config.title);
+  upsertMeta('name', 'twitter:description', config.description);
+
+  if (config.image) {
+    const absImg = config.image.startsWith('http') ? config.image : `${origin}${config.image}`;
+    upsertMeta('property', 'og:image', absImg);
+    upsertMeta('name', 'twitter:image', absImg);
+  }
+
+  upsertLink('canonical', canonicalUrl);
+  (['mr', 'hi', 'en'] as Language[]).forEach((code) => {
+    upsertLink('alternate', `${origin}/${code}${cleanSubpath || '/'}`, code);
+  });
+  upsertLink('alternate', `${origin}/mr${cleanSubpath || '/'}`, 'x-default');
+
+  const ldScript = document.getElementById('bhatkanti-jsonld');
+  if (ldScript && config.jsonLd) {
+    ldScript.textContent = JSON.stringify(config.jsonLd);
+  }
+}

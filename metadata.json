@@ -1,0 +1,6 @@
+{
+  "name": "Bhatkanti Express",
+  "description": "Maharashtra travel information, heritage blogging, and independent business discovery platform in Marathi, Hindi, and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

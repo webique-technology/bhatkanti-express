@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>/mr/</loc>
+    <xhtml:link rel="alternate" hreflang="mr" href="/mr/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="/hi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/" />
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>/mr/explore</loc>
+    <xhtml:link rel="alternate" hreflang="mr" href="/mr/explore" />
+    <xhtml:link rel="alternate" hreflang="hi" href="/hi/explore" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/explore" />
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/mr/destinations</loc>
+    <xhtml:link rel="alternate" hreflang="mr" href="/mr/destinations" />
+    <xhtml:link rel="alternate" hreflang="hi" href="/hi/destinations" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/destinations" />
+    <priority>0.9</priority>
+  </url>
+  <url><loc>/mr/category/forts-history</loc><priority>0.85</priority></url>
+  <url><loc>/mr/category/temples-heritage</loc><priority>0.85</priority></url>
+  <url><loc>/mr/category/sahyadri-nature</loc><priority>0.85</priority></url>
+  <url><loc>/mr/category/waterfalls</loc><priority>0.85</priority></url>
+  <url><loc>/mr/category/konkan-beaches</loc><priority>0.85</priority></url>
+  <url><loc>/mr/category/caves-architecture</loc><priority>0.8</priority></url>
+  <url><loc>/mr/category/wildlife</loc><priority>0.8</priority></url>
+  <url><loc>/mr/category/lakes-dams</loc><priority>0.8</priority></url>
+  <url><loc>/mr/category/weekend-getaways</loc><priority>0.85</priority></url>
+  <url><loc>/mr/region/north-maharashtra</loc><priority>0.85</priority></url>
+  <url><loc>/mr/region/konkan</loc><priority>0.85</priority></url>
+  <url><loc>/mr/region/western-maharashtra</loc><priority>0.8</priority></url>
+  <url><loc>/mr/region/pune-region</loc><priority>0.8</priority></url>
+  <url><loc>/mr/region/mumbai-region</loc><priority>0.8</priority></url>
+  <url><loc>/mr/region/marathwada</loc><priority>0.8</priority></url>
+  <url><loc>/mr/region/vidarbha</loc><priority>0.8</priority></url>
+  <url><loc>/mr/destinations/panchavati-nashik</loc><priority>0.9</priority></url>
+  <url><loc>/mr/destinations/trimbakeshwar-jyotirlinga</loc><priority>0.9</priority></url>
+  <url><loc>/mr/destinations/anjaneri-hills-nashik</loc><priority>0.85</priority></url>
+  <url><loc>/mr/destinations/gondeshwar-temple-sinnar</loc><priority>0.85</priority></url>
+  <url><loc>/mr/destinations/nandur-madhmeshwar-bird-sanctuary</loc><priority>0.85</priority></url>
+  <url><loc>/mr/destinations/dadasaheb-phalke-smarak</loc><priority>0.8</priority></url>
+  <url><loc>/mr/destinations/myanmar-gate-igatpuri</loc><priority>0.8</priority></url>
+  <url><loc>/mr/destinations/kamakhya-devi-temple-nashik</loc><priority>0.8</priority></url>
+  <url><loc>/mr/destinations/raigad-fort-maharashtra</loc><priority>0.9</priority></url>
+  <url><loc>/mr/destinations/tarkarli-sindhudurg-konkan</loc><priority>0.9</priority></url>
+  <url><loc>/mr/blog</loc><priority>0.9</priority></url>
+  <url><loc>/mr/businesses</loc><priority>0.75</priority></url>
+  <url>
+    <loc>/mr/hotels-resorts</loc>
+    <xhtml:link rel="alternate" hreflang="mr" href="/mr/hotels-resorts" />
+    <xhtml:link rel="alternate" hreflang="hi" href="/hi/hotels-resorts" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/hotels-resorts" />
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>/mr/travel-services</loc>
+    <xhtml:link rel="alternate" hreflang="mr" href="/mr/travel-services" />
+    <xhtml:link rel="alternate" hreflang="hi" href="/hi/travel-services" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/travel-services" />
+    <priority>0.85</priority>
+  </url>
+  <url><loc>/mr/tour-packages</loc><priority>0.8</priority></url>
+  <url><loc>/mr/list-your-business</loc><priority>0.75</priority></url>
+  <url><loc>/mr/about</loc><priority>0.6</priority></url>
+  <url><loc>/mr/contact</loc><priority>0.6</priority></url>
+  <url><loc>/mr/privacy-policy</loc><priority>0.4</priority></url>
+  <url><loc>/mr/terms-disclaimer</loc><priority>0.4</priority></url>
+</urlset>

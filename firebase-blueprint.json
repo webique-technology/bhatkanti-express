@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "SiteStat": {
+      "title": "SiteStat",
+      "description": "Public aggregate website traffic counter document (monthly or all-time visits) with no PII.",
+      "type": "object",
+      "properties": {
+        "statId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier matching the document ID (e.g., monthly_2026_12 or total_visits)."
+        },
+        "views": {
+          "type": "integer",
+          "description": "Total recorded visits for this counter, incremented strictly by +1 per visit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the counter document was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded visit."
+        }
+      },
+      "required": ["statId", "views", "createdAt", "updatedAt"]
+    },
+    "BusinessStat": {
+      "title": "BusinessStat",
+      "description": "Public aggregate visitor traffic counter for an individual listed business profile with no PII.",
+      "type": "object",
+      "properties": {
+        "businessSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Business URL slug matching the document ID."
+        },
+        "views": {
+          "type": "integer",
+          "description": "Total recorded profile visits for this business, incremented strictly by +1 per visit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the business traffic counter was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded profile visit."
+        }
+      },
+      "required": ["businessSlug", "views", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/siteStats/{statId}": {
+      "schema": {
+        "$ref": "#/entities/SiteStat"
+      },
+      "description": "Monthly and overall dynamic website traffic counters."
+    },
+    "/businessStats/{businessSlug}": {
+      "schema": {
+        "$ref": "#/entities/BusinessStat"
+      },
+      "description": "Per-business dynamic profile traffic counters keyed by business slug."
+    }
+  }
+}

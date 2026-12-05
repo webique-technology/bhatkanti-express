@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+
+  /* Rich Maharashtra Heritage + Sahyadri Brand Palette */
+  --color-sahyadri-950: #0B261D;
+  --color-sahyadri-900: #10382B;
+  --color-sahyadri-800: #17523E;
+  --color-sahyadri-700: #216C52;
+  --color-sahyadri-100: #E8F3EE;
+  --color-sahyadri-50: #F1F7F4;
+
+  --color-monsoon-950: #0F2329;
+  --color-monsoon-900: #153139;
+  --color-monsoon-800: #1E434D;
+
+  --color-terracotta-700: #993418;
+  --color-terracotta-600: #BD4523;
+  --color-terracotta-500: #D85B37;
+  --color-terracotta-100: #FCEEE6;
+  --color-terracotta-50: #FDF5F0;
+
+  --color-ochre-500: #D48826;
+  --color-ochre-400: #E8A849;
+  --color-ochre-100: #FDF3DF;
+
+  --color-paper-50: #FAF7F2;
+  --color-paper-100: #F3ECE2;
+  --color-paper-200: #E6DDD0;
+  --color-ink-900: #161B18;
+  --color-ink-700: #3A423D;
+  --color-ink-500: #616964;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--color-ink-900);
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :lang(mr),
+  :lang(hi) {
+    line-height: 1.72;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    outline-color: var(--color-sahyadri-800);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Sahyadri cartographic contour texture for light heritage bands */
+.bg-topo-light {
+  background-image: url("data:image/svg+xml,%3Csvg width='320' height='320' viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2317523E' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M-20 80 C 60 20, 140 140, 220 70 S 320 110, 350 60'/%3E%3Cpath d='M-20 130 C 70 70, 150 190, 240 120 S 330 160, 360 110'/%3E%3Cpath d='M-20 190 C 80 130, 170 250, 260 180 S 330 220, 360 170'/%3E%3Cpath d='M-20 260 C 90 200, 180 300, 270 240 S 330 280, 360 230'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 320px 320px;
+}
+
+/* Subtle Sahyadri contour texture for dark colored wave sections */
+.bg-topo-dark {
+  background-image: url("data:image/svg+xml,%3Csvg width='320' height='320' viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M-20 80 C 60 20, 140 140, 220 70 S 320 110, 350 60'/%3E%3Cpath d='M-20 140 C 70 80, 150 200, 240 130 S 330 170, 360 120'/%3E%3Cpath d='M-20 210 C 80 150, 170 270, 260 200 S 330 240, 360 190'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 320px 320px;
+}
+
+/* Creative subtle hover shine sweep for flagship travel cards */
+.card-hover-lift {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-hover-lift:hover {
+  transform: translateY(-6px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

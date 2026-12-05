@@ -1,0 +1,254 @@
+export type Language = 'mr' | 'hi' | 'en';
+
+export interface LocalizedText {
+  mr: string;
+  hi: string;
+  en: string;
+}
+
+export type RegionId =
+  | 'north-maharashtra'
+  | 'konkan'
+  | 'western-maharashtra'
+  | 'pune-region'
+  | 'mumbai-region'
+  | 'marathwada'
+  | 'vidarbha';
+
+export type CategoryId =
+  | 'forts-history'
+  | 'temples-heritage'
+  | 'sahyadri-nature'
+  | 'waterfalls'
+  | 'konkan-beaches'
+  | 'caves-architecture'
+  | 'wildlife'
+  | 'lakes-dams'
+  | 'weekend-getaways';
+
+export type DestinationLayoutType = 'fort' | 'temple' | 'nature' | 'coastal';
+
+export interface RegionInfo {
+  id: RegionId;
+  name: LocalizedText;
+  hubCities: LocalizedText;
+  summary: LocalizedText;
+  highlightCount: number;
+}
+
+export interface CategoryInfo {
+  id: CategoryId;
+  name: LocalizedText;
+  shortDesc: LocalizedText;
+}
+
+export interface DistanceRoute {
+  from: LocalizedText;
+  distanceKm: string;
+  routeSummary: LocalizedText;
+}
+
+export interface DestinationCoordinates {
+  lat: string;
+  lng: string;
+  mapQuery: string;
+}
+
+export interface GalleryPhoto {
+  src: string;
+  caption: LocalizedText;
+  alt?: LocalizedText;
+}
+
+export interface Destination {
+  slug: string;
+  layoutType: DestinationLayoutType;
+  name: LocalizedText;
+  district: LocalizedText;
+  region: RegionId;
+  categories: CategoryId[];
+  nearNashik: boolean;
+  weekendPick: boolean;
+  featured: boolean;
+  distanceFromNashikKm?: string;
+  coordinates: DestinationCoordinates;
+  coverImage: string;
+  galleryImages: GalleryPhoto[];
+  tagline: LocalizedText;
+  introduction: LocalizedText;
+  locationNote: LocalizedText;
+  historyAndSignificance?: LocalizedText;
+  attractionsAndArchitecture: LocalizedText[];
+  howToReach: {
+    road: LocalizedText;
+    rail: LocalizedText;
+    air: LocalizedText;
+  };
+  distances: DistanceRoute[];
+  bestTime: LocalizedText;
+  timingsAndFeesNote: LocalizedText;
+  visitorInfo: LocalizedText;
+  visitorTips: LocalizedText[];
+  nearbySlugs: string[];
+  relatedBlogSlugs: string[];
+}
+
+export interface BlogSection {
+  heading: LocalizedText;
+  body: LocalizedText;
+  marginNote?: LocalizedText;
+}
+
+export interface BlogArticle {
+  slug: string;
+  title: LocalizedText;
+  deck: LocalizedText;
+  category: CategoryId;
+  region: RegionId;
+  coverImage: string;
+  publishedDate: string;
+  readTimeMinutes: number;
+  featured: boolean;
+  relatedDestinationSlug: string;
+  sections: BlogSection[];
+  practicalChecklist: LocalizedText[];
+}
+
+export type BusinessCategory =
+  | 'hotels-resorts'
+  | 'homestays'
+  | 'tour-packages'
+  | 'taxi-travel-services'
+  | 'restaurants';
+
+export type StaySubCategory =
+  | 'heritage-hotel'
+  | 'sahyadri-resort'
+  | 'homestay'
+  | 'pilgrim-stay'
+  | 'restaurant';
+
+export type TravelSubCategory =
+  | 'local-taxi'
+  | 'outstation-cab'
+  | 'heritage-package'
+  | 'coastal-package';
+
+export type SubscriptionTier = 'basic' | 'standard' | 'premium';
+
+export interface RoomTypeOption {
+  id: string;
+  name: LocalizedText;
+  bedType: LocalizedText;
+  maxGuests: LocalizedText;
+  acType: LocalizedText;
+  viewOrSize: LocalizedText;
+  mealPlan: LocalizedText;
+  amenities: LocalizedText[];
+  sampleRateNote: LocalizedText;
+}
+
+export interface VehicleOption {
+  id: string;
+  name: LocalizedText;
+  category: LocalizedText;
+  seating: LocalizedText;
+  acType: LocalizedText;
+  luggageNote: LocalizedText;
+  bestFor: LocalizedText;
+  sampleRateNote: LocalizedText;
+}
+
+export interface BusinessListing {
+  id: string;
+  slug: string;
+  isDemo: true;
+  domain: 'stay' | 'travel';
+  subCategory: StaySubCategory | TravelSubCategory;
+  name: LocalizedText;
+  category: BusinessCategory;
+  region: RegionId;
+  location: LocalizedText;
+  planTier: SubscriptionTier;
+  coverImage: string;
+  galleryImages: GalleryPhoto[];
+  shortSummary: LocalizedText;
+  description: LocalizedText;
+  services: LocalizedText[];
+  highlights: LocalizedText[];
+  /** Hotel / Resort / Homestay specific structured details (shown conditionally by subscription tier) */
+  roomTypes?: RoomTypeOption[];
+  checkInOut?: LocalizedText;
+  propertyAmenities?: LocalizedText[];
+  /** Restaurant specific structured details */
+  diningSpecialties?: LocalizedText[];
+  operatingHours?: LocalizedText;
+  /** Tours / Cabs / Packages specific structured details (shown conditionally by subscription tier) */
+  availableVehicles?: VehicleOption[];
+  pickupHubs?: LocalizedText;
+  inclusionsAndTollNote?: LocalizedText;
+  /** Shared useful policies */
+  policiesNote?: LocalizedText;
+  contactDisplay: {
+    phonePlaceholder: string;
+    whatsappAvailable: boolean;
+    instagramHandle: string;
+  };
+  sampleTariffNote: LocalizedText;
+}
+
+export interface LeadEnquiry {
+  leadId: string;
+  businessId: string;
+  businessName: string;
+  planTierViewed: SubscriptionTier;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  preferredMonth: string;
+  message: string;
+  /** Optional rich stay enquiry payload */
+  stayDetails?: {
+    checkInDate?: string;
+    checkOutDate?: string;
+    roomPreference?: string;
+    adults?: string;
+    children?: string;
+    mealPreference?: string;
+  };
+  /** Optional rich travel / tour enquiry payload */
+  travelDetails?: {
+    pickupLocation?: string;
+    dropOrRoute?: string;
+    travelDate?: string;
+    tripDays?: string;
+    tripType?: string;
+    vehiclePreference?: string;
+    passengers?: string;
+  };
+  enquiryDate: string;
+  sourcePage: string;
+  utmSource: string;
+  status: 'new_demo_recorded';
+}
+
+export interface SubscriptionPlan {
+  id: SubscriptionTier;
+  name: LocalizedText;
+  monthlyPriceInr: string;
+  yearlyPriceInr: string;
+  summary: LocalizedText;
+  features: LocalizedText[];
+  recommended?: boolean;
+}
+
+export interface InstagramReel {
+  id: string;
+  title: LocalizedText;
+  location: LocalizedText;
+  duration: string;
+  thumbnail: string;
+  destinationSlug: string;
+  instagramUrl: string;
+  utmCampaign: string;
+}

@@ -1,0 +1,395 @@
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Check, Gift } from 'lucide-react';
+import { Breadcrumbs } from '../components/Breadcrumbs';
+import { SectionWave } from '../components/SectionWaves';
+import { DEMO_BUSINESSES, SUBSCRIPTION_PLANS } from '../data/businesses';
+import { UI } from '../data/i18n';
+import type { Language, SubscriptionTier } from '../types/content';
+
+interface ListBusinessPageProps {
+  lang: Language;
+  onNavigate?: (subpath: string) => void;
+}
+
+export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
+  const navT = UI[lang].nav;
+  const t = UI[lang].listBusiness;
+  const [billing, setBilling] = useState<'monthly' | 'yearly'>('yearly');
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionTier>('standard');
+  const [submitted, setSubmitted] = useState(false);
+
+  const [businessName, setBusinessName] = useState('');
+  const [category, setCategory] = useState('Hotels & Resorts');
+  const [city, setCity] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!businessName.trim() || !contactPhone.trim()) return;
+    setSubmitted(true);
+  };
+
+  const breadcrumbs = [
+    { label: navT.home, subpath: '/' },
+    { label: navT.directory, subpath: '/businesses' },
+    { label: navT.listBusiness },
+  ];
+
+  return (
+    <div className="bg-white">
+      <section className="bg-terracotta-700 text-white pt-10 pb-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          {onNavigate && (
+            <Breadcrumbs items={breadcrumbs} lang={lang} onNavigate={onNavigate} tone="dark" />
+          )}
+          <div className="max-w-3xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ochre-400">
+              {t.kicker}
+            </p>
+            <h1 className="font-editorial text-4xl sm:text-5xl font-bold leading-tight">{t.title}</h1>
+            <p className="text-base sm:text-lg text-white/90 leading-relaxed">{t.subtitle}</p>
+          </div>
+        </div>
+      </section>
+
+      <SectionWave fillClass="fill-white" bgClass="bg-terracotta-700" variant="double" className="-mt-1" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+        {/* Transparent Model & Lead Flow */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-6 bg-sahyadri-50 border border-sahyadri-800/15 rounded-2xl p-7 sm:p-8 space-y-4">
+            <h2 className="text-2xl font-editorial font-bold text-sahyadri-950">{t.modelTitle}</h2>
+            <ul className="space-y-3 text-sm sm:text-base text-ink-800 leading-relaxed">
+              {t.modelPoints.map((point, idx) => (
+                <li key={idx} className="flex items-start gap-3">
+                  <Check className="w-4 h-4 text-sahyadri-800 shrink-0 mt-1" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-6 bg-paper-50 border border-paper-200 rounded-2xl p-7 sm:p-8 space-y-4">
+            <h2 className="text-2xl font-editorial font-bold text-ink-900">{t.leadFlowTitle}</h2>
+            <ol className="space-y-3.5 text-sm sm:text-base text-ink-700 leading-relaxed">
+              {t.leadFlowSteps.map((step, idx) => (
+                <li key={idx} className="flex items-start gap-3.5">
+                  <span className="text-xs font-bold text-terracotta-600 tabular-nums pt-1">
+                    {String(idx + 1).padStart(2, '0')}.
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* First 20 Businesses Free Launch Offer Banner */}
+        <section className="rounded-3xl bg-gradient-to-r from-terracotta-700 via-terracotta-600 to-sahyadri-900 text-white p-6 sm:p-8 lg:p-10 shadow-xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ochre-400">
+                <Gift className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'mr'
+                    ? 'लाँच ऑफर · फक्त पहिल्या २० व्यवसायांसाठी'
+                    : lang === 'hi'
+                      ? 'लॉन्च ऑफ़र · केवल पहले २० व्यवसायों के लिए'
+                      : 'Launch Offer · First 20 Businesses Only'}
+                </span>
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+                {lang === 'mr'
+                  ? 'पहिल्या २० व्यवसायांना वेबसाइटवर मोफत लिस्टिंग — घाई करा!'
+                  : lang === 'hi'
+                    ? 'पहले २० व्यवसायों को वेबसाइट पर मुफ़्त लिस्टिंग — जल्दी करें!'
+                    : 'First 20 Businesses Get Listed FREE — Hurry Up!'}
+              </h2>
+              <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+                {lang === 'mr'
+                  ? 'सुरुवातीच्या पहिल्या २० प्रमाणित महाराष्ट्र पर्यटन व निवास व्यवसायांना मोफत लिस्टिंगची संधी. जागा मर्यादित आहेत.'
+                  : lang === 'hi'
+                    ? 'महाराष्ट्र के पहले २० सत्यापित यात्रा एवं निवास व्यवसायों के लिए निःशुल्क शुरुआती लिस्टिंग। स्थान सीमित हैं।'
+                    : 'The first 20 verified Maharashtra travel, cab, hotel, homestay, or restaurant businesses receive a complimentary launch listing before standard plans apply.'}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:items-start lg:items-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  document.getElementById('business-onboarding-form')?.scrollIntoView({ behavior: 'smooth' })
+                }
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white text-sahyadri-950 text-sm font-bold hover:bg-ochre-400 transition-colors cursor-pointer shadow-lg whitespace-nowrap"
+              >
+                <span>
+                  {lang === 'mr'
+                    ? 'मोफत जागेसाठी अर्ज करा'
+                    : lang === 'hi'
+                      ? 'मुफ़्त स्लॉट के लिए आवेदन करें'
+                      : 'Claim Free Slot Now'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              {onNavigate ? (
+                <a
+                  href={`/${lang}/terms-disclaimer`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/terms-disclaimer');
+                  }}
+                  className="text-xs text-white/80 hover:text-ochre-400 underline underline-offset-4"
+                >
+                  {lang === 'mr'
+                    ? '*अटी व शर्ती लागू'
+                    : lang === 'hi'
+                      ? '*नियम एवं शर्तें लागू'
+                      : '*Terms & Conditions Apply'}
+                </a>
+              ) : (
+                <span className="text-xs text-white/80">
+                  {lang === 'mr'
+                    ? '*अटी व शर्ती लागू'
+                    : lang === 'hi'
+                      ? '*नियम एवं शर्तें लागू'
+                      : '*Terms & Conditions Apply'}
+                </span>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Subscription Plans with Monthly / Yearly Toggle */}
+        <section className="space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h2 className="text-2xl sm:text-3xl font-editorial font-bold text-ink-900">
+              {lang === 'mr'
+                ? 'भविष्यातील सदस्यत्व योजना (प्रास्ताविक)'
+                : lang === 'hi'
+                  ? 'भविष्य की सदस्यता योजनाएँ (प्रस्तावित)'
+                  : 'Upcoming Listing Subscription Plans (Indicative)'}
+            </h2>
+            <div className="inline-flex p-1 bg-paper-100 rounded-lg gap-1 self-start">
+              <button
+                type="button"
+                onClick={() => setBilling('monthly')}
+                className={`px-4 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  billing === 'monthly' ? 'bg-white text-sahyadri-900 shadow-xs' : 'text-ink-700'
+                }`}
+              >
+                {t.monthly}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBilling('yearly')}
+                className={`px-4 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  billing === 'yearly' ? 'bg-white text-sahyadri-900 shadow-xs' : 'text-ink-700'
+                }`}
+              >
+                {t.yearly}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            {SUBSCRIPTION_PLANS.map((plan) => {
+              const isSelected = selectedPlan === plan.id;
+              return (
+                <div
+                  key={plan.id}
+                  className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between border transition-all card-hover-lift ${
+                    plan.recommended
+                      ? 'bg-sahyadri-900 text-white border-sahyadri-900 shadow-lg'
+                      : 'bg-white text-ink-900 border-paper-200'
+                  }`}
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xl font-editorial font-bold">{plan.name[lang]}</h3>
+                      {plan.recommended && (
+                        <span className="text-xs font-semibold text-ochre-400">{t.recommended}</span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline gap-1.5 tabular-nums">
+                      <span className="text-3xl font-editorial font-bold">
+                        {billing === 'monthly' ? plan.monthlyPriceInr : plan.yearlyPriceInr}
+                      </span>
+                      <span className={`text-xs ${plan.recommended ? 'text-white/75' : 'text-ink-500'}`}>
+                        {billing === 'monthly' ? t.perMonth : t.perYear}
+                      </span>
+                    </div>
+                    <p className={`text-xs leading-relaxed ${plan.recommended ? 'text-white/80' : 'text-ink-700'}`}>
+                      {plan.summary[lang]}
+                    </p>
+                    <ul className="space-y-2.5 pt-3 border-t border-current/15 text-xs sm:text-sm">
+                      {plan.features.map((feat, i) => (
+                        <li key={i} className="flex items-start gap-2.5">
+                          <Check
+                            className={`w-4 h-4 shrink-0 mt-0.5 ${plan.recommended ? 'text-ochre-400' : 'text-sahyadri-800'}`}
+                            aria-hidden="true"
+                          />
+                          <span>{feat[lang]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedPlan(plan.id);
+                        document.getElementById('business-onboarding-form')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className={`w-full py-3 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+                        plan.recommended
+                          ? 'bg-terracotta-600 text-white hover:bg-terracotta-700'
+                          : isSelected
+                            ? 'bg-sahyadri-800 text-white'
+                            : 'border border-sahyadri-800 text-sahyadri-800 hover:bg-sahyadri-800 hover:text-white'
+                      }`}
+                    >
+                      {t.enquirePlan}
+                    </button>
+
+                    {onNavigate && (() => {
+                      const sampleBiz = DEMO_BUSINESSES.find((b) => b.planTier === plan.id);
+                      if (!sampleBiz) return null;
+                      return (
+                        <a
+                          href={`/${lang}/businesses/${sampleBiz.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/businesses/${sampleBiz.slug}`);
+                          }}
+                          className={`w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-colors ${
+                            plan.recommended
+                              ? 'text-ochre-400 hover:text-white'
+                              : 'text-ink-600 hover:text-terracotta-600'
+                          }`}
+                        >
+                          <span>
+                            {lang === 'mr'
+                              ? 'या पॅकेजचे नमुना प्रोफाइल पहा'
+                              : lang === 'hi'
+                                ? 'इस पैकेज का नमूना प्रोफाइल देखें'
+                                : 'View sample profile for this package'}
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      );
+                    })()}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Onboarding Interest Form */}
+        <section
+          id="business-onboarding-form"
+          className="max-w-3xl bg-paper-50 border border-paper-200 rounded-2xl p-7 sm:p-9 space-y-6"
+        >
+          <div className="space-y-1.5">
+            <h2 className="text-2xl font-editorial font-bold text-ink-900">{t.onboardingTitle}</h2>
+            <p className="text-xs font-semibold text-terracotta-600">
+              {SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan)?.name[lang]} ·{' '}
+              {billing === 'monthly' ? t.monthly : t.yearly}
+            </p>
+          </div>
+
+          {submitted ? (
+            <div className="bg-white border border-paper-200 rounded-xl p-6 text-sm text-sahyadri-900 space-y-2">
+              <p className="font-semibold">{t.onboardingSuccess}</p>
+              <p className="text-xs text-ink-500">
+                {businessName} · {city} · {selectedPlan.toUpperCase()} ({billing})
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-ink-700">{t.businessNameLabel} *</span>
+                  <input
+                    type="text"
+                    required
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
+                  />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-ink-700">{t.categoryLabel}</span>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
+                  >
+                    <option value="Hotels & Resorts">Hotels & Resorts</option>
+                    <option value="Homestay">Homestay</option>
+                    <option value="Taxi & Travel Service">Taxi & Travel Service</option>
+                    <option value="Tour Operator">Tour Operator</option>
+                    <option value="Restaurant">Restaurant</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-ink-700">{t.cityLabel} *</span>
+                  <input
+                    type="text"
+                    required
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
+                  />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-ink-700">{t.contactNameLabel} *</span>
+                  <input
+                    type="text"
+                    required
+                    value={contactName}
+                    onChange={(e) => setContactName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
+                  />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-ink-700">{t.contactPhoneLabel} *</span>
+                  <input
+                    type="tel"
+                    required
+                    value={contactPhone}
+                    onChange={(e) => setContactPhone(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
+                  />
+                </label>
+              </div>
+
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium text-ink-700">{t.notesLabel}</span>
+                <textarea
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="px-6 py-3 bg-sahyadri-800 text-white text-sm font-semibold rounded-lg hover:bg-sahyadri-900 transition-colors cursor-pointer"
+              >
+                {t.onboardingSubmit}
+              </button>
+            </form>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

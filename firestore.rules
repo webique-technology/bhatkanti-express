@@ -1,0 +1,93 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isValidId(id, maxLen) {
+      return id is string && id.size() >= 1 && id.size() <= maxLen && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint: SiteStat (non-PII aggregate website traffic counter)
+    function isValidSiteStat(data, statId) {
+      return data.keys().hasAll(['statId', 'views', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['statId', 'views', 'createdAt', 'updatedAt'])
+        && isValidId(data.statId, 64)
+        && data.statId == statId
+        && data.views is int
+        && data.views >= 1
+        && data.views <= 1000000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: BusinessStat (non-PII aggregate per-business traffic counter)
+    function isValidBusinessStat(data, businessSlug) {
+      return data.keys().hasAll(['businessSlug', 'views', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['businessSlug', 'views', 'createdAt', 'updatedAt'])
+        && isValidId(data.businessSlug, 128)
+        && data.businessSlug == businessSlug
+        && data.views is int
+        && data.views >= 1
+        && data.views <= 1000000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Website Monthly & Overall Traffic Counters
+    match /siteStats/{statId} {
+      allow get: if isValidId(statId, 64);
+      allow list: if false;
+
+      allow create: if isValidId(statId, 64)
+        && isValidSiteStat(incoming(), statId)
+        && incoming().views == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(statId, 64)
+        && isValidSiteStat(incoming(), statId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+        && incoming().statId == existing().statId
+        && incoming().createdAt == existing().createdAt
+        && incoming().views == existing().views + 1
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Per-Business Profile Traffic Counters
+    match /businessStats/{businessSlug} {
+      allow get: if isValidId(businessSlug, 128);
+      allow list: if false;
+
+      allow create: if isValidId(businessSlug, 128)
+        && isValidBusinessStat(incoming(), businessSlug)
+        && incoming().views == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(businessSlug, 128)
+        && isValidBusinessStat(incoming(), businessSlug)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+        && incoming().businessSlug == existing().businessSlug
+        && incoming().createdAt == existing().createdAt
+        && incoming().views == existing().views + 1
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+  }
+}
