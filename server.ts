@@ -6,54 +6,15 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-type Lang = 'mr' | 'hi' | 'en';
-type Localized = Record<Lang, string>;
-
-interface OgBusinessEntry {
-  slug: string;
-  name: Localized;
-  location: Localized;
-  shortSummary: Localized;
-  coverImage: string;
-  discountPercent: number;
+interface SsgManifest {
+  buildOrigin: string;
+  generatedAt: string;
+  routeCount: number;
+  sitemaps?: string[];
+  routes: string[];
 }
 
-interface OgDestinationEntry {
-  slug: string;
-  name: Localized;
-  tagline: Localized;
-  coverImage: string;
-}
-
-interface OgBlogEntry {
-  slug: string;
-  title: Localized;
-  deck: Localized;
-  coverImage: string;
-}
-
-interface OgManifest {
-  businesses: OgBusinessEntry[];
-  destinations: OgDestinationEntry[];
-  blogs: OgBlogEntry[];
-}
-
-interface PageMeta {
-  title: string;
-  description: string;
-  image: string;
-  url: string;
-  type: 'website' | 'article';
-  lang: Lang;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+const SITEMAP_LANG_ROUTES = new Set(['mr', 'hi', 'en']);
 
 function resolveOrigin(req: express.Request): string {
   const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
@@ -66,137 +27,24 @@ function resolveOrigin(req: express.Request): string {
   return (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
 }
 
-function toAbsoluteUrl(origin: string, assetPath: string): string {
-  if (!assetPath) return `${origin}/src/assets/images/hero_sahyadri_fort_1796370539919.jpg`;
-  if (/^https?:\/\//i.test(assetPath)) return assetPath;
-  return `${origin}${assetPath.startsWith('/') ? assetPath : `/${assetPath}`}`;
+function resolveSafePrerenderedFile(distDir: string, reqPath: string): string | null {
+  const normalized = reqPath.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!normalized) {
+    const rootHtml = path.join(distDir, 'index.html');
+    return fs.existsSync(rootHtml) ? rootHtml : null;
+  }
+
+  // Prevent directory traversal outside distDir
+  const candidate = path.resolve(distDir, normalized, 'index.html');
+  if (!candidate.startsWith(distDir + path.sep)) {
+    return null;
+  }
+  return fs.existsSync(candidate) ? candidate : null;
 }
 
-function resolvePageMeta(pathname: string, origin: string, manifest: OgManifest | null): PageMeta | null {
-  const cleanPath = pathname.replace(/\/+$/, '') || '/';
-  const rawParts = cleanPath.split('/').filter(Boolean);
-
-  let lang: Lang = 'mr';
-  let segments = rawParts;
-  if (rawParts[0] === 'mr' || rawParts[0] === 'hi' || rawParts[0] === 'en') {
-    lang = rawParts[0];
-    segments = rawParts.slice(1);
-  }
-
-  const canonicalUrl = `${origin}/${lang}${segments.length ? `/${segments.join('/')}` : '/'}`;
-  if (!manifest) return null;
-
-  // 1. Business Profile Pages — rich Cover Image + Title + Description + Book Now/Enquiry + Bhatkanti Express Discount Offer
-  if (segments[0] === 'businesses' && segments[1]) {
-    const biz = manifest.businesses.find((b) => b.slug === segments[1]);
-    if (biz) {
-      const name = biz.name[lang] || biz.name.en;
-      const location = biz.location[lang] || biz.location.en;
-      const summary = biz.shortSummary[lang] || biz.shortSummary.en;
-      const disc = biz.discountPercent;
-
-      const title =
-        lang === 'mr'
-          ? `${name} – ${location} | ${disc}% सूट · भटकंती एक्सप्रेस`
-          : lang === 'hi'
-            ? `${name} – ${location} | ${disc}% छूट · भटकंती एक्सप्रेस`
-            : `${name} – ${location} | ${disc}% Off · Bhatkanti Express`;
-
-      const description =
-        lang === 'mr'
-          ? `${summary} | आता बुक करा / थेट चौकशी करा — भटकंती एक्सप्रेस वेबसाइट रेफरलवर ${disc}% विशेष सूट मिळवा!`
-          : lang === 'hi'
-            ? `${summary} | अभी बुक करें / सीधी पूछताछ करें — भटकंती एक्सप्रेस वेबसाइट रेफरल पर ${disc}% विशेष छूट पाएं!`
-            : `${summary} | Book Now / Direct Enquiry — Mention Bhatkanti Express & get ${disc}% special discount offer!`;
-
-      return {
-        title,
-        description,
-        image: toAbsoluteUrl(origin, biz.coverImage),
-        url: canonicalUrl,
-        type: 'website',
-        lang,
-      };
-    }
-  }
-
-  // 2. Destination Detail Pages
-  if (segments[0] === 'destinations' && segments[1]) {
-    const dest = manifest.destinations.find((d) => d.slug === segments[1]);
-    if (dest) {
-      const name = dest.name[lang] || dest.name.en;
-      const tagline = dest.tagline[lang] || dest.tagline.en;
-      return {
-        title: `${name} | Bhatkanti Express`,
-        description: tagline,
-        image: toAbsoluteUrl(origin, dest.coverImage),
-        url: canonicalUrl,
-        type: 'article',
-        lang,
-      };
-    }
-  }
-
-  // 3. Blog Detail Pages
-  if (segments[0] === 'blog' && segments[1]) {
-    const post = manifest.blogs.find((a) => a.slug === segments[1]);
-    if (post) {
-      const titleText = post.title[lang] || post.title.en;
-      const deckText = post.deck[lang] || post.deck.en;
-      return {
-        title: `${titleText} | Bhatkanti Express`,
-        description: deckText,
-        image: toAbsoluteUrl(origin, post.coverImage),
-        url: canonicalUrl,
-        type: 'article',
-        lang,
-      };
-    }
-  }
-
-  return null;
-}
-
-function injectOpenGraphMeta(html: string, meta: PageMeta): string {
-  const safeTitle = escapeHtml(meta.title);
-  const safeDesc = escapeHtml(meta.description);
-  const safeImg = escapeHtml(meta.image);
-  const safeUrl = escapeHtml(meta.url);
-  const safeType = escapeHtml(meta.type);
-
-  const localeMap: Record<Lang, string> = {
-    mr: 'mr_IN',
-    hi: 'hi_IN',
-    en: 'en_IN',
-  };
-
-  // Strip default title + description + OG/Twitter meta tags and replace with exact page-specific tags
-  let output = html
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
-    .replace(/<meta\s+name="description"[\s\S]*?\/>/i, '')
-    .replace(/<meta\s+property="og:[^"]+"[\s\S]*?\/>/gi, '')
-    .replace(/<meta\s+name="twitter:[^"]+"[\s\S]*?\/>/gi, '');
-
-  const injectedTags = [
-    `    <meta name="description" content="${safeDesc}" />`,
-    `    <meta property="og:type" content="${safeType}" />`,
-    `    <meta property="og:site_name" content="Bhatkanti Express" />`,
-    `    <meta property="og:locale" content="${localeMap[meta.lang]}" />`,
-    `    <meta property="og:url" content="${safeUrl}" />`,
-    `    <meta property="og:title" content="${safeTitle}" />`,
-    `    <meta property="og:description" content="${safeDesc}" />`,
-    `    <meta property="og:image" content="${safeImg}" />`,
-    `    <meta property="og:image:secure_url" content="${safeImg}" />`,
-    `    <meta property="og:image:alt" content="${safeTitle}" />`,
-    `    <meta name="twitter:card" content="summary_large_image" />`,
-    `    <meta name="twitter:title" content="${safeTitle}" />`,
-    `    <meta name="twitter:description" content="${safeDesc}" />`,
-    `    <meta name="twitter:image" content="${safeImg}" />`,
-    `    <meta name="twitter:image:alt" content="${safeTitle}" />`,
-  ].join('\n');
-
-  output = output.replace('</head>', `${injectedTags}\n  </head>`);
-  return output;
+function rewriteOrigin(content: string, buildOrigin: string, liveOrigin: string): string {
+  if (!buildOrigin || buildOrigin === liveOrigin) return content;
+  return content.split(buildOrigin).join(liveOrigin);
 }
 
 async function startServer() {
@@ -213,6 +61,56 @@ async function startServer() {
       appType: 'custom',
     });
 
+    // Dynamic XML sitemaps (unified, index, per-language) & robots.txt in development
+    app.get('/sitemap.xml', async (req, res, next) => {
+      try {
+        const origin = resolveOrigin(req);
+        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
+        const xml = (mod.generateUnifiedSitemapXml as (origin: string) => string)(origin);
+        res.status(200).set({ 'Content-Type': 'application/xml; charset=utf-8' }).end(xml);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    app.get('/sitemap-index.xml', async (req, res, next) => {
+      try {
+        const origin = resolveOrigin(req);
+        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
+        const xml = (mod.generateSitemapIndexXml as (origin: string) => string)(origin);
+        res.status(200).set({ 'Content-Type': 'application/xml; charset=utf-8' }).end(xml);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    app.get('/sitemap-:lang.xml', async (req, res, next) => {
+      const lang = req.params.lang;
+      if (!SITEMAP_LANG_ROUTES.has(lang)) return next();
+      try {
+        const origin = resolveOrigin(req);
+        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
+        const xml = (mod.generateLanguageSitemapXml as (origin: string, l: string) => string)(
+          origin,
+          lang,
+        );
+        res.status(200).set({ 'Content-Type': 'application/xml; charset=utf-8' }).end(xml);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    app.get('/robots.txt', async (req, res, next) => {
+      try {
+        const origin = resolveOrigin(req);
+        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
+        const txt = (mod.generateRobotsTxt as (origin: string) => string)(origin);
+        res.status(200).set({ 'Content-Type': 'text/plain; charset=utf-8' }).end(txt);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
 
     app.use(async (req, res, next) => {
@@ -220,48 +118,21 @@ async function startServer() {
       try {
         const url = req.originalUrl;
         const origin = resolveOrigin(req);
-
-        let manifest: OgManifest | null = null;
-        try {
-          const [bizMod, destMod, blogMod] = await Promise.all([
-            vite.ssrLoadModule('/src/data/businesses.ts'),
-            vite.ssrLoadModule('/src/data/destinations.ts'),
-            vite.ssrLoadModule('/src/data/blogs.ts'),
-          ]);
-          const discounts = bizMod.PACKAGE_REFERRAL_DISCOUNT as Record<string, number>;
-          manifest = {
-            businesses: (bizMod.DEMO_BUSINESSES as Array<Record<string, unknown>>).map((b) => ({
-              slug: String(b.slug),
-              name: b.name as Localized,
-              location: b.location as Localized,
-              shortSummary: b.shortSummary as Localized,
-              coverImage: String(b.coverImage),
-              discountPercent: discounts[String(b.planTier)] ?? 2,
-            })),
-            destinations: (destMod.DESTINATIONS as Array<Record<string, unknown>>).map((d) => ({
-              slug: String(d.slug),
-              name: d.name as Localized,
-              tagline: d.tagline as Localized,
-              coverImage: String(d.coverImage),
-            })),
-            blogs: (blogMod.BLOG_ARTICLES as Array<Record<string, unknown>>).map((a) => ({
-              slug: String(a.slug),
-              title: a.title as Localized,
-              deck: a.deck as Localized,
-              coverImage: String(a.coverImage),
-            })),
-          };
-        } catch {
-          manifest = null;
-        }
-
         const templatePath = path.resolve(__dirname, 'index.html');
         let html = fs.readFileSync(templatePath, 'utf-8');
         html = await vite.transformIndexHtml(url, html);
 
-        const meta = resolvePageMeta(req.path, origin, manifest);
-        if (meta) {
-          html = injectOpenGraphMeta(html, meta);
+        try {
+          const routeMetaMod = await vite.ssrLoadModule('/src/seo/routeMeta.ts');
+          const meta = (routeMetaMod.resolveRouteSeoMeta as (p: string, o: string) => unknown)(
+            req.path,
+            origin,
+          );
+          html = (
+            routeMetaMod.injectPrerenderedSeo as (h: string, m: unknown, o: string) => string
+          )(html, meta, origin);
+        } catch {
+          // Serve base transformed HTML if SSR module load fails
         }
 
         res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
@@ -273,25 +144,63 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     const distHtmlPath = path.join(distDir, 'index.html');
-    const manifestPath = path.join(distDir, 'og-manifest.json');
+    const manifestPath = path.join(distDir, 'ssg-manifest.json');
 
     const baseHtml = fs.existsSync(distHtmlPath) ? fs.readFileSync(distHtmlPath, 'utf-8') : '';
-    let manifest: OgManifest | null = null;
+    let buildOrigin = 'https://bhatkantiexpress.in';
+
     if (fs.existsSync(manifestPath)) {
       try {
-        manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as OgManifest;
+        const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as SsgManifest;
+        if (parsed.buildOrigin) buildOrigin = parsed.buildOrigin;
       } catch {
-        manifest = null;
+        // Keep default buildOrigin
       }
     }
 
+    const serveStaticXmlWithOrigin = (filename: string, req: express.Request, res: express.Response) => {
+      const filePath = path.join(distDir, filename);
+      if (!fs.existsSync(filePath)) {
+        res.status(404).end('Not found');
+        return;
+      }
+      const origin = resolveOrigin(req);
+      const xml = fs.readFileSync(filePath, 'utf-8');
+      res
+        .status(200)
+        .set({ 'Content-Type': 'application/xml; charset=utf-8' })
+        .end(rewriteOrigin(xml, buildOrigin, origin));
+    };
+
+    app.get('/sitemap.xml', (req, res) => serveStaticXmlWithOrigin('sitemap.xml', req, res));
+    app.get('/sitemap-index.xml', (req, res) =>
+      serveStaticXmlWithOrigin('sitemap-index.xml', req, res),
+    );
+    app.get('/sitemap-:lang.xml', (req, res, next) => {
+      if (!SITEMAP_LANG_ROUTES.has(req.params.lang)) return next();
+      serveStaticXmlWithOrigin(`sitemap-${req.params.lang}.xml`, req, res);
+    });
+
+    app.get('/robots.txt', (req, res) => {
+      const origin = resolveOrigin(req);
+      res
+        .status(200)
+        .set({ 'Content-Type': 'text/plain; charset=utf-8' })
+        .end(
+          `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-index.xml\n`,
+        );
+    });
+
+    // Serve static JS/CSS/image assets directly without intercepting directory index.html
     app.use(express.static(distDir, { index: false }));
 
+    // Serve exact prerendered SSG HTML file per route, rewriting build origin to live request origin
     app.use((req, res, next) => {
       if (req.method !== 'GET') return next();
       const origin = resolveOrigin(req);
-      const meta = resolvePageMeta(req.path, origin, manifest);
-      const html = meta ? injectOpenGraphMeta(baseHtml, meta) : baseHtml;
+      const prerenderedFile = resolveSafePrerenderedFile(distDir, req.path);
+      const rawHtml = prerenderedFile ? fs.readFileSync(prerenderedFile, 'utf-8') : baseHtml;
+      const html = rewriteOrigin(rawHtml, buildOrigin, origin);
       res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
     });
   }

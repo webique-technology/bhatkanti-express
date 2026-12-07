@@ -38,7 +38,6 @@ import {
   recordDirectConnectClick,
   subscribeBusinessEnquiryStats,
 } from '../utils/enquiries';
-import { buildBusinessSharePayload } from '../utils/shareMeta';
 import { recordAndSubscribeBusinessVisits } from '../utils/visitors';
 
 interface BusinessDetailPageProps {
@@ -238,7 +237,6 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
   const planLabel = SUBSCRIPTION_TIER_LABELS[planTier][lang];
   const discountPercent = PACKAGE_REFERRAL_DISCOUNT[planTier];
   const directLinks = buildDirectConnectLinks(business, lang);
-  const sharePayload = buildBusinessSharePayload(business, lang);
 
   const PlanIcon = planTier === 'premium' ? Crown : planTier === 'standard' ? Award : Layers;
 
@@ -871,22 +869,67 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                 )}
               </div>
 
-              
+              {activeConnectChannel && (
+                <div className="rounded-2xl bg-sahyadri-50 border border-sahyadri-800/20 p-5 space-y-4">
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold uppercase tracking-wider text-terracotta-700">
+                      {C.referralNoteTitle} · {discountPercent}% OFF
+                    </p>
+                    <p className="text-sm text-sahyadri-950 font-medium leading-relaxed">
+                      {C.referralNoteBody(discountPercent)}
+                    </p>
+                    <p className="text-xs text-ink-600 pt-1">
+                      {business.contactDisplay.phonePlaceholder} · {business.contactDisplay.ownerEmail}
+                    </p>
+                  </div>
 
-              <ShareBar
-                lang={lang}
-                title={business.name[lang]}
-                path={currentPath}
-                description={business.shortSummary[lang]}
-                coverImage={business.coverImage}
-                location={business.location[lang]}
-                discountPercent={discountPercent}
-                bookNowLabel={sharePayload.bookNowLabel}
-                discountBadge={sharePayload.discountBadge}
-                buildCustomShareText={sharePayload.buildShareMessage}
-                onBookNowClick={scrollToEnquiry}
-                showPreviewCard
-              />
+                  <div className="flex flex-wrap items-center gap-3">
+                    {activeConnectChannel === 'whatsapp' ? (
+                      <a
+                        href={directLinks.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-bold hover:brightness-95 transition-all shadow-xs"
+                      >
+                        <MessageSquare className="w-4 h-4" />
+                        <span>{C.openWhatsAppDirect}</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    ) : (
+                      <a
+                        href={directLinks.telUrl}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sahyadri-800 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-900 transition-colors shadow-xs"
+                      >
+                        <Phone className="w-4 h-4" />
+                        <span>
+                          {C.dialNowDirect}: {business.contactDisplay.phonePlaceholder}
+                        </span>
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(directLinks.referralCodeText);
+                          setCopiedRef(true);
+                          setTimeout(() => setCopiedRef(false), 2000);
+                        } catch {
+                          // Ignore clipboard errors
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-paper-200 text-ink-800 text-xs font-semibold hover:border-sahyadri-800 transition-colors cursor-pointer"
+                    >
+                      {copiedRef ? <Check className="w-3.5 h-3.5 text-sahyadri-800" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>
+                        {copiedRef ? C.copiedText : `${C.copyReferralBtn}: ${directLinks.referralCodeText}`}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <ShareBar lang={lang} title={business.name[lang]} path={currentPath} />
             </section>
           </div>
 
