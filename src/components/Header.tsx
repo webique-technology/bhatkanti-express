@@ -42,12 +42,14 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
   const toursNavLabel =
     lang === 'mr' ? 'टूर्स आणि ट्रॅव्हल्स' : lang === 'hi' ? 'टूर्स और ट्रैवल्स' : 'Tours & Travels';
   const hotelsNavLabel = lang === 'mr' ? 'हॉटेल्स' : lang === 'hi' ? 'होटल्स' : 'Hotels';
+  const maharashtraNavLabel =
+    lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra';
 
   const navItems = [
-    { subpath: '/explore', label: t.nav.explore },
     { subpath: '/destinations', label: t.nav.destinations },
     { subpath: '/travel-services', label: toursNavLabel },
     { subpath: '/hotels-resorts', label: hotelsNavLabel },
+    { subpath: '/maharashtra-regions', label: maharashtraNavLabel },
     { subpath: '/blog', label: t.nav.blog },
   ];
 
@@ -58,10 +60,13 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
     if (subpath === '/hotels-resorts') {
       return activeSubpath === '/hotels-resorts';
     }
-    if (subpath === '/explore') {
+    if (subpath === '/maharashtra-regions') {
+      return activeSubpath === '/maharashtra-regions' || activeSubpath.startsWith('/region/');
+    }
+    if (subpath === '/destinations') {
       return (
-        activeSubpath === '/explore' ||
-        activeSubpath.startsWith('/region/') ||
+        activeSubpath === '/destinations' ||
+        activeSubpath.startsWith('/destinations/') ||
         activeSubpath.startsWith('/category/')
       );
     }

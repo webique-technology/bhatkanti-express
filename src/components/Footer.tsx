@@ -118,13 +118,21 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
               </h3>
               <ul className="space-y-2.5 text-sm text-white/80">
                 <li>
-                  <a href={`/${lang}/explore`} onClick={linkClick('/explore')} className="hover:text-ochre-400 transition-colors">
-                    {t.nav.explore}
+                  <a href={`/${lang}/destinations`} onClick={linkClick('/destinations')} className="hover:text-ochre-400 transition-colors">
+                    {t.nav.destinations}
                   </a>
                 </li>
                 <li>
-                  <a href={`/${lang}/destinations`} onClick={linkClick('/destinations')} className="hover:text-ochre-400 transition-colors">
-                    {t.nav.destinations}
+                  <a
+                    href={`/${lang}/maharashtra-regions`}
+                    onClick={linkClick('/maharashtra-regions')}
+                    className="hover:text-ochre-400 transition-colors"
+                  >
+                    {lang === 'mr'
+                      ? 'महाराष्ट्र (६ विभाग · ३६ जिल्हे)'
+                      : lang === 'hi'
+                        ? 'महाराष्ट्र (६ संभाग · ३६ जिले)'
+                        : 'Maharashtra (6 Divisions · 36 Districts)'}
                   </a>
                 </li>
                 <li>

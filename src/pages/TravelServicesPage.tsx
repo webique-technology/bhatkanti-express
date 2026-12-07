@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Award, Car, CheckCircle2, Compass, Crown, Layers, MapPin } from 'lucide-react';
+import { ArrowRight, Award, Car, CheckCircle2, Compass, Crown, Layers, MapPin, Search, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { DistrictFilterDropdown } from '../components/DistrictFilterDropdown';
 import { SectionWave } from '../components/SectionWaves';
 import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS, SUBSCRIPTION_TIER_RANK } from '../data/businesses';
 import { UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
-import { REGIONS } from '../data/regionsAndCategories';
-import type { Language, RegionId, TravelSubCategory } from '../types/content';
+import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
+import type { DistrictId, Language, TravelSubCategory } from '../types/content';
 
 interface TravelServicesPageProps {
   lang: Language;
   initialMode?: 'all' | 'packages';
   initialSub?: string;
+  initialDistrict?: string;
   onNavigate: (subpath: string) => void;
 }
 
@@ -64,15 +66,16 @@ const COPY = {
       'heritage-package': 'वारसा पॅकेज',
       'coastal-package': 'कोकण पॅकेज',
     } as Record<TravelFilter, string>,
-    regionFilter: 'विभाग',
-    allRegions: 'सर्व विभाग',
+    districtFilter: 'जिल्हा निवडा',
+    allDistricts: 'सर्व ३६ जिल्हे',
+    searchPlaceholder: 'ट्रॅव्हल्स, कॅब, वाहन, शहर किंवा जिल्हा शोधा...',
     viewDetails: 'तपशील पहा',
   },
   hi: {
     kicker: 'टूर्स और ट्रैवल्स',
     titleAll: 'महाराष्ट्र के टूर्स, ट्रैवल्स और कैब सेवाएं',
     titlePackages: 'महाराष्ट्र टूर पैकेज',
-    subtitle: 'उपलब्ध वाहन प्रकार, सेवा और लोकेशन के अनुसार स्वतंत्र ट्रैवल सेवाएं खोजें।',
+    subtitle: 'उपलब्ध वाहन प्रकार, सेवा और जिले के अनुसार स्वतंत्र ट्रैवल सेवाएं खोजें।',
     tabs: {
       all: 'सभी सेवाएं',
       'local-taxi': 'लोकल टैक्सी',
@@ -81,15 +84,16 @@ const COPY = {
       'heritage-package': 'विरासत पैकेज',
       'coastal-package': 'कोंकण पैकेज',
     } as Record<TravelFilter, string>,
-    regionFilter: 'क्षेत्र',
-    allRegions: 'सभी क्षेत्र',
+    districtFilter: 'जिला चुनें',
+    allDistricts: 'सभी ३६ जिले',
+    searchPlaceholder: 'ट्रैवल्स, कैब, वाहन, शहर या जिला खोजें...',
     viewDetails: 'विवरण देखें',
   },
   en: {
     kicker: 'Tours & Travels',
     titleAll: 'Maharashtra Tours, Travels & Cab Services',
     titlePackages: 'Maharashtra Tour Packages',
-    subtitle: 'Browse independent travel operators by vehicle type, service, and location.',
+    subtitle: 'Browse independent travel operators by vehicle type, service, and district.',
     tabs: {
       all: 'All Services',
       'local-taxi': 'Local Taxi',
@@ -98,8 +102,9 @@ const COPY = {
       'heritage-package': 'Heritage Tours',
       'coastal-package': 'Coastal Tours',
     } as Record<TravelFilter, string>,
-    regionFilter: 'Region',
-    allRegions: 'All Regions',
+    districtFilter: 'District',
+    allDistricts: 'All 36 Districts',
+    searchPlaceholder: 'Search travels, cab, vehicle, city, or district...',
     viewDetails: 'View Details',
   },
 };
@@ -117,6 +122,7 @@ export function TravelServicesPage({
   lang,
   initialMode = 'all',
   initialSub,
+  initialDistrict,
   onNavigate,
 }: TravelServicesPageProps) {
   const t = UI[lang];
@@ -129,13 +135,26 @@ export function TravelServicesPage({
     return initialMode === 'packages' ? 'packages-only' : 'all';
   };
 
+  const resolveInitialDistrict = (): 'all' | DistrictId => {
+    if (initialDistrict && MAHARASHTRA_DISTRICTS.some((d) => d.id === initialDistrict)) {
+      return initialDistrict as DistrictId;
+    }
+    return 'all';
+  };
+
   const [activeSub, setActiveSub] = useState<TravelFilter>(resolveInitialFilter);
-  const [selectedRegion, setSelectedRegion] = useState<'all' | RegionId>('all');
+  const [selectedDistrict, setSelectedDistrict] = useState<'all' | DistrictId>(resolveInitialDistrict);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     setActiveSub(resolveInitialFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialMode, initialSub]);
+
+  useEffect(() => {
+    setSelectedDistrict(resolveInitialDistrict());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialDistrict]);
 
   const travelListings = useMemo(
     () =>
@@ -145,21 +164,53 @@ export function TravelServicesPage({
     [],
   );
 
+  const districtCounts = useMemo(() => {
+    const counts: Partial<Record<DistrictId, number>> = {};
+    for (const s of travelListings) {
+      counts[s.district] = (counts[s.district] || 0) + 1;
+    }
+    return counts;
+  }, [travelListings]);
+
   const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return travelListings.filter((item) => {
       const subOk =
         activeSub === 'all' ||
         (activeSub === 'packages-only' && item.category === 'tour-packages') ||
         item.subCategory === activeSub;
-      const regOk = selectedRegion === 'all' || item.region === selectedRegion;
-      return subOk && regOk;
+      const distOk = selectedDistrict === 'all' || item.district === selectedDistrict;
+      if (!subOk || !distOk) return false;
+      if (!q) return true;
+      const distInfo = MAHARASHTRA_DISTRICTS.find((d) => d.id === item.district);
+      const haystack = [
+        item.name.en,
+        item.name.mr,
+        item.name.hi,
+        item.location.en,
+        item.location.mr,
+        item.location.hi,
+        item.shortSummary.en,
+        item.shortSummary.mr,
+        item.shortSummary.hi,
+        distInfo?.name.en || '',
+        distInfo?.name.mr || '',
+        distInfo?.name.hi || '',
+        ...item.services.flatMap((s) => [s.en, s.mr, s.hi]),
+        ...(item.availableVehicles?.flatMap((v) => [
+          v.name.en,
+          v.name.mr,
+          v.name.hi,
+          v.category.en,
+          v.category.mr,
+          v.category.hi,
+        ]) || []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
     });
-  }, [travelListings, activeSub, selectedRegion]);
-
-  const availableRegions = useMemo(() => {
-    const ids = new Set(travelListings.map((s) => s.region));
-    return REGIONS.filter((r) => ids.has(r.id));
-  }, [travelListings]);
+  }, [travelListings, activeSub, selectedDistrict, searchQuery]);
 
   const breadcrumbs = [
     { label: t.nav.home, subpath: '/' },
@@ -198,8 +249,8 @@ export function TravelServicesPage({
       {/* Main Content */}
       <section className="py-10 sm:py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Sub-Category Tabs & Region Select */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-paper-200">
+          {/* Sub-Category Tabs, Search Filter & All-36-Districts Dropdown */}
+          <div className="space-y-4 pb-6 border-b border-paper-200">
             <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={copy.titleAll}>
               {VALID_TRAVEL_SUBS.map((sub) => {
                 const active = activeSub === sub;
@@ -222,23 +273,45 @@ export function TravelServicesPage({
               })}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <label htmlFor="travel-region-filter" className="text-xs font-semibold text-ink-600 whitespace-nowrap">
-                {copy.regionFilter}:
-              </label>
-              <select
-                id="travel-region-filter"
-                value={selectedRegion}
-                onChange={(e) => setSelectedRegion(e.target.value as 'all' | RegionId)}
-                className="px-3.5 py-2 rounded-lg border border-paper-200 bg-white text-sm text-ink-900 focus:outline-none focus:border-sahyadri-800"
-              >
-                <option value="all">{copy.allRegions}</option>
-                {availableRegions.map((reg) => (
-                  <option key={reg.id} value={reg.id}>
-                    {reg.name[lang]}
-                  </option>
-                ))}
-              </select>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="relative flex-1">
+                <Search
+                  className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={copy.searchPlaceholder}
+                  aria-label={copy.searchPlaceholder}
+                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-paper-200 bg-white text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-sahyadri-800"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-800 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <label htmlFor="travel-district-filter" className="text-xs font-semibold text-ink-600 whitespace-nowrap">
+                  {copy.districtFilter}:
+                </label>
+                <DistrictFilterDropdown
+                  id="travel-district-filter"
+                  lang={lang}
+                  value={selectedDistrict}
+                  onChange={setSelectedDistrict}
+                  districtCounts={districtCounts}
+                  className="flex-1 sm:w-60"
+                />
+              </div>
             </div>
           </div>
 
@@ -320,10 +393,15 @@ export function TravelServicesPage({
                         </p>
                       )}
 
-                      {/* 5. Location */}
+                      {/* 5. District & Location */}
                       <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" aria-hidden="true" />
-                        <span>{svc.location[lang]}</span>
+                        <span>
+                          {svc.location[lang]} ·{' '}
+                          <strong className="font-semibold text-ink-700">
+                            {getDistrictLabel(svc.district, lang)}
+                          </strong>
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -352,7 +430,8 @@ export function TravelServicesPage({
                 type="button"
                 onClick={() => {
                   setActiveSub('all');
-                  setSelectedRegion('all');
+                  setSelectedDistrict('all');
+                  setSearchQuery('');
                 }}
                 className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
               >

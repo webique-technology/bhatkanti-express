@@ -18,14 +18,15 @@ import { ContactPage } from './pages/ContactPage';
 import { DestinationDetailPage } from './pages/DestinationDetailPage';
 import { DestinationsPage } from './pages/DestinationsPage';
 import { DirectoryPage } from './pages/DirectoryPage';
-import { ExplorePage } from './pages/ExplorePage';
 import { HomePage } from './pages/HomePage';
 import { HOTELS_SEO_FAQS, HotelsStaysPage } from './pages/HotelsStaysPage';
 import { LegalPage } from './pages/LegalPage';
 import { ListBusinessPage } from './pages/ListBusinessPage';
+import { MaharashtraRegionsPage } from './pages/maharashtraRegions';
 import { RegionPage } from './pages/RegionPage';
 import { TRAVEL_SEO_FAQS, TravelServicesPage } from './pages/TravelServicesPage';
-import type { CategoryId, Language, RegionId } from './types/content';
+import { MAHARASHTRA_REGIONS_GUIDE } from './data/maharashtraRegions';
+import type { Language } from './types/content';
 import {
   trackBlogView,
   trackDestinationView,
@@ -149,7 +150,7 @@ export default function App() {
         description = cat.shortDesc[lang];
         breadcrumbItems = [
           { label: t.nav.home, subpath: '/' },
-          { label: t.nav.explore, subpath: '/explore' },
+          { label: t.nav.destinations, subpath: '/destinations' },
           { label: cat.name[lang] },
         ];
         primarySchema = {
@@ -166,7 +167,10 @@ export default function App() {
         description = reg.summary[lang];
         breadcrumbItems = [
           { label: t.nav.home, subpath: '/' },
-          { label: t.nav.explore, subpath: '/explore' },
+          {
+            label: lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra',
+            subpath: '/maharashtra-regions',
+          },
           { label: reg.name[lang] },
         ];
         primarySchema = {
@@ -198,10 +202,41 @@ export default function App() {
         };
         trackBlogView(article.slug, lang);
       }
-    } else if (segments[0] === 'explore') {
-      title = `${t.nav.explore} | ${brand}`;
-      description = t.sections.regionsSubtitle;
-      breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.explore }];
+    } else if (segments[0] === 'maharashtra-regions') {
+      title =
+        lang === 'mr'
+          ? `महाराष्ट्र – ६ विभाग आणि ३६ जिल्हे संपूर्ण भौगोलिक माहिती | ${brand}`
+          : lang === 'hi'
+            ? `महाराष्ट्र – ६ संभाग और ३६ जिले संपूर्ण प्रमाणित जानकारी | ${brand}`
+            : `Maharashtra – 6 Official Divisions & 36 Districts Verified Guide | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'कोकण, पुणे, नाशिक, छत्रपती संभाजीनगर (मराठवाडा), अमरावती व नागपूर या महाराष्ट्रातील ६ प्रशासकीय विभागांची व ३६ जिल्ह्यांची प्रमाणित माहिती.'
+          : lang === 'hi'
+            ? 'कोंकण, पुणे, नाशिक, छत्रपति संभाजीनगर (मराठवाड़ा), अमरावती और नागपुर के ६ संभागों व ३६ जिलों की प्रमाणित जानकारी।'
+            : 'Verified guide to all 6 official divisions and 36 districts of Maharashtra: Konkan, Pune, Nashik, Chhatrapati Sambhajinagar, Amravati & Nagpur.';
+      breadcrumbItems = [
+        { label: t.nav.home, subpath: '/' },
+        {
+          label: lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra',
+        },
+      ];
+      primarySchema = {
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        inLanguage: lang,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: MAHARASHTRA_REGIONS_GUIDE.length,
+          itemListElement: MAHARASHTRA_REGIONS_GUIDE.map((div, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: div.officialName[lang],
+            url: `${origin}/${lang}/maharashtra-regions#${div.id}`,
+          })),
+        },
+      };
     } else if (segments[0] === 'destinations') {
       title = `${t.nav.destinations} | ${brand}`;
       description = t.sections.nashikSubtitle;
@@ -414,17 +449,8 @@ export default function App() {
     const first = segments[0];
     const second = segments[1];
 
-    if (first === 'explore') {
-      const regionParam = (query.get('region') as RegionId | null) || 'all';
-      const categoryParam = (query.get('category') as CategoryId | null) || 'all';
-      return (
-        <ExplorePage
-          lang={lang}
-          initialRegion={regionParam}
-          initialCategory={categoryParam}
-          onNavigate={navigate}
-        />
-      );
+    if (first === 'maharashtra-regions') {
+      return <MaharashtraRegionsPage lang={lang} onNavigate={navigate} />;
     }
 
     if (first === 'category' && second) {
@@ -466,7 +492,13 @@ export default function App() {
           return <BusinessDetailPage lang={lang} business={biz} onNavigate={navigate} />;
         }
       } else {
-        return <DirectoryPage lang={lang} onNavigate={navigate} />;
+        return (
+          <DirectoryPage
+            lang={lang}
+            initialDistrict={query.get('district') || undefined}
+            onNavigate={navigate}
+          />
+        );
       }
     }
 
@@ -475,6 +507,7 @@ export default function App() {
         <HotelsStaysPage
           lang={lang}
           initialSub={query.get('sub') || undefined}
+          initialDistrict={query.get('district') || undefined}
           onNavigate={navigate}
         />
       );
@@ -486,6 +519,7 @@ export default function App() {
           lang={lang}
           initialMode="packages"
           initialSub={query.get('sub') || undefined}
+          initialDistrict={query.get('district') || undefined}
           onNavigate={navigate}
         />
       );
@@ -497,6 +531,7 @@ export default function App() {
           lang={lang}
           initialMode="all"
           initialSub={query.get('sub') || undefined}
+          initialDistrict={query.get('district') || undefined}
           onNavigate={navigate}
         />
       );

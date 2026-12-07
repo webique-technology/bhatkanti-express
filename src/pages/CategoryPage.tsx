@@ -66,7 +66,7 @@ export function CategoryPage({ lang, categorySlug, onNavigate }: CategoryPagePro
         <h1 className="font-editorial text-3xl font-bold text-ink-900">{t.common.noResults}</h1>
         <button
           type="button"
-          onClick={() => onNavigate('/explore')}
+          onClick={() => onNavigate('/destinations')}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-sahyadri-800 text-white text-sm font-medium cursor-pointer"
         >
           {copy.browseAll}
@@ -81,7 +81,7 @@ export function CategoryPage({ lang, categorySlug, onNavigate }: CategoryPagePro
 
   const breadcrumbs = [
     { label: t.nav.home, subpath: '/' },
-    { label: t.nav.explore, subpath: '/explore' },
+    { label: t.nav.destinations, subpath: '/destinations' },
     { label: category.name[lang] },
   ];
 

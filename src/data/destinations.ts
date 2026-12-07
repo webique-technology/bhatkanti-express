@@ -1,4 +1,4 @@
-import { IMAGES } from './images';
+import { DESTINATION_IMAGE_SETS, getCoverImage, getGalleryImageUrls, IMAGES } from './images';
 import type { Destination } from '../types/content';
 
 export const DESTINATIONS: Destination[] = [
@@ -399,130 +399,265 @@ export const DESTINATIONS: Destination[] = [
     nearbySlugs: ['trimbakeshwar-jyotirlinga', 'panchavati-nashik', 'dadasaheb-phalke-smarak'],
     relatedBlogSlugs: ['anjaneri-trimbakeshwar-weekend-guide'],
   },
-  {
-    slug: 'gondeshwar-temple-sinnar',
-    layoutType: 'temple',
-    name: { mr: 'गोंदेश्वर मंदिर, सिन्नर', hi: 'गोंदेश्वर मंदिर, सिन्नर', en: 'Gondeshwar Temple, Sinnar' },
-    district: { mr: 'नाशिक', hi: 'नाशिक', en: 'Nashik' },
-    region: 'north-maharashtra',
-    categories: ['temples-heritage', 'caves-architecture'],
-    nearNashik: true,
-    weekendPick: false,
-    featured: true,
-    distanceFromNashikKm: '30',
-    coordinates: { lat: '19.8458° N', lng: '74.0005° E', mapQuery: 'Gondeshwar+Temple,Sinnar,Maharashtra' },
-    coverImage: IMAGES.gondeshwarTemple,
-    galleryImages: [
-      {
-        src: IMAGES.gondeshwarTemple,
-        caption: {
+  // {
+  //   slug: 'gondeshwar-temple-sinnar',
+  //   layoutType: 'temple',
+  //   name: { mr: 'गोंदेश्वर मंदिर, सिन्नर', hi: 'गोंदेश्वर मंदिर, सिन्नर', en: 'Gondeshwar Temple, Sinnar' },
+  //   district: { mr: 'नाशिक', hi: 'नाशिक', en: 'Nashik' },
+  //   region: 'north-maharashtra',
+  //   categories: ['temples-heritage', 'caves-architecture'],
+  //   nearNashik: true,
+  //   weekendPick: false,
+  //   featured: true,
+  //   distanceFromNashikKm: '30',
+  //   coordinates: { lat: '19.8458° N', lng: '74.0005° E', mapQuery: 'Gondeshwar+Temple,Sinnar,Maharashtra' },
+  //   coverImage: IMAGES.gondeshwarTemple,
+  //   galleryImages: [
+  //     {
+  //       src: IMAGES.gondeshwarTemple,
+  //       caption: {
+  //         mr: 'सिन्नर येथील यादवकालीन पंचायतन शैलीतील गोंदेश्वर महादेव मंदिर',
+  //         hi: 'सिन्नर में यादवकालीन पंचायतन शैली का गोंदेश्वर शिव मंदिर',
+  //         en: 'Central Bhumija-style shikhara and stone courtyard at Gondeshwar Temple, Sinnar',
+  //       },
+  //     },
+  //     {
+  //       src: IMAGES.panchavatiGhats,
+  //       caption: {
+  //         mr: 'नाशिक जिल्ह्याचा समृद्ध पाषाण स्थापत्य वारसा',
+  //         hi: 'नाशिक जिले की पाषाण स्थापत्य विरासत',
+  //         en: 'Regional basalt heritage architecture across Nashik district',
+  //       },
+  //     },
+  //   ],
+  //   tagline: {
+  //     mr: 'यादवकालीन भूमिज व हेमाडपंथी स्थापत्याचा उत्कृष्ट नमुना असलेले पंचायतन शिवमंदिर',
+  //     hi: 'यादवकालीन भूमिज व हेमाडपंथी वास्तुकला का उत्कृष्ट उदाहरण — पंचायतन शिव मंदिर',
+  //     en: '11th–12th century Yadava-era Panchayatan basalt Shiva temple protected by the ASI',
+  //   },
+  //   introduction: {
+  //     mr: 'सिन्नर शहराच्या पूर्वेला असलेले गोंदेश्वर (गोविंदेश्वर) मंदिर हे महाराष्ट्रातील सर्वात सुंदर व सुस्थितीत असलेल्या मध्ययुगीन दगडी मंदिरांपैकी एक आहे. भारतीय पुरातत्व सर्वेक्षण (ASI) च्या संरक्षणाखाली असलेले हे मंदिर शांत प्रांगण व सूक्ष्म शिल्पकलेसाठी ओळखले जाते.',
+  //     hi: 'सिन्नर नगर में स्थित गोंदेश्वर (गोविंदेश्वर) मंदिर महाराष्ट्र के सबसे सुंदर और संरक्षित मध्यकालीन पाषाण मंदिरों में गिना जाता है। भारतीय पुरातत्व सर्वेक्षण (ASI) द्वारा संरक्षित यह मंदिर अपनी बारीक नक्काशी के लिए प्रसिद्ध है।',
+  //     en: 'Standing on the eastern edge of Sinnar, Gondeshwar (Govindeshwar) Temple is among the finest surviving medieval stone temples in Maharashtra. Protected by the Archaeological Survey of India (ASI), it rewards visitors with calm courtyards and intricate stone sculpture.',
+  //   },
+  //   locationNote: {
+  //     mr: 'सिन्नर शहर, नाशिक-पुणे महामार्गाजवळ (NH 60), नाशिकपासून सुमारे ३० किमी.',
+  //     hi: 'सिन्नर नगर, नाशिक-पुणे राजमार्ग (NH 60) के पास, नाशिक से लगभग ३० किमी।',
+  //     en: 'Sinnar town near the Nashik–Pune Highway (NH 60), approximately 30 km southeast of Nashik.',
+  //   },
+  //   historyAndSignificance: {
+  //     mr: 'इतिहासकारांच्या मते हे मंदिर ११व्या ते १२व्या शतकात सेऊण (यादव) राजवटीत बांधले गेले. पंचायतन रचनेनुसार मध्यभागी मुख्य शिवमंदिर असून त्याच्या चार कोपऱ्यांवर सूर्य, विष्णू, पार्वती आणि गणेश यांची चार उपमंदिरे उभारलेली आहेत. दगड एकमेकांत अडकवून (चुन्याशिवाय) बांधलेली ही वास्तू महाराष्ट्राच्या स्थापत्य कौशल्याची साक्ष देते.',
+  //     hi: 'इतिहासकारों के अनुसार ११वीं–१२वीं शताब्दी में यादव काल में निर्मित यह मंदिर पंचायतन शैली में बना है—केंद्र में मुख्य शिव मंदिर और चारों कोनों पर सूर्य, विष्णु, पार्वती तथा गणेश के चार छोटे मंदिर स्थित हैं।',
+  //     en: 'Attributed to the 11th–12th century Seuna (Yadava) period, Gondeshwar follows the classical Panchayatan plan: a central Shiva sanctum on a raised stone plinth flanked by four corner shrines dedicated to Surya, Vishnu, Parvati, and Ganesha, assembled in finely interlocked Deccan basalt.',
+  //   },
+  //   attractionsAndArchitecture: [
+  //     {
+  //       mr: 'भूमिज शैलीतील उंच शिखर आणि बाह्य भिंतींवरील रामायण-महाभारतातील शिल्पपट्टिका.',
+  //       hi: 'भूमिज शैली का भव्य शिखर तथा बाहरी दीवारों पर रामायण-महाभारत की पाषाण नक्काशी।',
+  //       en: 'Bhumija shikhara tower & narrative friezes depicting episodes from the epics along the exterior plinth.',
+  //     },
+  //     {
+  //       mr: 'पाच मंदिरांचा पंचायतन संकुल आणि स्वतंत्र नंदीमंडप.',
+  //       hi: 'पांच मंदिरों का पंचायतन परिसर और अलंकृत नंदी मंडप।',
+  //       en: 'Complete five-shrine Panchayatan layout with a freestanding carved Nandi pavilion.',
+  //     },
+  //     {
+  //       mr: 'जवळचे ऐश्वर्येश्वर मंदिर: सिन्नरमध्येच असलेले आणखी एक प्राचीन कोरीव मंदिर आवर्जून पाहण्याजोगे आहे.',
+  //       hi: 'निकटवर्ती ऐश्वर्येश्वर मंदिर: सिन्नर में ही स्थित एक अन्य सुंदर प्राचीन पाषाण मंदिर।',
+  //       en: 'Nearby Aeshwareshwar Temple: A smaller, intricately carved medieval temple also located within Sinnar.',
+  //     },
+  //   ],
+  //   howToReach: {
+  //     road: {
+  //       mr: 'नाशिक-पुणे महामार्गावरून सिन्नर बसस्थानकापर्यंत सहज बस व खाजगी वाहनाने ४० ते ५० मिनिटांत पोहोचता येते.',
+  //       hi: 'नाशिक-पुणे राजमार्ग (NH 60) द्वारा सिन्नर आसानी से ४०–५० मिनट में पहुँचा जा सकता है।',
+  //       en: 'Direct 40–50 minute drive or MSRTC bus ride from Nashik along the Nashik–Pune highway (NH 60) to Sinnar.',
+  //     },
+  //     rail: {
+  //       mr: 'नाशिक रोड रेल्वे स्थानक (सुमारे २३ किमी) हे सर्वात जवळचे स्थानक आहे.',
+  //       hi: 'नाशिक रोड रेलवे स्टेशन (लगभग २३ किमी) सबसे निकटतम स्टेशन है।',
+  //       en: 'Nashik Road Railway Station (~23 km) is the nearest railhead.',
+  //     },
+  //     air: {
+  //       mr: 'शिर्डी विमानतळ (सुमारे ५० किमी) आणि नाशिक (ओझर) विमानतळ (सुमारे ४५ किमी).',
+  //       hi: 'शिरडी हवाई अड्डा (~५० किमी) और नाशिक हवाई अड्डा (~४५ किमी)।',
+  //       en: 'Nashik Airport (~45 km) and Shirdi Airport (~50 km) both serve the area.',
+  //     },
+  //   },
+  //   distances: [
+  //     {
+  //       from: { mr: 'नाशिक शहर', hi: 'नाशिक शहर', en: 'Nashik City' },
+  //       distanceKm: '30 km',
+  //       routeSummary: { mr: 'एनएच ६० (नाशिक रोड-सिन्नर मार्गे)', hi: 'एनएच 60 मार्ग', en: 'Via NH 60 past Nashik Road' },
+  //     },
+  //     {
+  //       from: { mr: 'शिर्डी', hi: 'शिरडी', en: 'Shirdi' },
+  //       distanceKm: '60 km',
+  //       routeSummary: { mr: 'सिन्नर-शिर्डी महामार्ग', hi: 'सिन्नर-शिरडी रोड', en: 'Via Sinnar–Shirdi Highway' },
+  //     },
+  //     {
+  //       from: { mr: 'पुणे', hi: 'पुणे', en: 'Pune' },
+  //       distanceKm: '180 km',
+  //       routeSummary: { mr: 'एनएच ६० (नारायणगाव-संगमनेर मार्गे)', hi: 'एनएच 60 (संगमनेर मार्ग)', en: 'NH 60 via Narayangaon & Sangamner' },
+  //     },
+  //   ],
+  //   bestTime: {
+  //     mr: 'वर्षभर भेट देता येते; ऑक्टोबर ते मार्चदरम्यान दुपारचे ऊन सौम्य असल्याने दगडी शिल्पकला नीट पाहता येते. पहाटे व सूर्यास्तापूर्वीचा प्रकाश छायाचित्रणासाठी उत्तम.',
+  //     hi: 'साल भर जाया जा सकता है; अक्टूबर से मार्च के बीच प्रातः या अपराह्न का समय नक्काशी देखने के लिए सर्वोत्तम है।',
+  //     en: 'Accessible year-round; October to March offers pleasant walking weather. Morning and late afternoon light brings out the basalt relief carvings.',
+  //   },
+  //   timingsAndFeesNote: {
+  //     mr: 'पुरातत्व खात्याचे (ASI) संरक्षित स्मारक; प्रवेश व दर्शनाच्या वेळा गेटवरील अधिकृत फलकावर पहाव्यात.',
+  //     hi: 'ASI संरक्षित स्मारक; खुलने का समय और नियम मुख्य प्रवेश द्वार पर देखें।',
+  //     en: 'ASI-protected monument—verify current visiting hours on the official notice board at the entrance.',
+  //   },
+  //   visitorInfo: {
+  //     mr: 'ऐतिहासिक शिल्पांवर लिहिणे किंवा स्पर्श करणे टाळावे. सिन्नर येथे स्थानिक खानावळी आणि चहाची सोय आहे.',
+  //     hi: 'कृपया ऐतिहासिक मूर्तियों को नुकसान न पहुँचाएँ और स्वच्छता बनाए रखें।',
+  //     en: 'Respect ASI conservation guidelines and avoid leaning on or touching weathered carvings.',
+  //   },
+  //   visitorTips: [
+  //     { mr: 'दुपारी ३:३० नंतर तिरप्या सूर्यप्रकाशात शिखराची कोरीव कला अधिक स्पष्ट दिसते.', hi: 'दोपहर ३:३० के बाद तिरछी धूप में नक्काशी बेहद सुंदर दिखती है।', en: 'Visit after 3:30 PM for crisp side-lighting across the stone reliefs.' },
+  //     { mr: 'सिन्नर गावातीलच प्राचीन ऐश्वर्येश्वर मंदिर आवर्जून पहावे.', hi: 'पास ही स्थित ऐश्वर्येश्वर मंदिर भी अवश्य देखें।', en: 'Combine with Sinnar’s smaller carved Aeshwareshwar Temple nearby.' },
+  //   ],
+  //   nearbySlugs: ['nandur-madhmeshwar-bird-sanctuary', 'panchavati-nashik', 'dadasaheb-phalke-smarak'],
+  //   relatedBlogSlugs: ['gondeshwar-temple-hemadpanthi-sinnar'],
+  // }
+  
+{
+  slug: 'gondeshwar-temple-sinnar',
+  layoutType: 'temple',
+  name: { mr: 'गोंदेश्वर मंदिर, सिन्नर', hi: 'गोंदेश्वर मंदिर, सिन्नर', en: 'Gondeshwar Temple, Sinnar' },
+  district: { mr: 'नाशिक', hi: 'नाशिक', en: 'Nashik' },
+  region: 'north-maharashtra',
+  categories: ['temples-heritage', 'caves-architecture'],
+  nearNashik: true,
+  weekendPick: false,
+  featured: true,
+  distanceFromNashikKm: '30',
+  coordinates: { lat: '19.866830971485335° N', lng: '74.03274261370542° E', mapQuery: 'Gondeshwar+Temple,Sinnar,Maharashtra' },
+  coverImage: getCoverImage(DESTINATION_IMAGE_SETS.gondeshwarTemple),
+  galleryImages: getGalleryImageUrls(DESTINATION_IMAGE_SETS.gondeshwarTemple).map((src, index) => {
+      const captions = [
+        {
           mr: 'सिन्नर येथील यादवकालीन पंचायतन शैलीतील गोंदेश्वर महादेव मंदिर',
           hi: 'सिन्नर में यादवकालीन पंचायतन शैली का गोंदेश्वर शिव मंदिर',
           en: 'Central Bhumija-style shikhara and stone courtyard at Gondeshwar Temple, Sinnar',
         },
-      },
-      {
-        src: IMAGES.panchavatiGhats,
-        caption: {
-          mr: 'नाशिक जिल्ह्याचा समृद्ध पाषाण स्थापत्य वारसा',
-          hi: 'नाशिक जिले की पाषाण स्थापत्य विरासत',
-          en: 'Regional basalt heritage architecture across Nashik district',
+        {
+          mr: 'गोंदेश्वर मंदिराच्या बाह्य भिंतींवरील सूक्ष्म पाषाण शिल्पकला व कोरीव काम',
+          hi: 'गोंदेश्वर मंदिर की बाहरी दीवारों पर सूक्ष्म पाषाण शिल्पकला और नक्काशी',
+          en: 'Intricate basalt relief carvings and narrative friezes along the exterior temple walls',
         },
-      },
-    ],
-    tagline: {
-      mr: 'यादवकालीन भूमिज व हेमाडपंथी स्थापत्याचा उत्कृष्ट नमुना असलेले पंचायतन शिवमंदिर',
-      hi: 'यादवकालीन भूमिज व हेमाडपंथी वास्तुकला का उत्कृष्ट उदाहरण — पंचायतन शिव मंदिर',
-      en: '11th–12th century Yadava-era Panchayatan basalt Shiva temple protected by the ASI',
-    },
-    introduction: {
-      mr: 'सिन्नर शहराच्या पूर्वेला असलेले गोंदेश्वर (गोविंदेश्वर) मंदिर हे महाराष्ट्रातील सर्वात सुंदर व सुस्थितीत असलेल्या मध्ययुगीन दगडी मंदिरांपैकी एक आहे. भारतीय पुरातत्व सर्वेक्षण (ASI) च्या संरक्षणाखाली असलेले हे मंदिर शांत प्रांगण व सूक्ष्म शिल्पकलेसाठी ओळखले जाते.',
-      hi: 'सिन्नर नगर में स्थित गोंदेश्वर (गोविंदेश्वर) मंदिर महाराष्ट्र के सबसे सुंदर और संरक्षित मध्यकालीन पाषाण मंदिरों में गिना जाता है। भारतीय पुरातत्व सर्वेक्षण (ASI) द्वारा संरक्षित यह मंदिर अपनी बारीक नक्काशी के लिए प्रसिद्ध है।',
-      en: 'Standing on the eastern edge of Sinnar, Gondeshwar (Govindeshwar) Temple is among the finest surviving medieval stone temples in Maharashtra. Protected by the Archaeological Survey of India (ASI), it rewards visitors with calm courtyards and intricate stone sculpture.',
-    },
-    locationNote: {
-      mr: 'सिन्नर शहर, नाशिक-पुणे महामार्गाजवळ (NH 60), नाशिकपासून सुमारे ३० किमी.',
-      hi: 'सिन्नर नगर, नाशिक-पुणे राजमार्ग (NH 60) के पास, नाशिक से लगभग ३० किमी।',
-      en: 'Sinnar town near the Nashik–Pune Highway (NH 60), approximately 30 km southeast of Nashik.',
-    },
-    historyAndSignificance: {
-      mr: 'इतिहासकारांच्या मते हे मंदिर ११व्या ते १२व्या शतकात सेऊण (यादव) राजवटीत बांधले गेले. पंचायतन रचनेनुसार मध्यभागी मुख्य शिवमंदिर असून त्याच्या चार कोपऱ्यांवर सूर्य, विष्णू, पार्वती आणि गणेश यांची चार उपमंदिरे उभारलेली आहेत. दगड एकमेकांत अडकवून (चुन्याशिवाय) बांधलेली ही वास्तू महाराष्ट्राच्या स्थापत्य कौशल्याची साक्ष देते.',
-      hi: 'इतिहासकारों के अनुसार ११वीं–१२वीं शताब्दी में यादव काल में निर्मित यह मंदिर पंचायतन शैली में बना है—केंद्र में मुख्य शिव मंदिर और चारों कोनों पर सूर्य, विष्णु, पार्वती तथा गणेश के चार छोटे मंदिर स्थित हैं।',
-      en: 'Attributed to the 11th–12th century Seuna (Yadava) period, Gondeshwar follows the classical Panchayatan plan: a central Shiva sanctum on a raised stone plinth flanked by four corner shrines dedicated to Surya, Vishnu, Parvati, and Ganesha, assembled in finely interlocked Deccan basalt.',
-    },
-    attractionsAndArchitecture: [
-      {
-        mr: 'भूमिज शैलीतील उंच शिखर आणि बाह्य भिंतींवरील रामायण-महाभारतातील शिल्पपट्टिका.',
-        hi: 'भूमिज शैली का भव्य शिखर तथा बाहरी दीवारों पर रामायण-महाभारत की पाषाण नक्काशी।',
-        en: 'Bhumija shikhara tower & narrative friezes depicting episodes from the epics along the exterior plinth.',
-      },
-      {
-        mr: 'पाच मंदिरांचा पंचायतन संकुल आणि स्वतंत्र नंदीमंडप.',
-        hi: 'पांच मंदिरों का पंचायतन परिसर और अलंकृत नंदी मंडप।',
-        en: 'Complete five-shrine Panchayatan layout with a freestanding carved Nandi pavilion.',
-      },
-      {
-        mr: 'जवळचे ऐश्वर्येश्वर मंदिर: सिन्नरमध्येच असलेले आणखी एक प्राचीन कोरीव मंदिर आवर्जून पाहण्याजोगे आहे.',
-        hi: 'निकटवर्ती ऐश्वर्येश्वर मंदिर: सिन्नर में ही स्थित एक अन्य सुंदर प्राचीन पाषाण मंदिर।',
-        en: 'Nearby Aeshwareshwar Temple: A smaller, intricately carved medieval temple also located within Sinnar.',
-      },
-    ],
-    howToReach: {
-      road: {
-        mr: 'नाशिक-पुणे महामार्गावरून सिन्नर बसस्थानकापर्यंत सहज बस व खाजगी वाहनाने ४० ते ५० मिनिटांत पोहोचता येते.',
-        hi: 'नाशिक-पुणे राजमार्ग (NH 60) द्वारा सिन्नर आसानी से ४०–५० मिनट में पहुँचा जा सकता है।',
-        en: 'Direct 40–50 minute drive or MSRTC bus ride from Nashik along the Nashik–Pune highway (NH 60) to Sinnar.',
-      },
-      rail: {
-        mr: 'नाशिक रोड रेल्वे स्थानक (सुमारे २३ किमी) हे सर्वात जवळचे स्थानक आहे.',
-        hi: 'नाशिक रोड रेलवे स्टेशन (लगभग २३ किमी) सबसे निकटतम स्टेशन है।',
-        en: 'Nashik Road Railway Station (~23 km) is the nearest railhead.',
-      },
-      air: {
-        mr: 'शिर्डी विमानतळ (सुमारे ५० किमी) आणि नाशिक (ओझर) विमानतळ (सुमारे ४५ किमी).',
-        hi: 'शिरडी हवाई अड्डा (~५० किमी) और नाशिक हवाई अड्डा (~४५ किमी)।',
-        en: 'Nashik Airport (~45 km) and Shirdi Airport (~50 km) both serve the area.',
-      },
-    },
-    distances: [
-      {
-        from: { mr: 'नाशिक शहर', hi: 'नाशिक शहर', en: 'Nashik City' },
-        distanceKm: '30 km',
-        routeSummary: { mr: 'एनएच ६० (नाशिक रोड-सिन्नर मार्गे)', hi: 'एनएच 60 मार्ग', en: 'Via NH 60 past Nashik Road' },
-      },
-      {
-        from: { mr: 'शिर्डी', hi: 'शिरडी', en: 'Shirdi' },
-        distanceKm: '60 km',
-        routeSummary: { mr: 'सिन्नर-शिर्डी महामार्ग', hi: 'सिन्नर-शिरडी रोड', en: 'Via Sinnar–Shirdi Highway' },
-      },
-      {
-        from: { mr: 'पुणे', hi: 'पुणे', en: 'Pune' },
-        distanceKm: '180 km',
-        routeSummary: { mr: 'एनएच ६० (नारायणगाव-संगमनेर मार्गे)', hi: 'एनएच 60 (संगमनेर मार्ग)', en: 'NH 60 via Narayangaon & Sangamner' },
-      },
-    ],
-    bestTime: {
-      mr: 'वर्षभर भेट देता येते; ऑक्टोबर ते मार्चदरम्यान दुपारचे ऊन सौम्य असल्याने दगडी शिल्पकला नीट पाहता येते. पहाटे व सूर्यास्तापूर्वीचा प्रकाश छायाचित्रणासाठी उत्तम.',
-      hi: 'साल भर जाया जा सकता है; अक्टूबर से मार्च के बीच प्रातः या अपराह्न का समय नक्काशी देखने के लिए सर्वोत्तम है।',
-      en: 'Accessible year-round; October to March offers pleasant walking weather. Morning and late afternoon light brings out the basalt relief carvings.',
-    },
-    timingsAndFeesNote: {
-      mr: 'पुरातत्व खात्याचे (ASI) संरक्षित स्मारक; प्रवेश व दर्शनाच्या वेळा गेटवरील अधिकृत फलकावर पहाव्यात.',
-      hi: 'ASI संरक्षित स्मारक; खुलने का समय और नियम मुख्य प्रवेश द्वार पर देखें।',
-      en: 'ASI-protected monument—verify current visiting hours on the official notice board at the entrance.',
-    },
-    visitorInfo: {
-      mr: 'ऐतिहासिक शिल्पांवर लिहिणे किंवा स्पर्श करणे टाळावे. सिन्नर येथे स्थानिक खानावळी आणि चहाची सोय आहे.',
-      hi: 'कृपया ऐतिहासिक मूर्तियों को नुकसान न पहुँचाएँ और स्वच्छता बनाए रखें।',
-      en: 'Respect ASI conservation guidelines and avoid leaning on or touching weathered carvings.',
-    },
-    visitorTips: [
-      { mr: 'दुपारी ३:३० नंतर तिरप्या सूर्यप्रकाशात शिखराची कोरीव कला अधिक स्पष्ट दिसते.', hi: 'दोपहर ३:३० के बाद तिरछी धूप में नक्काशी बेहद सुंदर दिखती है।', en: 'Visit after 3:30 PM for crisp side-lighting across the stone reliefs.' },
-      { mr: 'सिन्नर गावातीलच प्राचीन ऐश्वर्येश्वर मंदिर आवर्जून पहावे.', hi: 'पास ही स्थित ऐश्वर्येश्वर मंदिर भी अवश्य देखें।', en: 'Combine with Sinnar’s smaller carved Aeshwareshwar Temple nearby.' },
-    ],
-    nearbySlugs: ['nandur-madhmeshwar-bird-sanctuary', 'panchavati-nashik', 'dadasaheb-phalke-smarak'],
-    relatedBlogSlugs: ['gondeshwar-temple-hemadpanthi-sinnar'],
+        {
+          mr: 'पंचायतन रचनेतील कोपऱ्यावरील उपमंदिर आणि स्वतंत्र नंदीमंडप',
+          hi: 'पंचायतन शैली में कोने का उपमंदिर और अलंकृत नंदी मंडप',
+          en: 'Corner Panchayatan sub-shrine and freestanding carved Nandi pavilion',
+        },
+        {
+          mr: 'भारतीय पुरातत्व सर्वेक्षण (ASI) संरक्षित शांत प्रांगण व हेमाडपंथी स्थापत्य',
+          hi: 'भारतीय पुरातत्व सर्वेक्षण (ASI) द्वारा संरक्षित शांत प्रांगण एवं हेमाडपंथी स्थापत्य',
+          en: 'ASI-protected stone courtyard and interlocked Hemadpanthi basalt architecture',
+        },
+      ];
+      return {
+        src,
+        caption: captions[index] || captions[0],
+      };
+    }),
+  tagline: {
+    mr: 'नाशिक जिल्ह्यातील यादवकालीन शिवपंचायतन मंदिर – प्राचीन स्थापत्य आणि अप्रतिम दगडी शिल्पकलेचा वारसा',
+    hi: 'नासिक जिले का यादवकालीन शिवपंचायतन मंदिर – प्राचीन वास्तुकला और सुंदर पत्थर की नक्काशी',
+    en: 'Discover the Yadava-era Shiva Panchayatana Temple – an architectural heritage of Sinnar, Nashik',
   },
+  introduction: {
+    mr: 'नाशिक जिल्ह्यातील सिन्नर येथे असलेले गोंदेश्वर (गोविंदेश्वर) मंदिर हे महाराष्ट्रातील प्रसिद्ध ऐतिहासिक मंदिरांपैकी एक आहे. साधारण अकराव्या ते बाराव्या शतकातील यादवकालीन स्थापत्याचा सुंदर नमुना असलेल्या या मंदिरात भव्य दगडी बांधकाम, नक्षीदार खांब आणि अप्रतिम शिल्पकला पाहायला मिळते. शिवपंचायतन रचनेसाठी प्रसिद्ध असलेले गोंदेश्वर मंदिर सिन्नर आणि नाशिक परिसरातील इतिहासप्रेमी व पर्यटकांसाठी महत्त्वाचे पर्यटनस्थळ आहे.',
+    hi: 'नासिक जिले के सिन्नर में स्थित गोंदेश्वर (गोविंदेश्वर) मंदिर महाराष्ट्र के प्रसिद्ध ऐतिहासिक मंदिरों में से एक है। लगभग ग्यारहवीं से बारहवीं शताब्दी के यादवकालीन स्थापत्य का सुंदर उदाहरण इस मंदिर में भव्य पत्थर का निर्माण, नक्काशीदार स्तंभ और आकर्षक मूर्तियां देखने को मिलती हैं। अपनी शिवपंचायतन संरचना के लिए प्रसिद्ध यह मंदिर सिन्नर और नासिक के प्रमुख ऐतिहासिक पर्यटन स्थलों में शामिल है।',
+    en: 'Located in Sinnar, Nashik district, Gondeshwar (Govindeshwar) Temple is one of Maharashtra’s notable historical temples. Believed to date back to the 11th–12th century Yadava period, this ancient Shiva temple features impressive stone construction, carved pillars and intricate sculptures. Known for its Shiva Panchayatana layout, Gondeshwar Temple is an important heritage attraction for visitors exploring Sinnar and Nashik.',
+  },
+  locationNote: {
+    mr: 'सिन्नर शहर, जिल्हा नाशिक, महाराष्ट्र. नाशिक शहरापासून अंदाजे ३० किमी अंतरावर.',
+    hi: 'सिन्नर शहर, जिला नासिक, महाराष्ट्र। नासिक शहर से लगभग ३० किलोमीटर की दूरी पर।',
+    en: 'Sinnar town, Nashik district, Maharashtra, approximately 30 km from Nashik city.',
+  },
+  historyAndSignificance: {
+    mr: 'गोंदेश्वर मंदिराची निर्मिती यादव राजवटीच्या काळात, साधारण अकराव्या ते बाराव्या शतकादरम्यान झाल्याचे मानले जाते. स्थानिक ऐतिहासिक नोंदींमध्ये या मंदिराचा संबंध यादव किंवा गवळी प्रमुख राव शिंगुणी यांच्या वंशातील राव गोविंद यांच्याशी जोडला जातो. मंदिराची शिवपंचायतन रचना हे त्याचे प्रमुख वैशिष्ट्य आहे. मध्यभागी भगवान शिव यांचे मुख्य मंदिर असून चारही बाजूंना सूर्यदेव, भगवान विष्णू, देवी पार्वती आणि भगवान गणेश यांची उपमंदिरे आहेत. उपलब्ध माहितीनुसार ४ मार्च १९०९ रोजी या मंदिराला राष्ट्रीय संरक्षित स्मारक म्हणून घोषित करण्यात आले.',
+    hi: 'गोंदेश्वर मंदिर का निर्माण यादव राजवंश के शासनकाल में लगभग ग्यारहवीं से बारहवीं शताब्दी के बीच हुआ माना जाता है। स्थानीय ऐतिहासिक विवरणों में इसका संबंध यादव या गवली प्रमुख राव शिंगुणी के वंशज राव गोविंद से जोड़ा जाता है। मंदिर की सबसे खास विशेषता इसकी शिवपंचायतन संरचना है। केंद्र में भगवान शिव का मुख्य मंदिर है और चारों ओर सूर्यदेव, भगवान विष्णु, देवी पार्वती तथा भगवान गणेश के उपमंदिर स्थित हैं। उपलब्ध जानकारी के अनुसार ४ मार्च १९०९ को इसे राष्ट्रीय संरक्षित स्मारक घोषित किया गया था।',
+    en: 'Gondeshwar Temple is believed to have been built during the Yadava dynasty, approximately between the 11th and 12th centuries. Some local historical accounts associate its construction with Rao Govind, a descendant of the Yadava or Gavli chief Rao Shinguni. Its distinctive feature is the Shiva Panchayatana layout, with a central shrine dedicated to Lord Shiva and four subsidiary shrines associated with Surya, Vishnu, Parvati and Ganesha. Available references mention that the temple was declared a nationally protected monument on 4 March 1909.',
+  },
+  attractionsAndArchitecture: [
+    {
+      mr: 'मध्यभागी भगवान शिव यांचे मुख्य मंदिर आणि चारही बाजूंना सूर्य, विष्णू, पार्वती व गणपती यांची उपमंदिरे असलेली वैशिष्ट्यपूर्ण शिवपंचायतन रचना.',
+      hi: 'केंद्र में भगवान शिव का मुख्य मंदिर और चारों ओर सूर्य, विष्णु, पार्वती तथा गणेश के उपमंदिरों वाली विशिष्ट शिवपंचायतन संरचना।',
+      en: 'Distinctive Shiva Panchayatana layout with a central Shiva shrine and four subsidiary shrines dedicated to Surya, Vishnu, Parvati and Ganesha.',
+    },
+    {
+      mr: 'हेमाडपंती आणि भूमिज-नागर स्थापत्यशैलीचा प्रभाव असलेली दगडी रचना, उंच शिखरे आणि नक्षीदार खांब.',
+      hi: 'हेमाडपंथी और भूमिज-नागर वास्तुकला के प्रभाव वाली पत्थर की संरचना, ऊंचे शिखर और नक्काशीदार स्तंभ।',
+      en: 'Stone architecture influenced by Hemadpanthi and Bhumija-Nagara styles, featuring temple shikharas and carved pillars.',
+    },
+    {
+      mr: 'मंदिराच्या भिंतींवरील देवदेवता, सुरसुंदरी आणि पौराणिक प्रसंगांची कोरीव शिल्पे.',
+      hi: 'मंदिर की दीवारों पर देवी-देवताओं, सुरसुंदरियों और पौराणिक प्रसंगों की सुंदर पत्थर की नक्काशी।',
+      en: 'Intricate stone sculptures depicting deities, Sursundaris and scenes from Hindu mythology.',
+    },
+  ],
+  howToReach: {
+    road: {
+      mr: 'नाशिक शहरापासून सिन्नर साधारण ३० किमी अंतरावर आहे. नाशिक-सिन्नर मार्गाने खासगी वाहन किंवा उपलब्ध सार्वजनिक वाहतुकीने सिन्नरला पोहोचता येते.',
+      hi: 'नासिक शहर से सिन्नर लगभग ३० किलोमीटर दूर है। नासिक-सिन्नर मार्ग से निजी वाहन या उपलब्ध सार्वजनिक परिवहन द्वारा यहां पहुंचा जा सकता है।',
+      en: 'Sinnar is approximately 30 km from Nashik. Visitors can reach the town by private vehicle or available public transport via the Nashik–Sinnar road.',
+    },
+    rail: {
+      mr: 'नाशिक रोड रेल्वे स्थानक हे सिन्नर परिसरासाठी जवळचे प्रमुख रेल्वे स्थानक आहे.',
+      hi: 'नासिक रोड रेलवे स्टेशन सिन्नर क्षेत्र के लिए निकटतम प्रमुख रेलवे स्टेशन है।',
+      en: 'Nashik Road Railway Station is the nearest major railway station serving the Sinnar area.',
+    },
+    air: {
+      mr: 'नाशिक (ओझर) विमानतळ किंवा शिर्डी विमानतळावरून पुढे रस्त्याने सिन्नरला पोहोचता येते.',
+      hi: 'नासिक (ओझर) हवाई अड्डे या शिरडी हवाई अड्डे से सड़क मार्ग द्वारा सिन्नर पहुंचा जा सकता है।',
+      en: 'Visitors can continue by road to Sinnar from Nashik (Ozar) Airport or Shirdi Airport.',
+    },
+  },
+  distances: [
+    {
+      from: { mr: 'नाशिक शहर', hi: 'नाशिक शहर', en: 'Nashik City' },
+      distanceKm: '30 km',
+      routeSummary: { mr: 'नाशिक-सिन्नर मार्ग', hi: 'नासिक-सिन्नर मार्ग', en: 'Via Nashik–Sinnar Road' },
+    },
+    {
+      from: { mr: 'शिर्डी', hi: 'शिरडी', en: 'Shirdi' },
+      distanceKm: '60 km',
+      routeSummary: { mr: 'सिन्नर-शिर्डी मार्ग', hi: 'सिन्नर-शिरडी मार्ग', en: 'Via Sinnar–Shirdi Road' },
+    },
+    {
+      from: { mr: 'पुणे', hi: 'पुणे', en: 'Pune' },
+      distanceKm: '180 km',
+      routeSummary: { mr: 'नाशिक-सिन्नर मार्गे', hi: 'नासिक-सिन्नर मार्ग से', en: 'Via Nashik–Sinnar Road' },
+    },
+  ],
+  bestTime: {
+    mr: 'गोंदेश्वर मंदिराला वर्षभर भेट देता येते. ऑक्टोबर ते मार्च हा काळ सिन्नर आणि नाशिक परिसरातील पर्यटनासाठी तुलनेने अनुकूल असतो. सकाळी किंवा दुपारनंतर मंदिरातील दगडी शिल्पकला आणि स्थापत्य शांतपणे पाहता येते.',
+    hi: 'गोंदेश्वर मंदिर में साल भर जाया जा सकता है। अक्टूबर से मार्च के बीच सिन्नर और नासिक क्षेत्र का मौसम पर्यटन के लिए अपेक्षाकृत अनुकूल रहता है। सुबह या दोपहर बाद मंदिर की पत्थर की नक्काशी और वास्तुकला देखना अच्छा रहता है।',
+    en: 'Gondeshwar Temple can be visited throughout the year. October to March generally offers more comfortable weather for exploring Sinnar and Nashik. Morning and late afternoon are suitable for observing the stone carvings and temple architecture.',
+  },
+  timingsAndFeesNote: {
+    mr: 'गोंदेश्वर मंदिर हे संरक्षित ऐतिहासिक स्मारक आहे. प्रवेश आणि भेटीच्या वेळांबाबत अद्ययावत माहितीसाठी मंदिराच्या प्रवेशद्वारावरील अधिकृत सूचना तपासाव्यात.',
+    hi: 'गोंदेश्वर मंदिर एक संरक्षित ऐतिहासिक स्मारक है। प्रवेश शुल्क और समय की नवीनतम जानकारी के लिए प्रवेश द्वार पर लगे आधिकारिक सूचना-पट्ट को देखें।',
+    en: 'Gondeshwar Temple is a protected historical monument. Check the official notice board at the entrance for current visiting hours and entry information.',
+  },
+  visitorInfo: {
+    mr: 'मंदिरातील प्राचीन शिल्पे आणि दगडी बांधकाम हा मौल्यवान वारसा आहे. शिल्पांवर लिहिणे, त्यांना नुकसान पोहोचवणे किंवा स्पर्श करणे टाळावे. मंदिर परिसर स्वच्छ ठेवावा.',
+    hi: 'मंदिर की प्राचीन मूर्तियां और पत्थर की संरचना महत्वपूर्ण विरासत हैं। नक्काशी पर लिखने, उन्हें नुकसान पहुंचाने या छेड़छाड़ करने से बचें। मंदिर परिसर को स्वच्छ रखें।',
+    en: 'The ancient sculptures and stone structures are valuable heritage. Avoid writing on, touching or damaging the carvings, and help keep the temple परिसर clean.',
+  },
+  visitorTips: [
+    { mr: 'मंदिरातील कोरीव शिल्पे, खांब आणि शिखरे पाहण्यासाठी थोडा वेळ राखून ठेवा.', hi: 'मंदिर की नक्काशी, स्तंभ और शिखर देखने के लिए पर्याप्त समय रखें।', en: 'Allow enough time to explore the temple carvings, pillars and shikharas.' },
+    { mr: 'सिन्नरमधील इतर ऐतिहासिक ठिकाणांची माहिती घेऊन एकत्र भेटीचे नियोजन करा.', hi: 'सिन्नर के अन्य ऐतिहासिक स्थलों की जानकारी लेकर एक साथ यात्रा की योजना बनाएं।', en: 'Explore other historical attractions in Sinnar and plan them together as part of your visit.' },
+  ],
+  nearbySlugs: ['nandur-madhmeshwar-bird-sanctuary', 'panchavati-nashik', 'dadasaheb-phalke-smarak'],
+  relatedBlogSlugs: ['gondeshwar-temple-hemadpanthi-sinnar'],
+},
   {
     slug: 'nandur-madhmeshwar-bird-sanctuary',
     layoutType: 'nature',

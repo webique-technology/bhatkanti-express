@@ -151,133 +151,57 @@ export function PhotoGallery({
         </div>
       </div>
 
-      {/* Creative masonry / asymmetric gallery grid */}
-      {photos.length === 1 && (
-        <button
-          type="button"
-          onClick={() => setActiveIndex(0)}
-          aria-label={`${copy.openPhoto}: ${photos[0].caption[lang]}`}
-          className="group relative w-full overflow-hidden rounded-2xl border border-black/10 text-left cursor-pointer card-hover-lift block"
-        >
-          <div className="aspect-[16/9] w-full overflow-hidden bg-paper-200">
-            <img
-              src={photos[0].src}
-              alt={photos[0].alt ? photos[0].alt[lang] : `${subjectName} — ${photos[0].caption[lang]}`}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          </div>
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 flex items-end justify-between gap-4">
-            <p className="text-sm text-white font-medium">{photos[0].caption[lang]}</p>
-            <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-xs text-white flex items-center justify-center shrink-0 group-hover:bg-terracotta-600 transition-colors">
-              <Expand className="w-4 h-4" />
-            </span>
-          </div>
-        </button>
-      )}
-
-      {photos.length === 2 && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          {photos.map((photo, index) => (
-            <button
-              key={`${photo.src}-${index}`}
-              type="button"
-              onClick={() => setActiveIndex(index)}
-              aria-label={`${copy.openPhoto}: ${photo.caption[lang]}`}
-              className={`group relative overflow-hidden rounded-2xl border border-black/10 text-left cursor-pointer card-hover-lift ${
-                index === 0 ? 'md:col-span-7' : 'md:col-span-5'
+      {/* Flexible responsive gallery grid — 4 items per row for multiple photos */}
+      <div
+        className={`grid gap-3.5 sm:gap-4 ${
+          photos.length === 1
+            ? 'grid-cols-1'
+            : photos.length === 2
+              ? 'grid-cols-1 sm:grid-cols-2'
+              : photos.length === 3
+                ? 'grid-cols-1 sm:grid-cols-3'
+                : 'grid-cols-2 md:grid-cols-4'
+        }`}
+      >
+        {photos.map((photo, index) => (
+          <button
+            key={`${photo.src}-${index}`}
+            type="button"
+            onClick={() => setActiveIndex(index)}
+            aria-label={`${copy.openPhoto}: ${photo.caption[lang]}`}
+            className="group relative w-full overflow-hidden rounded-xl sm:rounded-2xl border border-black/10 text-left cursor-pointer card-hover-lift block bg-paper-200"
+          >
+            <div
+              className={`w-full overflow-hidden bg-paper-200 ${
+                photos.length === 1 ? 'aspect-[16/9]' : 'aspect-[4/3]'
               }`}
             >
-              <div className="aspect-[16/11] md:h-[340px] w-full overflow-hidden bg-paper-200">
-                <img
-                  src={photo.src}
-                  alt={photo.alt ? photo.alt[lang] : `${subjectName} — ${photo.caption[lang]}`}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-4 sm:p-5 flex items-end justify-between gap-3">
-                <p className="text-xs sm:text-sm text-white/95 leading-snug">{photo.caption[lang]}</p>
-                <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-xs text-white flex items-center justify-center shrink-0 group-hover:bg-terracotta-600 transition-colors">
-                  <Expand className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
+              <img
+                src={photo.src}
+                alt={photo.alt ? photo.alt[lang] : `${subjectName} — ${photo.caption[lang]}`}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+              />
+            </div>
 
-      {photos.length >= 3 && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-          {/* Lead panoramic vertical/wide feature */}
-          <button
-            type="button"
-            onClick={() => setActiveIndex(0)}
-            aria-label={`${copy.openPhoto}: ${photos[0].caption[lang]}`}
-            className="md:col-span-7 md:row-span-2 group relative overflow-hidden rounded-2xl border border-black/10 text-left cursor-pointer card-hover-lift min-h-[280px] md:min-h-[440px]"
-          >
-            <img
-              src={photos[0].src}
-              alt={photos[0].alt ? photos[0].alt[lang] : `${subjectName} — ${photos[0].caption[lang]}`}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-ochre-400 font-semibold mb-1 tabular-nums">
-                  01 / {String(photos.length).padStart(2, '0')}
-                </p>
-                <p className="text-sm sm:text-base text-white font-medium leading-snug">
-                  {photos[0].caption[lang]}
-                </p>
-              </div>
-              <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-xs text-white flex items-center justify-center shrink-0 group-hover:bg-terracotta-600 transition-colors">
-                <Expand className="w-4 h-4" />
-              </span>
+            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/55 backdrop-blur-xs text-[10px] font-semibold tracking-wider text-white/90 tabular-nums">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+
+            <span className="absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/45 backdrop-blur-xs text-white flex items-center justify-center opacity-90 group-hover:bg-terracotta-600 group-hover:opacity-100 transition-colors">
+              <Expand className="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
+
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 sm:p-3.5 pt-8">
+              <p className="text-[11px] sm:text-xs text-white/95 font-medium line-clamp-2 leading-snug">
+                {photo.caption[lang]}
+              </p>
             </div>
           </button>
-
-          {/* Stacked companion tiles */}
-          {photos.slice(1).map((photo, offsetIdx) => {
-            const index = offsetIdx + 1;
-            const isExtraRow = index >= 3;
-            return (
-              <button
-                key={`${photo.src}-${index}`}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                aria-label={`${copy.openPhoto}: ${photo.caption[lang]}`}
-                className={`group relative overflow-hidden rounded-2xl border border-black/10 text-left cursor-pointer card-hover-lift ${
-                  isExtraRow ? 'md:col-span-6 h-56' : 'md:col-span-5 h-52 md:h-[210px]'
-                }`}
-              >
-                <img
-                  src={photo.src}
-                  alt={photo.alt ? photo.alt[lang] : `${subjectName} — ${photo.caption[lang]}`}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-4 flex items-end justify-between gap-3">
-                  <p className="text-xs sm:text-sm text-white/95 line-clamp-2 leading-snug">
-                    {photo.caption[lang]}
-                  </p>
-                  <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-xs text-white flex items-center justify-center shrink-0 group-hover:bg-terracotta-600 transition-colors">
-                    <Expand className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
+        ))}
+      </div>
 
       {/* Fullscreen Lightbox Modal */}
       {activeIndex !== null && (

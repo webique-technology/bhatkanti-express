@@ -15,6 +15,58 @@ export type RegionId =
   | 'marathwada'
   | 'vidarbha';
 
+export type MaharashtraDivisionId =
+  | 'konkan-division'
+  | 'pune-division'
+  | 'nashik-division'
+  | 'sambhajinagar-division'
+  | 'amravati-division'
+  | 'nagpur-division';
+
+export type DistrictId =
+  | 'mumbai-city'
+  | 'mumbai-suburban'
+  | 'thane'
+  | 'palghar'
+  | 'raigad'
+  | 'ratnagiri'
+  | 'sindhudurg'
+  | 'pune'
+  | 'satara'
+  | 'sangli'
+  | 'solapur'
+  | 'kolhapur'
+  | 'nashik'
+  | 'ahilyanagar'
+  | 'dhule'
+  | 'jalgaon'
+  | 'nandurbar'
+  | 'chhatrapati-sambhajinagar'
+  | 'jalna'
+  | 'beed'
+  | 'latur'
+  | 'dharashiv'
+  | 'nanded'
+  | 'parbhani'
+  | 'hingoli'
+  | 'amravati'
+  | 'akola'
+  | 'buldhana'
+  | 'washim'
+  | 'yavatmal'
+  | 'nagpur'
+  | 'wardha'
+  | 'bhandara'
+  | 'gondia'
+  | 'chandrapur'
+  | 'gadchiroli';
+
+export interface DistrictInfo {
+  id: DistrictId;
+  divisionId: MaharashtraDivisionId;
+  name: LocalizedText;
+}
+
 export type CategoryId =
   | 'forts-history'
   | 'temples-heritage'
@@ -168,6 +220,7 @@ export interface BusinessListing {
   name: LocalizedText;
   category: BusinessCategory;
   region: RegionId;
+  district: DistrictId;
   location: LocalizedText;
   planTier: SubscriptionTier;
   coverImage: string;

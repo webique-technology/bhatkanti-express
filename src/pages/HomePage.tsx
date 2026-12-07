@@ -72,7 +72,7 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     slug: 'first-20-business-free-offer',
     isOfferSlide: true,
-    image: IMAGES.anjaneriPlateau,
+    image: IMAGES.businessbhatkanti,
     coords: 'FIRST 20 ONLY · 0% COMMISSION',
     kicker: {
       mr: 'मर्यादित लॉन्च ऑफर · घाई करा',
@@ -755,7 +755,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
               className="md:col-span-4 group relative aspect-[4/5] rounded-t-[130px] rounded-b-lg overflow-hidden shadow-md card-hover-lift block"
             >
               <img
-                src={IMAGES.anjaneriPlateau}
+                src={IMAGES.anjanerihills}
                 alt={lang === 'en' ? 'Anjaneri Sahyadri Trail' : 'अंजनेरी पर्वत'}
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -1314,82 +1314,80 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       {/* =====================================================================
           6. POPULAR PLACES NEAR NASHIK — SWEEPING HORIZONTAL ROAD-TRIP CAROUSEL
       ====================================================================== */}
-      <section className="bg-white py-16 lg:py-22">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <section className=" bg-topo-light py-14 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-semibold text-terracotta-600 tracking-wider">{t.sections.nashikKicker}</p>
+              <p className="text-xs font-semibold text-sahyadri-800 tracking-wider">{t.sections.nashikKicker}</p>
               <h2 className="text-3xl sm:text-4xl font-semibold text-ink-900">{t.sections.nashikTitle}</h2>
               <p className="text-sm sm:text-base text-ink-700">{t.sections.nashikSubtitle}</p>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollRail(nashikRailRef, 'left')}
-                aria-label="Previous Nashik destinations"
-                className="w-10 h-10 rounded-md border border-paper-200 text-ink-900 hover:bg-sahyadri-800 hover:text-white hover:border-sahyadri-800 flex items-center justify-center transition-colors cursor-pointer"
+            <div className="flex items-center gap-3 shrink-0">
+              <a
+                href={`/${lang}/destinations?nearNashik=true`}
+                onClick={go('/destinations?nearNashik=true')}
+                className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sahyadri-800 hover:text-terracotta-600 transition-colors"
               >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollRail(nashikRailRef, 'right')}
-                aria-label="Next Nashik destinations"
-                className="w-10 h-10 rounded-md border border-paper-200 text-ink-900 hover:bg-sahyadri-800 hover:text-white hover:border-sahyadri-800 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
+                <span>{t.sections.viewAllDestinations}</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </a>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollRail(nashikRailRef, 'left')}
+                  aria-label="Previous Nashik destinations"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-paper-300 bg-white text-ink-900 hover:bg-sahyadri-800 hover:text-white hover:border-sahyadri-800 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollRail(nashikRailRef, 'right')}
+                  aria-label="Next Nashik destinations"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-paper-300 bg-white text-ink-900 hover:bg-sahyadri-800 hover:text-white hover:border-sahyadri-800 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+              </div>
             </div>
           </div>
 
           <div
             ref={nashikRailRef}
-            className="flex gap-6 overflow-x-auto no-scrollbar pb-4 pt-2 snap-x snap-mandatory"
+            className="flex gap-4 lg:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pt-2 pb-4 items-start"
           >
-            {nearNashikPlaces.map((place) => (
+            {nearNashikPlaces.map((place, idx) => (
               <a
                 key={place.slug}
                 href={`/${lang}/destinations/${place.slug}`}
                 onClick={go(`/destinations/${place.slug}`)}
-                className="group relative w-[290px] sm:w-[330px] shrink-0 snap-start rounded-lg overflow-hidden bg-white border border-paper-200 shadow-xs hover:shadow-lg hover:border-sahyadri-800/40 card-hover-lift flex flex-col justify-between"
+                className={`group relative w-[74vw] sm:w-[44vw] md:w-[34vw] lg:w-[calc((100%-72px)/4)] shrink-0 snap-start rounded-2xl overflow-hidden aspect-[3/4] bg-sahyadri-950 shadow-md card-hover-lift block ${
+                  idx % 2 === 1 ? 'lg:mt-10' : ''
+                }`}
               >
-                <div>
-                  <div className="relative aspect-[16/11] overflow-hidden bg-paper-100">
-                    <img
-                      src={place.coverImage}
-                      alt={place.name[lang]}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                    {place.distanceFromNashikKm && (
-                      <div className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-white tabular-nums">
-                        <MapPin className="w-3.5 h-3.5 text-ochre-400" />
-                        <span>
-                          ~{place.distanceFromNashikKm} {t.common.km} · {t.common.fromNashik}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-5 space-y-2">
-                    <h3 className="text-xl font-editorial font-semibold text-ink-900 group-hover:text-sahyadri-800 transition-colors">
-                      {place.name[lang]}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-ink-700 leading-relaxed line-clamp-2">
-                      {place.tagline[lang]}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-5 py-3.5 border-t border-paper-200 flex items-center justify-between text-xs relative">
-                  <span className="text-ink-500 truncate pr-2">{place.district[lang]}</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-terracotta-600 shrink-0">
-                    <span>{t.common.viewDetails}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </span>
+                <img
+                  src={place.coverImage}
+                  alt={place.name[lang]}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-600 ease-out"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-sahyadri-950/90 via-sahyadri-950/25 to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5 text-white space-y-1.5">
+                  <p className="text-xs font-medium text-ochre-400 flex items-center gap-1.5 tabular-nums">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {place.distanceFromNashikKm
+                        ? `~${place.distanceFromNashikKm} ${t.common.km} · ${place.district[lang]}`
+                        : place.district[lang]}
+                    </span>
+                  </p>
+                  <h3 className="text-xl font-editorial font-semibold leading-snug group-hover:text-ochre-400 transition-colors">
+                    {place.name[lang]}
+                  </h3>
+                  <p className="text-xs text-white/80 line-clamp-2">{place.tagline[lang]}</p>
                 </div>
               </a>
             ))}
@@ -1469,72 +1467,6 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       </section>
       <SectionWave fillClass="fill-monsoon-950" bgClass="bg-sahyadri-50" variant="ridge" flipY />
 
-      {/* =====================================================================
-          8. WEEKEND ESCAPES — SLIDER ON MOBILE & TABLET, STAGGERED GRID ON DESKTOP
-      ====================================================================== */}
-      <section className="bg-sahyadri-50 bg-topo-light py-14 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-semibold text-sahyadri-800 tracking-wider">{t.sections.weekendKicker}</p>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-ink-900">{t.sections.weekendTitle}</h2>
-              <p className="text-sm sm:text-base text-ink-700">{t.sections.weekendSubtitle}</p>
-            </div>
-
-            <div className="flex lg:hidden items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollRail(weekendRailRef, 'left')}
-                aria-label="Previous weekend escapes"
-                className="w-9 h-9 rounded-full border border-paper-300 bg-white text-ink-900 hover:bg-sahyadri-800 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollRail(weekendRailRef, 'right')}
-                aria-label="Next weekend escapes"
-                className="w-9 h-9 rounded-full border border-paper-300 bg-white text-ink-900 hover:bg-sahyadri-800 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={weekendRailRef}
-            className="flex lg:grid lg:grid-cols-4 gap-4 lg:gap-6 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory pb-3 lg:pb-0 items-start"
-          >
-            {weekendPlaces.map((place, idx) => (
-              <a
-                key={place.slug}
-                href={`/${lang}/destinations/${place.slug}`}
-                onClick={go(`/destinations/${place.slug}`)}
-                className={`group relative w-[74vw] sm:w-[44vw] md:w-[34vw] lg:w-auto shrink-0 snap-start rounded-2xl overflow-hidden aspect-[3/4] bg-sahyadri-950 shadow-md card-hover-lift block ${
-                  idx % 2 === 1 ? 'lg:mt-10' : ''
-                }`}
-              >
-                <img
-                  src={place.slug === 'myanmar-gate-igatpuri' ? IMAGES.sahyadriWaterfall : place.coverImage}
-                  alt={place.name[lang]}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-600 ease-out"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-sahyadri-950/90 via-sahyadri-950/25 to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 text-white space-y-1.5">
-                  <p className="text-xs font-medium text-ochre-400">{place.district[lang]}</p>
-                  <h3 className="text-xl font-editorial font-semibold leading-snug group-hover:text-ochre-400 transition-colors">
-                    {place.name[lang]}
-                  </h3>
-                  <p className="text-xs text-white/80 line-clamp-2">{place.tagline[lang]}</p>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-      <SectionWave fillClass="fill-sahyadri-50" bgClass="bg-white" variant="swell" flipY />
 
       {/* =====================================================================
           9. CREATIVE 2-TAB BUSINESS SECTION

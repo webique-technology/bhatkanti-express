@@ -1,13 +1,16 @@
-import { useState } from 'react';
-import { ArrowRight, Award, BedDouble, Car, Compass, Crown, Info, Layers, MapPin } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Award, BedDouble, Car, Compass, Crown, Info, Layers, MapPin, Search, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { DistrictFilterDropdown } from '../components/DistrictFilterDropdown';
 import { SectionWave } from '../components/SectionWaves';
 import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS, SUBSCRIPTION_TIER_RANK } from '../data/businesses';
 import { UI } from '../data/i18n';
-import type { Language } from '../types/content';
+import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
+import type { DistrictId, Language } from '../types/content';
 
 interface DirectoryPageProps {
   lang: Language;
+  initialDistrict?: string;
   onNavigate: (subpath: string) => void;
 }
 
@@ -21,6 +24,9 @@ const HUB_COPY = {
     allLabel: 'सर्व नमुना नोंदी',
     staysOnly: 'फक्त निवास',
     travelOnly: 'फक्त प्रवास सेवा',
+    districtLabel: 'जिल्हा निवडा',
+    allDistricts: 'सर्व ३६ जिल्हे',
+    searchPlaceholder: 'व्यवसाय, हॉटेल, ट्रॅव्हल्स, शहर किंवा जिल्हा शोधा...',
   },
   hi: {
     staysDoorTitle: 'होटल, रिसॉर्ट्स और होमस्टे',
@@ -31,6 +37,9 @@ const HUB_COPY = {
     allLabel: 'सभी नमूना सूचियाँ',
     staysOnly: 'केवल निवास',
     travelOnly: 'केवल यात्रा सेवाएं',
+    districtLabel: 'जिला चुनें',
+    allDistricts: 'सभी ३६ जिले',
+    searchPlaceholder: 'व्यवसाय, होटल, ट्रैवल्स, शहर या जिला खोजें...',
   },
   en: {
     staysDoorTitle: 'Hotels, Resorts & Homestays',
@@ -41,17 +50,66 @@ const HUB_COPY = {
     allLabel: 'All Demo Listings',
     staysOnly: 'Stays Only',
     travelOnly: 'Travel & Packages Only',
+    districtLabel: 'District',
+    allDistricts: 'All 36 Districts',
+    searchPlaceholder: 'Search business, hotel, travels, city, or district...',
   },
 };
 
-export function DirectoryPage({ lang, onNavigate }: DirectoryPageProps) {
+export function DirectoryPage({ lang, initialDistrict, onNavigate }: DirectoryPageProps) {
   const t = UI[lang];
   const hub = HUB_COPY[lang];
+  const resolveDistrict = (): 'all' | DistrictId => {
+    if (initialDistrict && MAHARASHTRA_DISTRICTS.some((d) => d.id === initialDistrict)) {
+      return initialDistrict as DistrictId;
+    }
+    return 'all';
+  };
   const [domainFilter, setDomainFilter] = useState<'all' | 'stay' | 'travel'>('all');
+  const [selectedDistrict, setSelectedDistrict] = useState<'all' | DistrictId>(resolveDistrict);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const filtered = DEMO_BUSINESSES.filter(
-    (b) => domainFilter === 'all' || b.domain === domainFilter,
-  ).sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier]);
+  useEffect(() => {
+    setSelectedDistrict(resolveDistrict());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialDistrict]);
+
+  const districtCounts = useMemo(() => {
+    const counts: Partial<Record<DistrictId, number>> = {};
+    for (const b of DEMO_BUSINESSES) {
+      counts[b.district] = (counts[b.district] || 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return DEMO_BUSINESSES.filter((b) => {
+      const domainOk = domainFilter === 'all' || b.domain === domainFilter;
+      const distOk = selectedDistrict === 'all' || b.district === selectedDistrict;
+      if (!domainOk || !distOk) return false;
+      if (!q) return true;
+      const distInfo = MAHARASHTRA_DISTRICTS.find((d) => d.id === b.district);
+      const haystack = [
+        b.name.en,
+        b.name.mr,
+        b.name.hi,
+        b.location.en,
+        b.location.mr,
+        b.location.hi,
+        b.shortSummary.en,
+        b.shortSummary.mr,
+        b.shortSummary.hi,
+        distInfo?.name.en || '',
+        distInfo?.name.mr || '',
+        distInfo?.name.hi || '',
+        ...b.services.flatMap((s) => [s.en, s.mr, s.hi]),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    }).sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier]);
+  }, [domainFilter, selectedDistrict, searchQuery]);
 
   const breadcrumbs = [
     { label: t.nav.home, subpath: '/' },
@@ -148,38 +206,81 @@ export function DirectoryPage({ lang, onNavigate }: DirectoryPageProps) {
             </div>
           </div>
 
-          {/* Domain Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-paper-200 pb-4">
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: 'all', label: hub.allLabel },
-                  { id: 'stay', label: hub.staysOnly },
-                  { id: 'travel', label: hub.travelOnly },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setDomainFilter(tab.id)}
-                  className={`px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                    domainFilter === tab.id
-                      ? 'bg-sahyadri-800 text-white'
-                      : 'bg-paper-50 text-ink-700 border border-paper-200 hover:border-sahyadri-800'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          {/* Domain Filter Tabs, Search Input & All-36-Districts Dropdown */}
+          <div className="space-y-4 border-b border-paper-200 pb-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { id: 'all', label: hub.allLabel },
+                    { id: 'stay', label: hub.staysOnly },
+                    { id: 'travel', label: hub.travelOnly },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setDomainFilter(tab.id)}
+                    className={`px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                      domainFilter === tab.id
+                        ? 'bg-sahyadri-800 text-white'
+                        : 'bg-paper-50 text-ink-700 border border-paper-200 hover:border-sahyadri-800'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/tour-packages')}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sahyadri-800 hover:text-terracotta-600 cursor-pointer"
+              >
+                <Compass className="w-4 h-4" />
+                <span>{t.nav.tourPackages}</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('/tour-packages')}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sahyadri-800 hover:text-terracotta-600 cursor-pointer"
-            >
-              <Compass className="w-4 h-4" />
-              <span>{t.nav.tourPackages}</span>
-            </button>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="relative flex-1">
+                <Search
+                  className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={hub.searchPlaceholder}
+                  aria-label={hub.searchPlaceholder}
+                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-paper-200 bg-white text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-sahyadri-800"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-800 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <label htmlFor="directory-district-filter" className="text-xs font-semibold text-ink-600 whitespace-nowrap">
+                  {hub.districtLabel}:
+                </label>
+                <DistrictFilterDropdown
+                  id="directory-district-filter"
+                  lang={lang}
+                  value={selectedDistrict}
+                  onChange={setSelectedDistrict}
+                  districtCounts={districtCounts}
+                  className="flex-1 sm:w-60"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Complete Grid */}
@@ -230,7 +331,9 @@ export function DirectoryPage({ lang, onNavigate }: DirectoryPageProps) {
                     </p>
                     <p className="text-xs text-ink-500 flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" />
-                      <span className="truncate">{biz.location[lang]}</span>
+                      <span className="truncate">
+                        {biz.location[lang]} · <strong className="text-ink-700">{getDistrictLabel(biz.district, lang)}</strong>
+                      </span>
                     </p>
                     <h3 className="font-editorial text-xl font-bold text-ink-900 group-hover:text-sahyadri-800">
                       {biz.name[lang]}
@@ -245,6 +348,23 @@ export function DirectoryPage({ lang, onNavigate }: DirectoryPageProps) {
               </a>
             ))}
           </div>
+
+          {filtered.length === 0 && (
+            <div className="p-10 rounded-2xl bg-paper-50 border border-paper-200 text-center space-y-3">
+              <p className="text-ink-700">{t.common.noResults}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDomainFilter('all');
+                  setSelectedDistrict('all');
+                  setSearchQuery('');
+                }}
+                className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
+              >
+                {t.common.resetFilters}
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </div>

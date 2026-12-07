@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Award, BedDouble, CheckCircle2, Crown, Layers, MapPin, Utensils } from 'lucide-react';
+import { ArrowRight, Award, BedDouble, CheckCircle2, Crown, Layers, MapPin, Search, Utensils, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { DistrictFilterDropdown } from '../components/DistrictFilterDropdown';
 import { SectionWave } from '../components/SectionWaves';
 import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS, SUBSCRIPTION_TIER_RANK } from '../data/businesses';
 import { UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
-import { REGIONS } from '../data/regionsAndCategories';
-import type { Language, RegionId, StaySubCategory } from '../types/content';
+import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
+import type { DistrictId, Language, StaySubCategory } from '../types/content';
 
 interface HotelsStaysPageProps {
   lang: Language;
   initialSub?: string;
+  initialDistrict?: string;
   onNavigate: (subpath: string) => void;
 }
 
@@ -62,14 +64,15 @@ const COPY = {
       restaurant: 'रेस्टॉरंट्स',
       'pilgrim-stay': 'तीर्थक्षेत्र निवास',
     } as Record<StayFilter, string>,
-    regionFilter: 'विभाग',
-    allRegions: 'सर्व विभाग',
+    districtFilter: 'जिल्हा निवडा',
+    allDistricts: 'सर्व ३६ जिल्हे',
+    searchPlaceholder: 'हॉटेल, रिसॉर्ट, शहर, जिल्हा किंवा सुविधा शोधा...',
     viewDetails: 'तपशील पहा',
   },
   hi: {
     kicker: 'होटल, होमस्टे और रेस्तरां',
     title: 'महाराष्ट्र के होटल, रिसॉर्ट्स, होमस्टे और रेस्तरां',
-    subtitle: 'कमरे के प्रकार, सुविधाएँ और लोकेशन के अनुसार स्वतंत्र होटल व रेस्तरां खोजें।',
+    subtitle: 'कमरे के प्रकार, सुविधाएँ और जिले के अनुसार स्वतंत्र होटल व रेस्तरां खोजें।',
     tabs: {
       all: 'सभी होटल व रेस्तरां',
       'heritage-hotel': 'होटल',
@@ -78,14 +81,15 @@ const COPY = {
       restaurant: 'रेस्तरां',
       'pilgrim-stay': 'तीर्थ निवास',
     } as Record<StayFilter, string>,
-    regionFilter: 'क्षेत्र',
-    allRegions: 'सभी क्षेत्र',
+    districtFilter: 'जिला चुनें',
+    allDistricts: 'सभी ३६ जिले',
+    searchPlaceholder: 'होटल, रिसॉर्ट, शहर, जिला या सुविधा खोजें...',
     viewDetails: 'विवरण देखें',
   },
   en: {
     kicker: 'Hotels, Homestays & Restaurants',
     title: 'Maharashtra Hotels, Resorts, Homestays & Restaurants',
-    subtitle: 'Browse independent stays and regional restaurants by room types, amenities, and location.',
+    subtitle: 'Browse independent stays and regional restaurants by room types, amenities, and district.',
     tabs: {
       all: 'All Stays & Dining',
       'heritage-hotel': 'Hotels',
@@ -94,15 +98,16 @@ const COPY = {
       restaurant: 'Restaurants',
       'pilgrim-stay': 'Pilgrim Stays',
     } as Record<StayFilter, string>,
-    regionFilter: 'Region',
-    allRegions: 'All Regions',
+    districtFilter: 'District',
+    allDistricts: 'All 36 Districts',
+    searchPlaceholder: 'Search hotel, resort, city, district, or amenity...',
     viewDetails: 'View Details',
   },
 };
 
 const VALID_STAY_SUBS: StayFilter[] = ['all', 'heritage-hotel', 'sahyadri-resort', 'homestay', 'restaurant'];
 
-export function HotelsStaysPage({ lang, initialSub, onNavigate }: HotelsStaysPageProps) {
+export function HotelsStaysPage({ lang, initialSub, initialDistrict, onNavigate }: HotelsStaysPageProps) {
   const t = UI[lang];
   const copy = COPY[lang];
 
@@ -113,13 +118,26 @@ export function HotelsStaysPage({ lang, initialSub, onNavigate }: HotelsStaysPag
     return 'all';
   };
 
+  const resolveInitialDistrict = (): 'all' | DistrictId => {
+    if (initialDistrict && MAHARASHTRA_DISTRICTS.some((d) => d.id === initialDistrict)) {
+      return initialDistrict as DistrictId;
+    }
+    return 'all';
+  };
+
   const [activeSub, setActiveSub] = useState<StayFilter>(resolveInitial);
-  const [selectedRegion, setSelectedRegion] = useState<'all' | RegionId>('all');
+  const [selectedDistrict, setSelectedDistrict] = useState<'all' | DistrictId>(resolveInitialDistrict);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     setActiveSub(resolveInitial());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSub]);
+
+  useEffect(() => {
+    setSelectedDistrict(resolveInitialDistrict());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialDistrict]);
 
   const stayListings = useMemo(
     () =>
@@ -129,18 +147,44 @@ export function HotelsStaysPage({ lang, initialSub, onNavigate }: HotelsStaysPag
     [],
   );
 
+  const districtCounts = useMemo(() => {
+    const counts: Partial<Record<DistrictId, number>> = {};
+    for (const s of stayListings) {
+      counts[s.district] = (counts[s.district] || 0) + 1;
+    }
+    return counts;
+  }, [stayListings]);
+
   const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return stayListings.filter((item) => {
       const subOk = activeSub === 'all' || item.subCategory === activeSub;
-      const regOk = selectedRegion === 'all' || item.region === selectedRegion;
-      return subOk && regOk;
+      const distOk = selectedDistrict === 'all' || item.district === selectedDistrict;
+      if (!subOk || !distOk) return false;
+      if (!q) return true;
+      const distInfo = MAHARASHTRA_DISTRICTS.find((d) => d.id === item.district);
+      const haystack = [
+        item.name.en,
+        item.name.mr,
+        item.name.hi,
+        item.location.en,
+        item.location.mr,
+        item.location.hi,
+        item.shortSummary.en,
+        item.shortSummary.mr,
+        item.shortSummary.hi,
+        distInfo?.name.en || '',
+        distInfo?.name.mr || '',
+        distInfo?.name.hi || '',
+        ...(item.propertyAmenities?.flatMap((a) => [a.en, a.mr, a.hi]) || []),
+        ...(item.roomTypes?.flatMap((r) => [r.name.en, r.name.mr, r.name.hi]) || []),
+        ...(item.diningSpecialties?.flatMap((d) => [d.en, d.mr, d.hi]) || []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
     });
-  }, [stayListings, activeSub, selectedRegion]);
-
-  const availableRegions = useMemo(() => {
-    const ids = new Set(stayListings.map((s) => s.region));
-    return REGIONS.filter((r) => ids.has(r.id));
-  }, [stayListings]);
+  }, [stayListings, activeSub, selectedDistrict, searchQuery]);
 
   const breadcrumbs = [
     { label: t.nav.home, subpath: '/' },
@@ -177,8 +221,8 @@ export function HotelsStaysPage({ lang, initialSub, onNavigate }: HotelsStaysPag
       {/* Main Content */}
       <section className="py-10 sm:py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Sub-Category & Region Filters */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-paper-200">
+          {/* Sub-Category Tabs, Search Filter & All-36-Districts Dropdown */}
+          <div className="space-y-4 pb-6 border-b border-paper-200">
             <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={copy.title}>
               {VALID_STAY_SUBS.map((sub) => {
                 const active = activeSub === sub;
@@ -201,23 +245,45 @@ export function HotelsStaysPage({ lang, initialSub, onNavigate }: HotelsStaysPag
               })}
             </div>
 
-            <div className="flex items-center gap-2">
-              <label htmlFor="stay-region-filter" className="text-xs font-semibold text-ink-600 whitespace-nowrap">
-                {copy.regionFilter}:
-              </label>
-              <select
-                id="stay-region-filter"
-                value={selectedRegion}
-                onChange={(e) => setSelectedRegion(e.target.value as 'all' | RegionId)}
-                className="px-3.5 py-2 rounded-lg border border-paper-200 bg-white text-sm text-ink-900 focus:outline-none focus:border-sahyadri-800"
-              >
-                <option value="all">{copy.allRegions}</option>
-                {availableRegions.map((reg) => (
-                  <option key={reg.id} value={reg.id}>
-                    {reg.name[lang]}
-                  </option>
-                ))}
-              </select>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="relative flex-1">
+                <Search
+                  className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={copy.searchPlaceholder}
+                  aria-label={copy.searchPlaceholder}
+                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-paper-200 bg-white text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-sahyadri-800"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-800 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <label htmlFor="stay-district-filter" className="text-xs font-semibold text-ink-600 whitespace-nowrap">
+                  {copy.districtFilter}:
+                </label>
+                <DistrictFilterDropdown
+                  id="stay-district-filter"
+                  lang={lang}
+                  value={selectedDistrict}
+                  onChange={setSelectedDistrict}
+                  districtCounts={districtCounts}
+                  className="flex-1 sm:w-60"
+                />
+              </div>
             </div>
           </div>
 
@@ -307,10 +373,15 @@ export function HotelsStaysPage({ lang, initialSub, onNavigate }: HotelsStaysPag
                           </p>
                         )}
 
-                        {/* 5. Location */}
+                        {/* 5. District & Location */}
                         <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" aria-hidden="true" />
-                          <span>{stay.location[lang]}</span>
+                          <span>
+                            {stay.location[lang]} ·{' '}
+                            <strong className="font-semibold text-ink-700">
+                              {getDistrictLabel(stay.district, lang)}
+                            </strong>
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -340,7 +411,8 @@ export function HotelsStaysPage({ lang, initialSub, onNavigate }: HotelsStaysPag
                 type="button"
                 onClick={() => {
                   setActiveSub('all');
-                  setSelectedRegion('all');
+                  setSelectedDistrict('all');
+                  setSearchQuery('');
                 }}
                 className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
               >

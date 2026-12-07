@@ -77,7 +77,7 @@ export function RegionPage({ lang, regionSlug, onNavigate }: RegionPageProps) {
         <h1 className="font-editorial text-3xl font-bold text-ink-900">{t.common.noResults}</h1>
         <button
           type="button"
-          onClick={() => onNavigate('/explore')}
+          onClick={() => onNavigate('/maharashtra-regions')}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-sahyadri-800 text-white text-sm font-medium cursor-pointer"
         >
           {copy.viewAllDestinations}
@@ -93,7 +93,10 @@ export function RegionPage({ lang, regionSlug, onNavigate }: RegionPageProps) {
 
   const breadcrumbs = [
     { label: t.nav.home, subpath: '/' },
-    { label: t.nav.explore, subpath: '/explore' },
+    {
+      label: lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra',
+      subpath: '/maharashtra-regions',
+    },
     { label: region.name[lang] },
   ];
 
