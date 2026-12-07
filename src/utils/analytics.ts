@@ -54,7 +54,10 @@ export function trackLanguageSwitch(fromLang: Language, toLang: Language, path: 
   });
 }
 
-export function trackShareClick(channel: 'whatsapp' | 'facebook' | 'copy_link', path: string) {
+export function trackShareClick(
+  channel: 'whatsapp' | 'facebook' | 'twitter' | 'native_share' | 'copy_link',
+  path: string,
+) {
   sendEvent('share_content', {
     method: channel,
     page_path: path,

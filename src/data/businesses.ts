@@ -18,6 +18,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'homestays',
     region: 'north-maharashtra',
+    district: 'nashik',
     location: {
       mr: 'इगतपुरी परिसर, जि. नाशिक',
       hi: 'इगतपुरी क्षेत्र, जिला नाशिक',
@@ -101,7 +102,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       en: 'Valid government ID required at check-in. Confirm actual house rules and cancellation terms directly with the independent host.',
     },
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10001 (Demo)',
+      whatsappNumber: '919822010001',
+      ownerEmail: 'sahyadri.courtyard.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_sahyadri_stay',
     },
@@ -124,6 +127,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'hotels-resorts',
     region: 'north-maharashtra',
+    district: 'nashik',
     location: {
       mr: 'पंचवटी – मध्य नाशिक परिसर, महाराष्ट्र',
       hi: 'पंचवटी – मध्य नाशिक क्षेत्र, महाराष्ट्र',
@@ -201,7 +205,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
     ],
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10002 (Demo)',
+      whatsappNumber: '919822010002',
+      ownerEmail: 'godavari.heritage.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_godavari_hotel',
     },
@@ -224,6 +230,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'hotels-resorts',
     region: 'north-maharashtra',
+    district: 'nashik',
     location: {
       mr: 'अंजनेरी – त्र्यंबकेश्वर मार्ग, जि. नाशिक',
       hi: 'अंजनेरी – त्र्यंबकेश्वर मार्ग, जिला नाशिक',
@@ -300,7 +307,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
     ],
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10003 (Demo)',
+      whatsappNumber: '919822010003',
+      ownerEmail: 'amolkate321@gmail.com',
       whatsappAvailable: true,
       instagramHandle: '@sample_brahmagiri_resort',
     },
@@ -323,6 +332,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'homestays',
     region: 'konkan',
+    district: 'sindhudurg',
     location: {
       mr: 'तारकर्ली – मालवण परिसर, जि. सिंधुदुर्ग',
       hi: 'तारकर्ली – मालवण क्षेत्र, जिला सिंधुदुर्ग',
@@ -380,7 +390,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
     ],
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10004 (Demo)',
+      whatsappNumber: '919822010004',
+      ownerEmail: 'malvan.wadi.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_malvan_wadi',
     },
@@ -403,6 +415,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'restaurants',
     region: 'north-maharashtra',
+    district: 'nashik',
     location: {
       mr: 'गंगापूर रोड – पंचवटी मार्ग, नाशिक',
       hi: 'गंगापुर रोड – पंचवटी मार्ग, नाशिक',
@@ -446,7 +459,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       en: '8:30 AM – 10:30 PM (Sample hours — confirm live hours directly)',
     },
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10005 (Demo)',
+      whatsappNumber: '919822010005',
+      ownerEmail: 'sahyadri.thali.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_sahyadri_thali',
     },
@@ -473,6 +488,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'taxi-travel-services',
     region: 'north-maharashtra',
+    district: 'nashik',
     location: {
       mr: 'नाशिक · त्र्यंबकेश्वर · सिन्नर मार्ग',
       hi: 'नाशिक · त्र्यंबकेश्वर · सिन्नर मार्ग',
@@ -552,7 +568,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       en: 'Always confirm toll charges, parking, state permits, and driver night allowance directly with the independent operator before departure.',
     },
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10006 (Demo)',
+      whatsappNumber: '919822010006',
+      ownerEmail: 'nashik.sahyadri.cabs.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_nashik_cabs',
     },
@@ -575,6 +593,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'taxi-travel-services',
     region: 'pune-region',
+    district: 'pune',
     location: {
       mr: 'मुंबई · पुणे · नाशिक · इगतपुरी महामार्ग',
       hi: 'मुंबई · पुणे · नाशिक · इगतपुरी मार्ग',
@@ -639,7 +658,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       en: 'Expressway tolls and airport parking are usually billed at actuals; confirm total package fare directly with the provider.',
     },
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10007 (Demo)',
+      whatsappNumber: '919822010007',
+      ownerEmail: 'highway.outstation.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_highway_cabs',
     },
@@ -662,6 +683,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'tour-packages',
     region: 'north-maharashtra',
+    district: 'nashik',
     location: {
       mr: 'पंचवटी · त्र्यंबकेश्वर · गोंदेश्वर · पांडवलेणी',
       hi: 'पंचवटी · त्र्यंबकेश्वर · गोंदेश्वर · पांडवलेणी',
@@ -740,7 +762,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       en: 'Bhatkanti Express does not organize tours. Verify vehicle inclusions, hotel stays, and exclusions directly with the independent tour operator.',
     },
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10008 (Demo)',
+      whatsappNumber: '919822010008',
+      ownerEmail: 'nashik.heritage.tours.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_nashik_tours',
     },
@@ -763,6 +787,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
     category: 'tour-packages',
     region: 'konkan',
+    district: 'sindhudurg',
     location: {
       mr: 'मालवण · सिंधुदुर्ग · तारकर्ली, कोकण',
       hi: 'मालवण · सिंधुदुर्ग · तारकर्ली, कोंकण',
@@ -827,7 +852,9 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       en: 'Malvan jetty ferry tickets to Sindhudurg fort and water-sport fees are governed locally; verify exact package inclusions directly with the independent operator.',
     },
     contactDisplay: {
-      phonePlaceholder: '+91 00000 00000 (Demo)',
+      phonePlaceholder: '+91 98220 10009 (Demo)',
+      whatsappNumber: '919822010009',
+      ownerEmail: 'konkan.circuits.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_konkan_circuits',
     },
@@ -838,6 +865,14 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     },
   },
 ];
+
+export const WEBSITE_OWNER_EMAIL = 'amolkate108@gmail.com';
+
+export const PACKAGE_REFERRAL_DISCOUNT: Record<'basic' | 'standard' | 'premium', number> = {
+  basic: 2,
+  standard: 3,
+  premium: 4,
+};
 
 export const SUBSCRIPTION_TIER_RANK: Record<'premium' | 'standard' | 'basic', number> = {
   premium: 3,
@@ -853,10 +888,10 @@ export const SUBSCRIPTION_TIER_LABELS = {
     short: { mr: 'बेसिक', hi: 'बेसिक', en: 'Basic' },
   },
   standard: {
-    mr: 'स्टँडर्ड पॅकेज',
-    hi: 'स्टैंडर्ड पैकेज',
-    en: 'Standard Package',
-    short: { mr: 'स्टँडर्ड', hi: 'स्टैंडर्ड', en: 'Standard' },
+    mr: 'स्टँडर्ड (मीडियम) पॅकेज',
+    hi: 'स्टैंडर्ड (मीडियम) पैकेज',
+    en: 'Standard (Medium) Package',
+    short: { mr: 'मीडियम', hi: 'मीडियम', en: 'Medium' },
   },
   premium: {
     mr: 'प्रीमियम पॅकेज',
@@ -879,14 +914,14 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     },
     features: [
       { mr: 'मुख्य फोटो, माहिती आणि सेवा यादी', hi: 'कवर फोटो, विवरण और सेवाओं की सूची', en: 'Cover photo, overview & services list' },
-      { mr: 'थेट कॉल बटण आणि शेअर पर्याय', hi: 'सीधा कॉल बटन और शेयर विकल्प', en: 'Direct Call button & social share' },
-      { mr: 'साधा ग्राहक चौकशी फॉर्म', hi: 'सामान्य ग्राहक पूछताछ फॉर्म', en: 'Basic customer enquiry form' },
-      { mr: 'प्रोफाइल व्हिजिटर काउंटर · ०% कमिशन', hi: 'प्रोफाइल विज़िटर काउंटर · ०% कमीशन', en: 'Live visitor counter · 0% commission' },
+      { mr: 'थेट कॉल बटण, ईमेल + व्हॉट्सॲप चौकशी सबमिशन', hi: 'सीधा कॉल बटन, ईमेल + व्हाट्सऐप पूछताछ सबमिशन', en: 'Direct Call + Dual Email & WhatsApp enquiry submission' },
+      { mr: 'वेबसाइट रेफरलवर प्रवाशांसाठी २% विशेष सूट नोट', hi: 'वेबसाइट रेफरल पर यात्रियों के लिए २% विशेष छूट नोट', en: '2% Website Referral Discount note for travelers' },
+      { mr: 'प्रोफाइल व्हिजिटर व चौकशी ट्रॅकिंग · ०% कमिशन', hi: 'प्रोफाइल विज़िटर व पूछताछ ट्रैकिंग · ०% कमीशन', en: 'Live visitor & enquiry tracking · 0% commission' },
     ],
   },
   {
     id: 'standard',
-    name: { mr: 'स्टँडर्ड पॅकेज (Standard)', hi: 'स्टैंडर्ड पैकेज (Standard)', en: 'Standard Package' },
+    name: { mr: 'स्टँडर्ड / मीडियम पॅकेज', hi: 'स्टैंडर्ड / मीडियम पैकेज', en: 'Standard (Medium) Package' },
     monthlyPriceInr: '₹999',
     yearlyPriceInr: '₹9,990',
     recommended: true,
@@ -897,9 +932,9 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     },
     features: [
       { mr: 'बेसिक पॅकेजमधील सर्व सुविधा', hi: 'बेसिक पैकेज की सभी सुविधाएँ', en: 'Everything in Basic Package' },
-      { mr: 'उपलब्ध खोल्या / वाहनांची सारणी (निवड पर्यायासह)', hi: 'उपलब्ध कमरे / वाहनों की सूची (चयन सहित)', en: 'Rooms / Vehicles summary table with quick select' },
-      { mr: 'फोटो गॅलरी लाइटबॉक्स व थेट व्हॉट्सॲप संपर्क', hi: 'फोटो गैलरी लाइटबॉक्स व सीधा व्हाट्सऐप संपर्क', en: 'Interactive photo gallery & direct WhatsApp button' },
-      { mr: 'तारीख, प्रवासी व खोली/वाहन निवडीसह चौकशी फॉर्म', hi: 'तिथि, यात्री व कमरा/वाहन चयन पूछताछ फॉर्म', en: 'Structured enquiry form (dates, guests, room/vehicle)' },
+      { mr: 'उपलब्ध खोल्या / वाहनांची सारणी व फोटो गॅलरी लाइटबॉक्स', hi: 'उपलब्ध कमरे / वाहनों की सूची व फोटो गैलरी लाइटबॉक्स', en: 'Rooms / Vehicles summary table & interactive photo gallery' },
+      { mr: 'थेट व्हॉट्सॲप + कॉल संपर्क आणि ३% वेबसाइट रेफरल सूट नोट', hi: 'सीधा व्हाट्सऐप + कॉल संपर्क और ३% वेबसाइट रेफरल छूट नोट', en: 'Direct WhatsApp + Call connect with 3% Referral Discount note' },
+      { mr: 'तारीख, प्रवासी व खोली/वाहन निवडीसह ईमेल + व्हॉट्सॲप चौकशी', hi: 'तिथि, यात्री व कमरा/वाहन चयन के साथ ईमेल + व्हाट्सऐप पूछताछ', en: 'Structured enquiry form sent to Email + WhatsApp simultaneously' },
     ],
   },
   {
@@ -913,10 +948,10 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       en: 'Advanced full-featured profile with rich room/vehicle cards, Instagram Reel showcase, full social links & priority placement.',
     },
     features: [
-      { mr: 'स्टँडर्ड पॅकेजमधील सर्व सुविधा + प्राधान्य क्रमवारी', hi: 'स्टैंडर्ड की सभी सुविधाएँ + प्राथमिकता क्रम', en: 'Everything in Standard + priority listing placement' },
+      { mr: 'स्टँडर्ड (मीडियम) मधील सर्व सुविधा + प्राधान्य क्रमवारी', hi: 'स्टैंडर्ड (मीडियम) की सभी सुविधाएँ + प्राथमिकता क्रम', en: 'Everything in Medium + priority listing placement' },
       { mr: 'सविस्तर खोली/वाहन कार्ड्स, चेक-इन, सुविधा, पिकअप व नियम', hi: 'विस्तृत कमरा/वाहन कार्ड, सुविधाएँ, पिकअप व नीतियाँ', en: 'Detailed Room/Vehicle cards, amenities, pickup hubs & policies' },
-      { mr: 'प्रोफाइलवर इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक्स', hi: 'प्रोफाइल पर इंस्टाग्राम रील + सभी सोशल मीडिया लिंक', en: 'Featured Instagram Reel + Instagram, Facebook & YouTube connect' },
-      { mr: 'प्रीमियम प्राधान्य चौकशी फॉर्म (संपूर्ण प्रवास/भोजन तपशीलासह)', hi: 'प्रीमियम प्राथमिकता फॉर्म (पूर्ण यात्रा/भोजन विकल्प सहित)', en: 'Premium priority enquiry form with meal plan & full trip options' },
+      { mr: 'इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक्स', hi: 'इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक', en: 'Featured Instagram Reel + Instagram, Facebook & YouTube connect' },
+      { mr: '४% वेबसाइट रेफरल सूट नोट व प्रीमियम ईमेल + व्हॉट्सॲप लीड डिलिव्हरी', hi: '४% वेबसाइट रेफरल छूट नोट व प्रीमियम ईमेल + व्हाट्सऐप लीड डिलीवरी', en: '4% Website Referral Discount note + Priority Email & WhatsApp leads' },
     ],
   },
 ];
@@ -931,9 +966,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'पंचवटी, नाशिक', hi: 'पंचवटी, नाशिक', en: 'Panchavati, Nashik' },
     duration: '0:42',
-    thumbnail: IMAGES.panchavatiGhats,
+    thumbnail: IMAGES.bhatkantireel3,
     destinationSlug: 'panchavati-nashik',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/reel/DgmQSUMR1c1/?lqvp=emE3bDc4ZXViaHdr',
     utmCampaign: 'ig_reel_panchavati_dawn',
   },
   {
@@ -945,9 +980,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'काळाराम मंदिर परिसर, नाशिक', hi: 'पंचवटी, नाशिक', en: 'Kalaram Quarter, Nashik' },
     duration: '0:36',
-    thumbnail: IMAGES.gondeshwarTemple,
+    thumbnail: IMAGES.bhatakantireel1,
     destinationSlug: 'panchavati-nashik',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/reel/DgWvW32p8fM/?utm_source=ig_web_copy_link&jplx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
     utmCampaign: 'ig_reel_panchavati_kalaram',
   },
   {
@@ -959,9 +994,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'त्र्यंबकेश्वर, नाशिक', hi: 'त्र्यंबकेश्वर, नाशिक', en: 'Trimbakeshwar, Nashik' },
     duration: '0:48',
-    thumbnail: IMAGES.trimbakeshwarBrahmagiri,
+    thumbnail: IMAGES.bhatkantireel2,
     destinationSlug: 'trimbakeshwar-jyotirlinga',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/reel/DfkRkULp8pC/?utm_source=ig_web_copy_link&gwpx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
     utmCampaign: 'ig_reel_trimbakeshwar',
   },
   {
@@ -987,9 +1022,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'सिन्नर, नाशिक', hi: 'सिन्नर, नाशिक', en: 'Sinnar, Nashik' },
     duration: '0:45',
-    thumbnail: IMAGES.gondeshwarTemple,
+    thumbnail: IMAGES.bhatkantireel5,
     destinationSlug: 'gondeshwar-temple-sinnar',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/reel/DfreXG6pH7N/?utm_source=ig_web_copy_link&dmpr=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
     utmCampaign: 'ig_reel_gondeshwar',
   },
   {
@@ -1001,9 +1036,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'निफाड, नाशिक', hi: 'निफाड, नाशिक', en: 'Niphad, Nashik' },
     duration: '0:39',
-    thumbnail: IMAGES.nandurMadhmeshwar,
+    thumbnail: IMAGES.bhatkantireel4,
     destinationSlug: 'nandur-madhmeshwar-bird-sanctuary',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/reel/DfnFyOCvUKA/?utm_source=ig_web_copy_link&avpt=MzRlODBiNWFlZA==',
     utmCampaign: 'ig_reel_nandur',
   },
   {

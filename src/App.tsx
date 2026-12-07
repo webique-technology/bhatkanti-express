@@ -23,6 +23,7 @@ import { HOTELS_SEO_FAQS, HotelsStaysPage } from './pages/HotelsStaysPage';
 import { LegalPage } from './pages/LegalPage';
 import { ListBusinessPage } from './pages/ListBusinessPage';
 import { MaharashtraRegionsPage } from './pages/maharashtraRegions';
+import { OwnerEnquiriesPage } from './pages/OwnerEnquiriesPage';
 import { RegionPage } from './pages/RegionPage';
 import { TRAVEL_SEO_FAQS, TravelServicesPage } from './pages/TravelServicesPage';
 import { MAHARASHTRA_REGIONS_GUIDE } from './data/maharashtraRegions';
@@ -35,6 +36,7 @@ import {
 } from './utils/analytics';
 import { buildPath, parsePathname, type ParsedRoute } from './utils/router';
 import { applySEO } from './utils/seo';
+import { buildBusinessSharePayload } from './utils/shareMeta';
 
 export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() => {
@@ -336,8 +338,9 @@ export default function App() {
       if (biz) {
         const isStayBiz = biz.domain === 'stay';
         const isRestBiz = biz.subCategory === 'restaurant';
-        title = `${biz.name[lang]} – ${biz.location[lang]} | ${brand}`;
-        description = biz.shortSummary[lang];
+        const shareMeta = buildBusinessSharePayload(biz, lang);
+        title = shareMeta.ogTitle;
+        description = shareMeta.ogDescription;
         image = biz.coverImage;
         breadcrumbItems = [
           { label: t.nav.home, subpath: '/' },
@@ -416,6 +419,24 @@ export default function App() {
     } else if (segments[0] === 'terms-disclaimer') {
       title = `${t.legal.termsTitle} | ${brand}`;
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.legal.termsTitle }];
+    } else if (segments[0] === 'owner-enquiries') {
+      title =
+        lang === 'mr'
+          ? `व्यवसायनिहाय चौकशी व लीड ट्रॅकर | ${brand}`
+          : lang === 'hi'
+            ? `व्यवसाय-वार पूछताछ व लीड ट्रैकर | ${brand}`
+            : `Per-Business Enquiry & Lead Tracker | ${brand}`;
+      breadcrumbItems = [
+        { label: t.nav.home, subpath: '/' },
+        {
+          label:
+            lang === 'mr'
+              ? 'चौकशी ट्रॅकर'
+              : lang === 'hi'
+                ? 'पूछताछ ट्रैकर'
+                : 'Enquiry Tracker',
+        },
+      ];
     }
 
     const jsonLd: Record<string, unknown> = {
@@ -555,6 +576,10 @@ export default function App() {
 
     if (first === 'terms-disclaimer') {
       return <LegalPage lang={lang} mode="terms" onNavigate={navigate} />;
+    }
+
+    if (first === 'owner-enquiries') {
+      return <OwnerEnquiriesPage lang={lang} onNavigate={navigate} />;
     }
 
     // Fallback clean 404

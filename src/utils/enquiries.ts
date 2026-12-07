@@ -1,0 +1,461 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  runTransaction,
+  serverTimestamp,
+  setDoc,
+  type Timestamp,
+} from 'firebase/firestore';
+import {
+  PACKAGE_REFERRAL_DISCOUNT,
+  SUBSCRIPTION_TIER_LABELS,
+} from '../data/businesses';
+import { db, handleFirestoreError, OperationType } from '../firebase';
+import type { BusinessListing, Language, SubscriptionTier } from '../types/content';
+
+const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
+
+export interface BusinessEnquiryStats {
+  formEnquiries: number;
+  whatsappClicks: number;
+  callClicks: number;
+  totalLeads: number;
+  loaded: boolean;
+}
+
+export interface BusinessAnalyticsRow {
+  businessSlug: string;
+  views: number;
+  formEnquiries: number;
+  whatsappClicks: number;
+  callClicks: number;
+  totalLeads: number;
+}
+
+export interface StoredBusinessEnquiry {
+  enquiryId: string;
+  businessId: string;
+  businessSlug: string;
+  businessName: string;
+  planTier: SubscriptionTier;
+  discountPercent: number;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  summaryText: string;
+  sourcePage: string;
+  channels: string[];
+  createdAtLabel: string;
+}
+
+function isValidId(id: string, maxLen: number): boolean {
+  return id.length >= 1 && id.length <= maxLen && VALID_ID_REGEX.test(id);
+}
+
+function clampString(val: string, maxLen: number): string {
+  return val.trim().slice(0, maxLen);
+}
+
+function reportErrorSafely(error: unknown, operationType: OperationType, path: string): void {
+  try {
+    handleFirestoreError(error, operationType, path);
+  } catch {
+    // Already logged structurally; keep UX resilient
+  }
+}
+
+async function incrementEnquiryStatCounter(
+  businessSlug: string,
+  field: 'formEnquiries' | 'whatsappClicks' | 'callClicks',
+): Promise<void> {
+  if (!isValidId(businessSlug, 128)) return;
+  const path = `businessEnquiryStats/${businessSlug}`;
+  const docRef = doc(db, 'businessEnquiryStats', businessSlug);
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(docRef);
+      if (!snap.exists()) {
+        tx.set(docRef, {
+          businessSlug,
+          formEnquiries: field === 'formEnquiries' ? 1 : 0,
+          whatsappClicks: field === 'whatsappClicks' ? 1 : 0,
+          callClicks: field === 'callClicks' ? 1 : 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        const data = snap.data();
+        const currentVal =
+          typeof data?.[field] === 'number' && Number.isInteger(data[field]) && data[field] >= 0
+            ? data[field]
+            : 0;
+        tx.update(docRef, {
+          [field]: currentVal + 1,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    });
+  } catch (error) {
+    reportErrorSafely(error, OperationType.WRITE, path);
+  }
+}
+
+export async function recordDirectConnectClick(
+  businessSlug: string,
+  channel: 'whatsapp' | 'call',
+): Promise<void> {
+  await incrementEnquiryStatCounter(
+    businessSlug,
+    channel === 'whatsapp' ? 'whatsappClicks' : 'callClicks',
+  );
+}
+
+export interface SubmitBusinessEnquiryInput {
+  enquiryId: string;
+  business: BusinessListing;
+  lang: Language;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  summaryText: string;
+  sourcePage: string;
+}
+
+/**
+ * Persists a business enquiry for website owner tracking:
+ * 1. Atomically increments `businessEnquiryStats/{slug}.formEnquiries` (+1)
+ * 2. Stores the structured lead in PII-isolated `businessEnquiries/{enquiryId}` (admin-readable only)
+ */
+export async function recordBusinessEnquiryInFirestore(
+  input: SubmitBusinessEnquiryInput,
+): Promise<void> {
+  const { enquiryId, business, lang, customerName, customerPhone, customerEmail, summaryText, sourcePage } =
+    input;
+
+  if (!isValidId(enquiryId, 64) || !isValidId(business.slug, 128)) return;
+
+  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+
+  // 1. Increment non-PII aggregate counter per business
+  await incrementEnquiryStatCounter(business.slug, 'formEnquiries');
+
+  // 2. Store detailed enquiry record strictly matching firebase-blueprint.json bounds
+  const safeName = clampString(customerName, 120) || 'Visitor';
+  const safePhone = clampString(customerPhone, 30);
+  const normalizedPhone = safePhone.length >= 5 ? safePhone : `${safePhone}00000`.slice(0, 10);
+  const safeEmail = clampString(customerEmail, 160);
+  const safeSummary = clampString(summaryText, 1000);
+  const safeSource = clampString(sourcePage || '/', 200);
+  const safeBizName = clampString(business.name[lang] || business.name.en, 200);
+
+  const enquiryPath = `businessEnquiries/${enquiryId}`;
+  try {
+    await setDoc(doc(db, 'businessEnquiries', enquiryId), {
+      enquiryId,
+      businessId: clampString(business.id, 64),
+      businessSlug: business.slug,
+      businessName: safeBizName,
+      planTier: business.planTier,
+      discountPercent,
+      customerName: safeName,
+      customerPhone: normalizedPhone,
+      customerEmail: safeEmail,
+      summaryText: safeSummary,
+      sourcePage: safeSource,
+      channels: ['email', 'whatsapp'],
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    reportErrorSafely(error, OperationType.CREATE, enquiryPath);
+  }
+}
+
+export function subscribeBusinessEnquiryStats(
+  businessSlug: string,
+  onUpdate: (stats: BusinessEnquiryStats) => void,
+): () => void {
+  if (!isValidId(businessSlug, 128)) {
+    onUpdate({ formEnquiries: 0, whatsappClicks: 0, callClicks: 0, totalLeads: 0, loaded: true });
+    return () => {};
+  }
+
+  const path = `businessEnquiryStats/${businessSlug}`;
+  return onSnapshot(
+    doc(db, 'businessEnquiryStats', businessSlug),
+    (snap) => {
+      const data = snap.data();
+      const formEnquiries = typeof data?.formEnquiries === 'number' ? data.formEnquiries : 0;
+      const whatsappClicks = typeof data?.whatsappClicks === 'number' ? data.whatsappClicks : 0;
+      const callClicks = typeof data?.callClicks === 'number' ? data.callClicks : 0;
+      onUpdate({
+        formEnquiries,
+        whatsappClicks,
+        callClicks,
+        totalLeads: formEnquiries + whatsappClicks + callClicks,
+        loaded: true,
+      });
+    },
+    (error) => {
+      reportErrorSafely(error, OperationType.GET, path);
+    },
+  );
+}
+
+/**
+ * Fetches live non-PII aggregate views + enquiry counts for every listed business
+ * using single-doc getDoc reads (honoring allow get / no collection scraping).
+ */
+export async function fetchAllBusinessAnalytics(
+  slugs: string[],
+): Promise<Record<string, BusinessAnalyticsRow>> {
+  const entries = await Promise.all(
+    slugs.map(async (slug) => {
+      let views = 0;
+      let formEnquiries = 0;
+      let whatsappClicks = 0;
+      let callClicks = 0;
+
+      if (isValidId(slug, 128)) {
+        try {
+          const [viewSnap, enqSnap] = await Promise.all([
+            getDoc(doc(db, 'businessStats', slug)),
+            getDoc(doc(db, 'businessEnquiryStats', slug)),
+          ]);
+          const vData = viewSnap.data();
+          const eData = enqSnap.data();
+          views = typeof vData?.views === 'number' ? vData.views : 0;
+          formEnquiries = typeof eData?.formEnquiries === 'number' ? eData.formEnquiries : 0;
+          whatsappClicks = typeof eData?.whatsappClicks === 'number' ? eData.whatsappClicks : 0;
+          callClicks = typeof eData?.callClicks === 'number' ? eData.callClicks : 0;
+        } catch (error) {
+          reportErrorSafely(error, OperationType.GET, `businessEnquiryStats/${slug}`);
+        }
+      }
+
+      const row: BusinessAnalyticsRow = {
+        businessSlug: slug,
+        views,
+        formEnquiries,
+        whatsappClicks,
+        callClicks,
+        totalLeads: formEnquiries + whatsappClicks + callClicks,
+      };
+      return [slug, row] as const;
+    }),
+  );
+
+  return Object.fromEntries(entries);
+}
+
+/**
+ * Admin-only query fetching recent detailed customer enquiries (requires verified owner sign-in).
+ */
+export async function fetchRecentBusinessEnquiries(
+  maxRows = 50,
+): Promise<StoredBusinessEnquiry[]> {
+  const path = 'businessEnquiries';
+  const q = query(collection(db, 'businessEnquiries'), orderBy('createdAt', 'desc'), limit(maxRows));
+  const snap = await getDocs(q);
+
+  return snap.docs.map((docSnap) => {
+    const d = docSnap.data();
+    const ts = d.createdAt as Timestamp | undefined;
+    let createdAtLabel = '—';
+    if (ts && typeof ts.toDate === 'function') {
+      createdAtLabel = ts.toDate().toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    return {
+      enquiryId: String(d.enquiryId || docSnap.id),
+      businessId: String(d.businessId || ''),
+      businessSlug: String(d.businessSlug || ''),
+      businessName: String(d.businessName || ''),
+      planTier: (d.planTier as SubscriptionTier) || 'basic',
+      discountPercent: typeof d.discountPercent === 'number' ? d.discountPercent : 2,
+      customerName: String(d.customerName || ''),
+      customerPhone: String(d.customerPhone || ''),
+      customerEmail: String(d.customerEmail || ''),
+      summaryText: String(d.summaryText || ''),
+      sourcePage: String(d.sourcePage || ''),
+      channels: Array.isArray(d.channels) ? d.channels.map(String) : ['email', 'whatsapp'],
+      createdAtLabel,
+    };
+  });
+}
+
+export interface DispatchLinksResult {
+  whatsappUrl: string;
+  mailtoUrl: string;
+  plainTextMessage: string;
+  discountPercent: number;
+  ownerEmail: string;
+  whatsappDisplay: string;
+}
+
+/**
+ * Builds synchronized WhatsApp (`wa.me`) and Owner Email (`mailto:` with Website Owner CC)
+ * payloads containing all enquiry fields + Bhatkanti Express Website Referral Discount.
+ */
+export function buildEnquiryDispatchLinks(params: {
+  business: BusinessListing;
+  lang: Language;
+  leadId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  detailsLines: string[];
+  message: string;
+  sourcePage: string;
+}): DispatchLinksResult {
+  const { business, lang, leadId, customerName, customerPhone, customerEmail, detailsLines, message, sourcePage } =
+    params;
+
+  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+  const tierLabel = SUBSCRIPTION_TIER_LABELS[business.planTier][lang];
+  const bizName = business.name[lang];
+
+  const lines = [
+    `Namaste ${bizName},`,
+    `New Website Enquiry via *Bhatkanti Express*`,
+    `Reference ID: ${leadId}`,
+    `Package Tier: ${tierLabel} (${discountPercent}% Bhatkanti Express Website Referral Discount)`,
+    `--------------------------------`,
+    `Customer Name: ${customerName}`,
+    `Phone / WhatsApp: ${customerPhone}`,
+    ...(customerEmail ? [`Email: ${customerEmail}`] : []),
+    ...detailsLines,
+    ...(message ? [`Notes: ${message}`] : []),
+    `--------------------------------`,
+    `Website Referral Note: Customer referred via Bhatkanti Express (${sourcePage}) — eligible for ${discountPercent}% referral discount.`,
+  ];
+
+  const plainTextMessage = lines.join('\n');
+  const encodedText = encodeURIComponent(plainTextMessage);
+  const cleanWa = business.contactDisplay.whatsappNumber.replace(/[^0-9]/g, '');
+  const whatsappUrl = `https://wa.me/${cleanWa}?text=${encodedText}`;
+
+  const subject = encodeURIComponent(
+    `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName} (${discountPercent}% Website Referral)`,
+  );
+  const body = encodeURIComponent(plainTextMessage);
+  const ownerEmail = business.contactDisplay.ownerEmail;
+  const mailtoUrl = `mailto:${ownerEmail}?subject=${subject}&body=${body}`;
+
+  return {
+    whatsappUrl,
+    mailtoUrl,
+    plainTextMessage,
+    discountPercent,
+    ownerEmail,
+    whatsappDisplay: business.contactDisplay.phonePlaceholder,
+  };
+}
+
+export interface DirectEmailResult {
+  sent: boolean;
+}
+
+/**
+ * Directly submits the enquiry payload to the business owner's email address
+ * without requiring the visitor to open a local mail client and without exposing
+ * any website owner email or CC details.
+ */
+export async function sendDirectBusinessOwnerEmail(params: {
+  business: BusinessListing;
+  lang: Language;
+  leadId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  summaryText: string;
+  plainTextMessage: string;
+}): Promise<DirectEmailResult> {
+  const {
+    business,
+    lang,
+    leadId,
+    customerName,
+    customerPhone,
+    customerEmail,
+    summaryText,
+    plainTextMessage,
+  } = params;
+
+  const ownerEmail = business.contactDisplay.ownerEmail?.trim();
+  if (!ownerEmail) return { sent: false };
+
+  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+  const tierLabel = SUBSCRIPTION_TIER_LABELS[business.planTier][lang];
+  const bizName = business.name[lang];
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+
+    const response = await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(ownerEmail)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          _subject: `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName} (${discountPercent}% Referral)`,
+          _template: 'table',
+          _captcha: 'false',
+          ...(customerEmail ? { _replyto: customerEmail } : {}),
+          'Reference ID': leadId,
+          Business: bizName,
+          'Package Tier': `${tierLabel} (${discountPercent}% Website Referral Discount)`,
+          'Customer Name': customerName,
+          'Phone / WhatsApp': customerPhone,
+          'Customer Email': customerEmail || 'Not provided',
+          'Enquiry Summary': summaryText || 'Direct enquiry',
+          'Full Message': plainTextMessage,
+        }),
+      },
+    );
+
+    window.clearTimeout(timeoutId);
+    return { sent: response.ok };
+  } catch {
+    return { sent: false };
+  }
+}
+
+/**
+ * Builds direct WhatsApp & Tel links with the mandatory Website Referral Discount message.
+ */
+export function buildDirectConnectLinks(business: BusinessListing, lang: Language) {
+  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+  const bizName = business.name[lang];
+  const cleanWa = business.contactDisplay.whatsappNumber.replace(/[^0-9]/g, '');
+
+  const waText =
+    lang === 'mr'
+      ? `नमस्कार ${bizName}, मला तुमचा व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइटवर सापडला. कृपया माहिती द्या आणि वेबसाइट रेफरल अंतर्गत ${discountPercent}% विशेष सूट लागू करा.`
+      : lang === 'hi'
+        ? `नमस्ते ${bizName}, मुझे आपका व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइट पर मिला। कृपया जानकारी दें और वेबसाइट रेफरल के तहत ${discountPercent}% विशेष छूट का लाभ दें।`
+        : `Hello ${bizName}, I found your listing on *Bhatkanti Express* website. Please share details and apply the ${discountPercent}% Bhatkanti Express website referral discount.`;
+
+  return {
+    discountPercent,
+    whatsappUrl: `https://wa.me/${cleanWa}?text=${encodeURIComponent(waText)}`,
+    telUrl: `tel:+${cleanWa}`,
+    referralCodeText: `Bhatkanti Express (${discountPercent}% Off)`,
+  };
+}

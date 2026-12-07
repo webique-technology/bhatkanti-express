@@ -105,10 +105,6 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                   </span>
                 </div>
               </div>
-
-              <p className="text-xs text-white/65 leading-relaxed pt-2 border-t border-white/12 max-w-sm">
-                {t.footer.notAgencyNotice}
-              </p>
             </div>
 
             {/* Explore Maharashtra */}
@@ -219,8 +215,17 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                   </a>
                 </li>
                 <li>
+                  <a href={`/${lang}/owner-enquiries`} onClick={linkClick('/owner-enquiries')} className="hover:text-ochre-400 transition-colors">
+                    {lang === 'mr'
+                      ? 'चौकशी ट्रॅकर'
+                      : lang === 'hi'
+                        ? 'पूछताछ ट्रैकर'
+                        : 'Enquiry Tracker'}
+                  </a>
+                </li>
+                <li>
                   <a
-                    href="https://instagram.com/bhatkantiexpress"
+                    href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-ochre-400 transition-colors"
@@ -234,7 +239,7 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
 
           <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-white/65">
             <p>{t.footer.copyright}</p>
-            <p className="font-medium text-white/85">मराठी · हिन्दी · English</p>
+            <p className="font-medium text-white/85">Design & Developed By <a href="https://www.webique.in" target="_blank" rel="noopener noreferrer" className="hover:text-ochre-400 transition-colors">Webique Technology</a></p>
           </div>
         </div>
       </footer>

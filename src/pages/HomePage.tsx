@@ -1865,7 +1865,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                 </button>
               </div>
               <a
-                href="https://instagram.com/bhatkantiexpress"
+                href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 px-5 py-2.5 bg-sahyadri-800 text-white text-xs sm:text-sm font-semibold rounded-full hover:bg-sahyadri-700 transition-colors whitespace-nowrap"
@@ -1880,38 +1880,49 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
             ref={reelsRailRef}
             className="flex lg:grid lg:grid-cols-4 gap-4 lg:gap-6 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory pb-3 lg:pb-0"
           >
-            {INSTAGRAM_REELS.slice(0, 4).map((reel) => (
-              <div
-                key={reel.id}
-                className="group w-[68vw] sm:w-[42vw] md:w-[32vw] lg:w-auto shrink-0 snap-start flex flex-col"
-              >
+            {[...INSTAGRAM_REELS]
+              .sort(
+                (a, b) =>
+                  Number(b.instagramUrl.includes('/reel/')) -
+                  Number(a.instagramUrl.includes('/reel/')),
+              )
+              .slice(0, 4)
+              .map((reel) => (
                 <a
-                  href={`/${lang}/destinations/${reel.destinationSlug}?utm_source=instagram&utm_campaign=${reel.utmCampaign}`}
-                  onClick={go(
-                    `/destinations/${reel.destinationSlug}?utm_source=instagram&utm_campaign=${reel.utmCampaign}`,
-                  )}
-                  className="relative block rounded-2xl overflow-hidden aspect-[9/14] bg-sahyadri-950 shadow-md card-hover-lift"
+                  key={reel.id}
+                  href={reel.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={reel.title[lang]}
+                  className="group relative block w-[68vw] sm:w-[42vw] md:w-[32vw] lg:w-auto shrink-0 snap-start rounded-2xl overflow-hidden aspect-[9/14] bg-sahyadri-950 shadow-md card-hover-lift"
                 >
-                  <img
-                    src={reel.thumbnail}
-                    alt={reel.title[lang]}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-600 ease-out"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/15" />
-                  <div className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/45 border border-white/40 text-white flex items-center justify-center backdrop-blur-xs group-hover:bg-terracotta-600 group-hover:border-terracotta-600 group-hover:scale-110 transition-all duration-200">
-                    <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
-                  </div>
-                  <div className="absolute bottom-5 left-5 right-5 space-y-1.5">
-                    <p className="text-[11px] font-medium text-ochre-400">{reel.location[lang]}</p>
-                    <p className="text-base font-editorial font-semibold text-white leading-snug">
-                      {reel.title[lang]}
-                    </p>
+                  {reel.videoPreviewUrl ? (
+                    <video
+                      src={reel.videoPreviewUrl}
+                      poster={reel.thumbnail}
+                      muted
+                      loop
+                      autoPlay
+                      playsInline
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-600 ease-out"
+                    />
+                  ) : (
+                    <img
+                      src={reel.thumbnail}
+                      alt={reel.title[lang]}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-600 ease-out"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="w-14 h-14 rounded-full bg-black/50 border border-white/60 text-white flex items-center justify-center backdrop-blur-xs group-hover:bg-terracotta-600 group-hover:border-terracotta-600 group-hover:scale-110 transition-all duration-200 shadow-lg">
+                      <Play className="w-6 h-6 fill-current ml-0.5" aria-hidden="true" />
+                    </span>
                   </div>
                 </a>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
       </section>

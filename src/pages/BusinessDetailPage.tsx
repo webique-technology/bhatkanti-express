@@ -4,11 +4,14 @@ import {
   Award,
   BedDouble,
   Car,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Crown,
   Eye,
   Facebook,
+  Gift,
   Instagram,
   Layers,
   Luggage,
@@ -16,6 +19,7 @@ import {
   MessageSquare,
   Phone,
   Play,
+  Send,
   Users,
   Utensils,
   Wind,
@@ -25,10 +29,16 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { LeadEnquiryForm } from '../components/LeadEnquiryForm';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { ShareBar } from '../components/ShareBar';
-import { INSTAGRAM_REELS, SUBSCRIPTION_TIER_LABELS } from '../data/businesses';
+import { INSTAGRAM_REELS, PACKAGE_REFERRAL_DISCOUNT, SUBSCRIPTION_TIER_LABELS } from '../data/businesses';
 import { UI } from '../data/i18n';
 import type { BusinessListing, Language } from '../types/content';
 import { trackWhatsAppClick } from '../utils/analytics';
+import {
+  buildDirectConnectLinks,
+  recordDirectConnectClick,
+  subscribeBusinessEnquiryStats,
+} from '../utils/enquiries';
+import { buildBusinessSharePayload } from '../utils/shareMeta';
 import { recordAndSubscribeBusinessVisits } from '../utils/visitors';
 
 interface BusinessDetailPageProps {
@@ -62,6 +72,14 @@ const COPY = {
     connectTitleStandard: 'थेट संपर्क आणि शेअर करा',
     connectTitlePremium: 'सोशल मीडिया संपर्क व शेअर करा',
     visitedLabel: 'लोकांनी भेट दिली',
+    enquiriesLabel: 'चौकश्या पाठवल्या',
+    referralNoteTitle: 'भटकंती एक्सप्रेस वेबसाइट रेफरल विशेष सूट',
+    referralNoteBody: (pct: number) =>
+      `कृपया व्हॉट्सॲप किंवा फोनवरून थेट संपर्क साधताना "भटकंती एक्सप्रेस (Bhatkanti Express)" वेबसाइटचा संदर्भ द्या आणि या पॅकेजअंतर्गत ${pct}% विशेष सूट मिळवा.`,
+    openWhatsAppDirect: 'व्हॉट्सॲप चॅट सुरू करा (रेफरल संदेशासह)',
+    dialNowDirect: 'आता थेट कॉल करा',
+    copyReferralBtn: 'रेफरल कोड कॉपी करा',
+    copiedText: 'कॉपी झाले',
   },
   hi: {
     overviewTitle: 'संपूर्ण विवरण',
@@ -87,6 +105,14 @@ const COPY = {
     connectTitleStandard: 'सीधा संपर्क एवं शेयर करें',
     connectTitlePremium: 'सोशल मीडिया संपर्क एवं शेयर करें',
     visitedLabel: 'लोगों ने विज़िट किया',
+    enquiriesLabel: 'पूछताछ भेजी गई',
+    referralNoteTitle: 'भटकंती एक्सप्रेस वेबसाइट रेफरल विशेष छूट',
+    referralNoteBody: (pct: number) =>
+      `कृपया व्हाट्सऐप या कॉल पर सीधे संपर्क करते समय "भटकंती एक्सप्रेस (Bhatkanti Express)" वेबसाइट का संदर्भ दें और इस पैकेज पर ${pct}% विशेष छूट प्राप्त करें।`,
+    openWhatsAppDirect: 'व्हाट्सऐप चैट खोलें (रेफरल संदेश सहित)',
+    dialNowDirect: 'अभी सीधे कॉल करें',
+    copyReferralBtn: 'रेफरल कोड कॉपी करें',
+    copiedText: 'कॉपी हो गया',
   },
   en: {
     overviewTitle: 'Complete Details',
@@ -112,6 +138,14 @@ const COPY = {
     connectTitleStandard: 'Direct Connect & Share',
     connectTitlePremium: 'Social Media Connect & Share',
     visitedLabel: 'People Visited',
+    enquiriesLabel: 'Enquiries Sent',
+    referralNoteTitle: 'Bhatkanti Express Website Referral Discount',
+    referralNoteBody: (pct: number) =>
+      `Please refer "Bhatkanti Express" website when connecting directly via WhatsApp or Call to claim your ${pct}% special discount on this package.`,
+    openWhatsAppDirect: 'Open WhatsApp with Referral Message',
+    dialNowDirect: 'Call Business Directly',
+    copyReferralBtn: 'Copy Referral Note',
+    copiedText: 'Copied',
   },
 };
 
@@ -120,28 +154,39 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
   const dt = t.directory;
   const C = COPY[lang];
 
-  const [contactNotice, setContactNotice] = useState<string | null>(null);
+  const [activeConnectChannel, setActiveConnectChannel] = useState<'whatsapp' | 'call' | null>(null);
+  const [copiedRef, setCopiedRef] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<string>('');
   const [selectedVehicle, setSelectedVehicle] = useState<string>('');
   const [liveVisitCount, setLiveVisitCount] = useState<number | null>(null);
+  const [liveLeadCount, setLiveLeadCount] = useState<number | null>(null);
   const [animatedVisitCount, setAnimatedVisitCount] = useState<number>(0);
   const displayedVisitsRef = useRef<number>(0);
 
   useEffect(() => {
-    setContactNotice(null);
+    setActiveConnectChannel(null);
+    setCopiedRef(false);
     setSelectedRoom('');
     setSelectedVehicle('');
     setLiveVisitCount(null);
+    setLiveLeadCount(null);
     setAnimatedVisitCount(0);
     displayedVisitsRef.current = 0;
 
-    const unsubscribe = recordAndSubscribeBusinessVisits(business.slug, (snapshot) => {
+    const unsubVisits = recordAndSubscribeBusinessVisits(business.slug, (snapshot) => {
       if (snapshot.views !== null) {
         setLiveVisitCount(snapshot.views);
       }
     });
 
-    return unsubscribe;
+    const unsubLeads = subscribeBusinessEnquiryStats(business.slug, (stats) => {
+      setLiveLeadCount(stats.totalLeads);
+    });
+
+    return () => {
+      unsubVisits();
+      unsubLeads();
+    };
   }, [business.slug]);
 
   useEffect(() => {
@@ -191,6 +236,9 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
   const hasMedium = planTier === 'standard' || planTier === 'premium';
   const hasAdvanced = planTier === 'premium';
   const planLabel = SUBSCRIPTION_TIER_LABELS[planTier][lang];
+  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[planTier];
+  const directLinks = buildDirectConnectLinks(business, lang);
+  const sharePayload = buildBusinessSharePayload(business, lang);
 
   const PlanIcon = planTier === 'premium' ? Crown : planTier === 'standard' ? Award : Layers;
 
@@ -281,6 +329,16 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                 <Eye className="w-4 h-4 text-ochre-400 shrink-0" aria-hidden="true" />
                 <span>{liveVisitCount === null ? '--' : animatedVisitCount.toLocaleString('en-IN')}</span>
                 <span className="font-medium text-white/85">{C.visitedLabel}</span>
+              </p>
+
+              <span aria-hidden="true" className="text-white/40 hidden sm:inline">
+                ·
+              </span>
+
+              <p className="inline-flex items-center gap-1.5 font-bold text-white tabular-nums" aria-live="polite">
+                <Send className="w-3.5 h-3.5 text-ochre-400 shrink-0" aria-hidden="true" />
+                <span>{liveLeadCount === null ? '--' : liveLeadCount.toLocaleString('en-IN')}</span>
+                <span className="font-medium text-white/85">{C.enquiriesLabel}</span>
               </p>
             </div>
           </div>
@@ -730,36 +788,52 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                     : C.connectTitleBasic}
               </h2>
 
+              {/* Mandatory Website Referral Discount Callout for WhatsApp & Call */}
+              <div className="rounded-2xl bg-gradient-to-r from-terracotta-50 to-paper-50 border border-terracotta-600/25 p-4 sm:p-5 flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-terracotta-600 text-white flex items-center justify-center shrink-0 font-editorial font-bold text-sm tabular-nums">
+                  {discountPercent}%
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs sm:text-sm font-bold text-terracotta-800 flex items-center gap-1.5">
+                    <Gift className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
+                    <span>
+                      {C.referralNoteTitle} ({discountPercent}% OFF · {planLabel})
+                    </span>
+                  </p>
+                  <p className="text-xs sm:text-sm text-ink-700 leading-relaxed">
+                    {C.referralNoteBody(discountPercent)}
+                  </p>
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center gap-3">
                 {hasMedium && (
                   <button
                     type="button"
                     onClick={() => {
                       trackWhatsAppClick(business.id, currentPath);
-                      setContactNotice(
-                        lang === 'mr'
-                          ? `व्हॉट्सॲप संपर्क: ${business.contactDisplay.phonePlaceholder}`
-                          : lang === 'hi'
-                            ? `व्हाट्सऐप संपर्क: ${business.contactDisplay.phonePlaceholder}`
-                            : `WhatsApp Connect: ${business.contactDisplay.phonePlaceholder}`,
-                      );
+                      void recordDirectConnectClick(business.slug, 'whatsapp');
+                      setActiveConnectChannel('whatsapp');
                     }}
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-bold hover:brightness-95 transition-all cursor-pointer shadow-xs"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    <span>WhatsApp</span>
+                    <span>WhatsApp ({discountPercent}% Off)</span>
                   </button>
                 )}
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setContactNotice(`${dt.callPreview}: ${business.contactDisplay.phonePlaceholder}`)
-                  }
+                  onClick={() => {
+                    void recordDirectConnectClick(business.slug, 'call');
+                    setActiveConnectChannel('call');
+                  }}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sahyadri-800 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-900 transition-colors cursor-pointer shadow-xs"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>{dt.callPreview}</span>
+                  <span>
+                    {dt.callPreview} ({discountPercent}% Off)
+                  </span>
                 </button>
 
                 {hasAdvanced && (
@@ -797,13 +871,22 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                 )}
               </div>
 
-              {contactNotice && (
-                <p className="text-xs sm:text-sm text-sahyadri-900 bg-sahyadri-100/60 border border-sahyadri-800/20 rounded-xl p-4">
-                  {contactNotice}
-                </p>
-              )}
+              
 
-              <ShareBar lang={lang} title={business.name[lang]} path={currentPath} />
+              <ShareBar
+                lang={lang}
+                title={business.name[lang]}
+                path={currentPath}
+                description={business.shortSummary[lang]}
+                coverImage={business.coverImage}
+                location={business.location[lang]}
+                discountPercent={discountPercent}
+                bookNowLabel={sharePayload.bookNowLabel}
+                discountBadge={sharePayload.discountBadge}
+                buildCustomShareText={sharePayload.buildShareMessage}
+                onBookNowClick={scrollToEnquiry}
+                showPreviewCard
+              />
             </section>
           </div>
 

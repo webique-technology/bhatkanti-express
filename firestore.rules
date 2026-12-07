@@ -20,6 +20,17 @@ service cloud.firestore {
       return resource.data;
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified website owner admin gate (prevents email spoofing via email_verified == true)
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'amolkate108@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     // Validation Blueprint: SiteStat (non-PII aggregate website traffic counter)
     function isValidSiteStat(data, statId) {
       return data.keys().hasAll(['statId', 'views', 'createdAt', 'updatedAt'])
@@ -44,6 +55,82 @@ service cloud.firestore {
         && data.views <= 1000000000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: BusinessEnquiryStat (non-PII per-business lead & click counters)
+    function isValidBusinessEnquiryStat(data, businessSlug) {
+      return data.keys().hasAll(['businessSlug', 'formEnquiries', 'whatsappClicks', 'callClicks', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['businessSlug', 'formEnquiries', 'whatsappClicks', 'callClicks', 'createdAt', 'updatedAt'])
+        && isValidId(data.businessSlug, 128)
+        && data.businessSlug == businessSlug
+        && data.formEnquiries is int
+        && data.formEnquiries >= 0
+        && data.formEnquiries <= 1000000000
+        && data.whatsappClicks is int
+        && data.whatsappClicks >= 0
+        && data.whatsappClicks <= 1000000000
+        && data.callClicks is int
+        && data.callClicks >= 0
+        && data.callClicks <= 1000000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: BusinessEnquiry (PII-isolated customer lead submission)
+    function isValidTierDiscount(planTier, discountPercent) {
+      return (planTier == 'basic' && discountPercent == 2)
+        || (planTier == 'standard' && discountPercent == 3)
+        || (planTier == 'premium' && discountPercent == 4);
+    }
+
+    function isValidBusinessEnquiry(data, enquiryId) {
+      return data.keys().hasAll([
+          'enquiryId',
+          'businessId',
+          'businessSlug',
+          'businessName',
+          'planTier',
+          'discountPercent',
+          'customerName',
+          'customerPhone',
+          'customerEmail',
+          'summaryText',
+          'sourcePage',
+          'channels',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'enquiryId',
+          'businessId',
+          'businessSlug',
+          'businessName',
+          'planTier',
+          'discountPercent',
+          'customerName',
+          'customerPhone',
+          'customerEmail',
+          'summaryText',
+          'sourcePage',
+          'channels',
+          'createdAt'
+        ])
+        && isValidId(data.enquiryId, 64)
+        && data.enquiryId == enquiryId
+        && data.businessId is string && data.businessId.size() >= 1 && data.businessId.size() <= 64
+        && isValidId(data.businessSlug, 128)
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 200
+        && data.planTier is string
+        && data.discountPercent is int
+        && isValidTierDiscount(data.planTier, data.discountPercent)
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 5 && data.customerPhone.size() <= 30
+        && data.customerEmail is string && data.customerEmail.size() <= 160
+        && data.summaryText is string && data.summaryText.size() <= 1000
+        && data.sourcePage is string && data.sourcePage.size() >= 1 && data.sourcePage.size() <= 200
+        && data.channels is list && data.channels.size() >= 1 && data.channels.size() <= 2
+        && data.channels[0] is string
+        && data.channels.hasOnly(['email', 'whatsapp'])
+        && data.createdAt is timestamp;
     }
 
     // Website Monthly & Overall Traffic Counters
@@ -87,6 +174,52 @@ service cloud.firestore {
         && incoming().views == existing().views + 1
         && incoming().updatedAt == request.time;
 
+      allow delete: if false;
+    }
+
+    // Per-Business Aggregate Enquiry & Direct Connect Counters (Non-PII)
+    match /businessEnquiryStats/{businessSlug} {
+      allow get: if isValidId(businessSlug, 128);
+      allow list: if false;
+
+      allow create: if isValidId(businessSlug, 128)
+        && isValidBusinessEnquiryStat(incoming(), businessSlug)
+        && (incoming().formEnquiries + incoming().whatsappClicks + incoming().callClicks) == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(businessSlug, 128)
+        && isValidBusinessEnquiryStat(incoming(), businessSlug)
+        && incoming().businessSlug == existing().businessSlug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Form Enquiry (+1)
+          (incoming().diff(existing()).affectedKeys().hasOnly(['formEnquiries', 'updatedAt'])
+            && incoming().formEnquiries == existing().formEnquiries + 1)
+          ||
+          // Action 2: WhatsApp Direct Connect (+1)
+          (incoming().diff(existing()).affectedKeys().hasOnly(['whatsappClicks', 'updatedAt'])
+            && incoming().whatsappClicks == existing().whatsappClicks + 1)
+          ||
+          // Action 3: Call Direct Connect (+1)
+          (incoming().diff(existing()).affectedKeys().hasOnly(['callClicks', 'updatedAt'])
+            && incoming().callClicks == existing().callClicks + 1)
+        );
+
+      allow delete: if false;
+    }
+
+    // Private Per-Business Customer Enquiries (Write-once for visitors, Admin-only Read)
+    match /businessEnquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId, 64);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(enquiryId, 64)
+        && isValidBusinessEnquiry(incoming(), enquiryId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
       allow delete: if false;
     }
   }

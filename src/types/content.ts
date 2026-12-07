@@ -244,6 +244,8 @@ export interface BusinessListing {
   policiesNote?: LocalizedText;
   contactDisplay: {
     phonePlaceholder: string;
+    whatsappNumber: string;
+    ownerEmail: string;
     whatsappAvailable: boolean;
     instagramHandle: string;
   };
@@ -301,6 +303,7 @@ export interface InstagramReel {
   location: LocalizedText;
   duration: string;
   thumbnail: string;
+  videoPreviewUrl?: string;
   destinationSlug: string;
   instagramUrl: string;
   utmCampaign: string;

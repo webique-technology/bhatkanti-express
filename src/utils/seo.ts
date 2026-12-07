@@ -50,18 +50,23 @@ export function applySEO(config: SEOConfig) {
   document.title = config.title;
 
   upsertMeta('name', 'description', config.description);
+  upsertMeta('property', 'og:site_name', 'Bhatkanti Express');
   upsertMeta('property', 'og:title', config.title);
   upsertMeta('property', 'og:description', config.description);
   upsertMeta('property', 'og:type', config.type || 'website');
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:locale', LANGUAGE_META[config.lang].locale);
+  upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', config.title);
   upsertMeta('name', 'twitter:description', config.description);
 
   if (config.image) {
     const absImg = config.image.startsWith('http') ? config.image : `${origin}${config.image}`;
     upsertMeta('property', 'og:image', absImg);
+    upsertMeta('property', 'og:image:secure_url', absImg);
+    upsertMeta('property', 'og:image:alt', config.title);
     upsertMeta('name', 'twitter:image', absImg);
+    upsertMeta('name', 'twitter:image:alt', config.title);
   }
 
   upsertLink('canonical', canonicalUrl);

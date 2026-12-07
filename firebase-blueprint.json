@@ -57,6 +57,144 @@
         }
       },
       "required": ["businessSlug", "views", "createdAt", "updatedAt"]
+    },
+    "BusinessEnquiryStat": {
+      "title": "BusinessEnquiryStat",
+      "description": "Public non-PII aggregate enquiry and direct connect counters per business so the website owner can measure leads sent to every business.",
+      "type": "object",
+      "properties": {
+        "businessSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Business URL slug matching the document ID."
+        },
+        "formEnquiries": {
+          "type": "integer",
+          "description": "Count of structured form enquiries submitted for this business."
+        },
+        "whatsappClicks": {
+          "type": "integer",
+          "description": "Count of direct WhatsApp connect interactions for this business."
+        },
+        "callClicks": {
+          "type": "integer",
+          "description": "Count of direct Call connect interactions for this business."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the enquiry stat document was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded enquiry or connect event."
+        }
+      },
+      "required": [
+        "businessSlug",
+        "formEnquiries",
+        "whatsappClicks",
+        "callClicks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BusinessEnquiry": {
+      "title": "BusinessEnquiry",
+      "description": "Private customer enquiry record containing contact details; write-only for visitors, read-only for verified website owner admin.",
+      "type": "object",
+      "properties": {
+        "enquiryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique enquiry identifier matching the document ID."
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Business catalog identifier."
+        },
+        "businessSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Business URL slug."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Display name of the business."
+        },
+        "planTier": {
+          "type": "string",
+          "enum": ["basic", "standard", "premium"],
+          "description": "Subscription package tier of the business at enquiry time."
+        },
+        "discountPercent": {
+          "type": "integer",
+          "description": "Website referral discount percentage (2 for Basic, 3 for Standard/Medium, 4 for Premium)."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Enquiring customer name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "description": "Enquiring customer phone number."
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional customer email address."
+        },
+        "summaryText": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Structured trip/stay details and message."
+        },
+        "sourcePage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Website path from which the enquiry was sent."
+        },
+        "channels": {
+          "type": "array",
+          "description": "Delivery channels triggered (email, whatsapp)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when enquiry was created."
+        }
+      },
+      "required": [
+        "enquiryId",
+        "businessId",
+        "businessSlug",
+        "businessName",
+        "planTier",
+        "discountPercent",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "summaryText",
+        "sourcePage",
+        "channels",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -71,6 +209,18 @@
         "$ref": "#/entities/BusinessStat"
       },
       "description": "Per-business dynamic profile traffic counters keyed by business slug."
+    },
+    "/businessEnquiryStats/{businessSlug}": {
+      "schema": {
+        "$ref": "#/entities/BusinessEnquiryStat"
+      },
+      "description": "Per-business aggregate form enquiry, WhatsApp click, and Call click counters (no PII)."
+    },
+    "/businessEnquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/BusinessEnquiry"
+      },
+      "description": "Private customer enquiries created by visitors and readable exclusively by the verified website owner admin."
     }
   }
 }

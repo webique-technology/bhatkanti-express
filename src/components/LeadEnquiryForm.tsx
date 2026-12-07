@@ -1,8 +1,29 @@
 import { useEffect, useState } from 'react';
-import { Award, BedDouble, Calendar, Car, CheckCircle2, Crown, Layers, Utensils } from 'lucide-react';
+import {
+  Award,
+  BedDouble,
+  Calendar,
+  Car,
+  Check,
+  CheckCircle2,
+  Copy,
+  Crown,
+  Gift,
+  Layers,
+  Mail,
+  MessageSquare,
+  Utensils,
+} from 'lucide-react';
+import { PACKAGE_REFERRAL_DISCOUNT } from '../data/businesses';
 import { UI } from '../data/i18n';
 import type { BusinessListing, Language, LeadEnquiry, SubscriptionTier } from '../types/content';
 import { getUtmSource, trackLeadEnquiry } from '../utils/analytics';
+import {
+  buildEnquiryDispatchLinks,
+  recordBusinessEnquiryInFirestore,
+  sendDirectBusinessOwnerEmail,
+  type DispatchLinksResult,
+} from '../utils/enquiries';
 
 interface LeadEnquiryFormProps {
   lang: Language;
@@ -44,10 +65,28 @@ const LABELS = {
     basicModeNote: 'बेसिक प्लॅनमध्ये साधा चौकशी फॉर्म उपलब्ध आहे. स्टँडर्ड आणि प्रीमियम लिस्टिंगमध्ये खोली/वाहन निवड आणि तपशीलवार प्रवास फॉर्म अनलॉक होतो.',
     tierTag: {
       basic: 'बेसिक चौकशी फॉर्म',
-      standard: 'स्टँडर्ड तपशीलवार फॉर्म',
+      standard: 'स्टँडर्ड (मीडियम) फॉर्म',
       premium: 'प्रीमियम प्राधान्य चौकशी फॉर्म',
     },
     recordedDetails: 'नोंदवलेले विशेष तपशील',
+    dualDeliveryBadge: 'ईमेल + व्हॉट्सॲपवर थेट सबमिट',
+    dualDeliveryNote:
+      'सबमिट करताच तुमची चौकशी थेट या व्यवसायाच्या ईमेल आणि व्हॉट्सॲपवर पाठवली जाईल.',
+    referralDiscountPrefix: 'भटकंती एक्सप्रेस वेबसाइट रेफरल सूट:',
+    referralDiscountSuffix: 'विशेष सूट मिळवण्यासाठी वेबसाइटचा संदर्भ द्या.',
+    submitDualBtn: 'ईमेल + व्हॉट्सॲपवर थेट पाठवा',
+    submittingBtn: 'पाठवत आहे...',
+    dispatchReadyTitle: 'तुमची चौकशी व्यवसायाकडे पाठवली गेली!',
+    dispatchReadySubtitle:
+      'तुमची चौकशी थेट व्यवसायाच्या ईमेलवर सबमिट झाली आहे आणि व्हॉट्सॲपवर पाठवण्यासाठी उघडली आहे.',
+    emailSentTag: 'व्यवसायाच्या ईमेलवर थेट सबमिट झाले',
+    emailFallbackTag: 'ईमेल ॲपने पाठवण्याचा पर्याय खाली उपलब्ध आहे',
+    waOpenedTag: 'व्यवसायाच्या व्हॉट्सॲपवर पाठवण्यासाठी उघडले',
+    sendWhatsAppBtn: 'व्हॉट्सॲप पुन्हा उघडा',
+    sendEmailBtn: 'ईमेल ॲपने पुन्हा पाठवा',
+    copyMessageBtn: 'संपूर्ण संदेश कॉपी करा',
+    copiedBtn: 'कॉपी झाले',
+    savedNotice: 'तुमची चौकशी या व्यवसायाकडे यशस्वीरित्या नोंदवली गेली आहे.',
   },
   hi: {
     stayDetailsTitle: 'निवास और कमरा विवरण',
@@ -80,10 +119,28 @@ const LABELS = {
     basicModeNote: 'बेसिक प्लान में सामान्य पूछताछ फॉर्म मिलता है। स्टैंडर्ड और प्रीमियम लिस्टिंग में कमरा/वाहन चयन और विस्तृत फॉर्म अनलॉक होता है।',
     tierTag: {
       basic: 'बेसिक पूछताछ फॉर्म',
-      standard: 'स्टैंडर्ड विस्तृत फॉर्म',
+      standard: 'स्टैंडर्ड (मीडियम) फॉर्म',
       premium: 'प्रीमियम प्राथमिकता फॉर्म',
     },
     recordedDetails: 'दर्ज विशेष विवरण',
+    dualDeliveryBadge: 'ईमेल + व्हाट्सऐप पर सीधे सबमिट',
+    dualDeliveryNote:
+      'सबमिट करते ही आपकी पूछताछ सीधे इस व्यवसाय के ईमेल और व्हाट्सऐप पर भेज दी जाएगी।',
+    referralDiscountPrefix: 'भटकंती एक्सप्रेस वेबसाइट रेफरल छूट:',
+    referralDiscountSuffix: 'विशेष छूट पाने के लिए वेबसाइट का संदर्भ दें।',
+    submitDualBtn: 'ईमेल + व्हाट्सऐप पर सीधे भेजें',
+    submittingBtn: 'भेजा जा रहा है...',
+    dispatchReadyTitle: 'आपकी पूछताछ व्यवसाय को भेज दी गई!',
+    dispatchReadySubtitle:
+      'आपकी पूछताछ सीधे व्यवसाय के ईमेल पर सबमिट हो गई है और व्हाट्सऐप पर भेजने के लिए खुल गई है।',
+    emailSentTag: 'व्यवसाय के ईमेल पर सीधे सबमिट हुआ',
+    emailFallbackTag: 'ईमेल ऐप से भेजने का विकल्प नीचे उपलब्ध है',
+    waOpenedTag: 'व्यवसाय के व्हाट्सऐप पर भेजने के लिए खुला',
+    sendWhatsAppBtn: 'व्हाट्सऐप फिर से खोलें',
+    sendEmailBtn: 'ईमेल ऐप से फिर भेजें',
+    copyMessageBtn: 'पूरा संदेश कॉपी करें',
+    copiedBtn: 'कॉपी हो गया',
+    savedNotice: 'आपकी पूछताछ इस व्यवसाय के लिए सफलतापूर्वक दर्ज हो गई है।',
   },
   en: {
     stayDetailsTitle: 'Stay & Room Preferences',
@@ -116,10 +173,28 @@ const LABELS = {
     basicModeNote: 'Basic listings include a concise enquiry form. Detailed room/vehicle selection & itinerary fields unlock on Standard & Premium subscriptions.',
     tierTag: {
       basic: 'Basic Enquiry Form',
-      standard: 'Standard Detailed Form',
+      standard: 'Standard (Medium) Form',
       premium: 'Premium Priority Enquiry',
     },
     recordedDetails: 'Structured Request Details',
+    dualDeliveryBadge: 'Direct Submit: Email + WhatsApp',
+    dualDeliveryNote:
+      'Clicking submit sends your enquiry directly to this business via Email and WhatsApp at the same time.',
+    referralDiscountPrefix: 'Bhatkanti Express Website Referral:',
+    referralDiscountSuffix: 'Mention our website to claim your special discount.',
+    submitDualBtn: 'Submit to Email & WhatsApp',
+    submittingBtn: 'Submitting...',
+    dispatchReadyTitle: 'Enquiry Submitted to Business!',
+    dispatchReadySubtitle:
+      'Your enquiry has been submitted directly to this business’s Email and opened for WhatsApp delivery.',
+    emailSentTag: 'Submitted directly to business email',
+    emailFallbackTag: 'You can also send via your email app below',
+    waOpenedTag: 'WhatsApp chat opened with your enquiry details',
+    sendWhatsAppBtn: 'Open WhatsApp Again',
+    sendEmailBtn: 'Open in Email App',
+    copyMessageBtn: 'Copy Enquiry Text',
+    copiedBtn: 'Copied',
+    savedNotice: 'Your enquiry has been successfully submitted for this business.',
   },
 };
 
@@ -164,6 +239,12 @@ export function LeadEnquiryForm({
   const [passengers, setPassengers] = useState(4);
 
   const [submittedLead, setSubmittedLead] = useState<LeadEnquiry | null>(null);
+  const [dispatchLinks, setDispatchLinks] = useState<DispatchLinksResult | null>(null);
+  const [directEmailSent, setDirectEmailSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [copiedMsg, setCopiedMsg] = useState(false);
+
+  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[tier];
 
   useEffect(() => {
     if (preselectedRoom) setRoomPreference(preselectedRoom);
@@ -173,13 +254,44 @@ export function LeadEnquiryForm({
     if (preselectedVehicle) setVehiclePreference(preselectedVehicle);
   }, [preselectedVehicle]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || !customerPhone.trim()) return;
+    if (!customerName.trim() || !customerPhone.trim() || submitting) return;
+    setSubmitting(true);
 
     const utmSource = getUtmSource();
+    const leadId = `BE-LEAD-${Date.now().toString().slice(-6)}`;
+
+    const detailsLines: string[] = [];
+    if (isMediumEnabled && isStay) {
+      if (checkInDate || checkOutDate) {
+        detailsLines.push(`Check-in / Check-out: ${checkInDate || 'Flexible'} to ${checkOutDate || 'Flexible'}`);
+      }
+      detailsLines.push(`Room Preference: ${roomPreference || L.anyRoom}`);
+      detailsLines.push(`Guests: ${adults} Adults${children > 0 ? `, ${children} Children` : ''}`);
+      if (isAdvancedEnabled) {
+        detailsLines.push(`Meal Plan: ${mealPreference}`);
+      }
+    } else if (isMediumEnabled && isRestaurant) {
+      if (checkInDate) detailsLines.push(`Visit Date: ${checkInDate}`);
+      detailsLines.push(`Guests: ${adults}`);
+      if (isAdvancedEnabled) detailsLines.push(`Dining Slot: ${mealPreference}`);
+    } else if (isMediumEnabled && isTravel) {
+      if (travelDate) detailsLines.push(`Travel Date: ${travelDate}`);
+      if (pickupLocation.trim() || dropOrRoute.trim()) {
+        detailsLines.push(`Route: ${pickupLocation.trim() || 'TBD'} -> ${dropOrRoute.trim() || 'TBD'}`);
+      }
+      detailsLines.push(`Vehicle Preference: ${vehiclePreference || L.anyVehicle}`);
+      detailsLines.push(`Passengers: ${passengers}`);
+      if (isAdvancedEnabled) {
+        detailsLines.push(`Trip Type & Duration: ${tripType} (${tripDays})`);
+      }
+    } else if (preferredMonth.trim()) {
+      detailsLines.push(`Preferred Month/Dates: ${preferredMonth.trim()}`);
+    }
+
     const record: LeadEnquiry = {
-      leadId: `BE-LEAD-${Date.now().toString().slice(-6)}`,
+      leadId,
       businessId: business.id,
       businessName: business.name[lang],
       planTierViewed: tier,
@@ -226,11 +338,68 @@ export function LeadEnquiryForm({
       // Ignore storage restrictions
     }
 
+    const summaryText = [...detailsLines, message.trim() ? `Notes: ${message.trim()}` : '']
+      .filter(Boolean)
+      .join(' | ');
+
+    const builtLinks = buildEnquiryDispatchLinks({
+      business,
+      lang,
+      leadId,
+      customerName: record.customerName,
+      customerPhone: record.customerPhone,
+      customerEmail: record.customerEmail,
+      detailsLines,
+      message: record.message,
+      sourcePage,
+    });
+
+    // Launch WhatsApp synchronously inside the submit user gesture so browsers allow it
+    try {
+      const waAnchor = document.createElement('a');
+      waAnchor.href = builtLinks.whatsappUrl;
+      waAnchor.target = '_blank';
+      waAnchor.rel = 'noopener noreferrer';
+      waAnchor.style.display = 'none';
+      document.body.appendChild(waAnchor);
+      waAnchor.click();
+      document.body.removeChild(waAnchor);
+    } catch {
+      // Fallback WhatsApp button remains available in confirmation view
+    }
+
+    // Simultaneously submit directly to business owner's email AND save business entry in Firestore
+    const [emailResult] = await Promise.all([
+      sendDirectBusinessOwnerEmail({
+        business,
+        lang,
+        leadId,
+        customerName: record.customerName,
+        customerPhone: record.customerPhone,
+        customerEmail: record.customerEmail,
+        summaryText,
+        plainTextMessage: builtLinks.plainTextMessage,
+      }),
+      recordBusinessEnquiryInFirestore({
+        enquiryId: leadId,
+        business,
+        lang,
+        customerName: record.customerName,
+        customerPhone: record.customerPhone,
+        customerEmail: record.customerEmail,
+        summaryText,
+        sourcePage,
+      }),
+    ]);
+
     trackLeadEnquiry(business.id, sourcePage, utmSource);
+    setDirectEmailSent(emailResult.sent);
+    setDispatchLinks(builtLinks);
     setSubmittedLead(record);
+    setSubmitting(false);
   };
 
-  if (submittedLead) {
+  if (submittedLead && dispatchLinks) {
     return (
       <div className="bg-paper-50 border border-sahyadri-800/25 rounded-2xl p-6 space-y-5 shadow-sm">
         <div className="flex items-start gap-3">
@@ -238,9 +407,70 @@ export function LeadEnquiryForm({
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-bold text-sahyadri-900">{t.enquirySuccessTitle}</p>
-            <p className="text-xs sm:text-sm text-ink-700 leading-relaxed">{t.enquirySuccessBody}</p>
+            <p className="text-sm font-bold text-sahyadri-900">{L.dispatchReadyTitle}</p>
+            <p className="text-xs sm:text-sm text-ink-700 leading-relaxed">{L.dispatchReadySubtitle}</p>
           </div>
+        </div>
+
+        {/* Direct Submission Status Summary */}
+        <div className="rounded-xl bg-white border border-paper-200 p-3.5 space-y-2 text-xs">
+          <p className="flex items-center gap-2 font-semibold text-sahyadri-900">
+            <Mail className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
+            <span>{directEmailSent ? L.emailSentTag : L.emailFallbackTag}</span>
+          </p>
+          <p className="flex items-center gap-2 font-semibold text-emerald-800">
+            <MessageSquare className="w-4 h-4 text-[#25D366] shrink-0" aria-hidden="true" />
+            <span>{L.waOpenedTag}</span>
+          </p>
+        </div>
+
+        {/* Quick Action Buttons (Re-open WhatsApp / Optional Email App / Copy) */}
+        <div className="space-y-2.5">
+          <a
+            href={dispatchLinks.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#25D366] text-white text-sm font-bold hover:brightness-95 transition-all shadow-xs"
+          >
+            <MessageSquare className="w-4 h-4 shrink-0" />
+            <span>{L.sendWhatsAppBtn}</span>
+          </a>
+
+          <a
+            href={dispatchLinks.mailtoUrl}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sahyadri-800 text-white text-sm font-bold hover:bg-sahyadri-900 transition-colors shadow-xs"
+          >
+            <Mail className="w-4 h-4 shrink-0" />
+            <span>{L.sendEmailBtn}</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(dispatchLinks.plainTextMessage);
+                setCopiedMsg(true);
+                setTimeout(() => setCopiedMsg(false), 2200);
+              } catch {
+                // Ignore clipboard errors
+              }
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-paper-200 text-ink-800 text-xs font-semibold hover:border-sahyadri-800 transition-colors cursor-pointer"
+          >
+            {copiedMsg ? <Check className="w-3.5 h-3.5 text-sahyadri-800" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedMsg ? L.copiedBtn : L.copyMessageBtn}</span>
+          </button>
+        </div>
+
+        {/* Website Referral Discount Note */}
+        <div className="rounded-xl bg-terracotta-50 border border-terracotta-600/25 p-3.5 flex items-start gap-2.5 text-xs text-terracotta-900">
+          <Gift className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="leading-relaxed">
+            <strong className="font-bold">
+              {L.referralDiscountPrefix} {dispatchLinks.discountPercent}% OFF
+            </strong>{' '}
+            — {L.referralDiscountSuffix}
+          </p>
         </div>
 
         <div className="bg-white border border-paper-200 rounded-xl p-4 space-y-3 text-xs">
@@ -320,12 +550,14 @@ export function LeadEnquiryForm({
           </dl>
         </div>
 
-        <p className="text-xs text-ink-500 leading-relaxed">{t.enquiryDisclaimer}</p>
+        <p className="text-xs text-sahyadri-800 font-medium leading-relaxed">{L.savedNotice}</p>
 
         <button
           type="button"
           onClick={() => {
             setSubmittedLead(null);
+            setDispatchLinks(null);
+            setDirectEmailSent(false);
             setCustomerName('');
             setCustomerPhone('');
             setCustomerEmail('');
@@ -374,7 +606,18 @@ export function LeadEnquiryForm({
           <span className="text-[11px] font-semibold text-ink-500 tabular-nums">{business.id}</span>
         </div>
         <h3 className="text-xl font-editorial font-bold text-ink-900">{t.enquiryTitle}</h3>
-        <p className="text-xs text-ink-600 leading-relaxed">{t.enquiryDisclaimer}</p>
+        <p className="text-xs text-ink-600 leading-relaxed">{L.dualDeliveryNote}</p>
+
+        {/* Website Referral Discount Banner inside Form */}
+        <div className="rounded-xl bg-terracotta-50/90 border border-terracotta-600/20 px-3.5 py-2.5 flex items-start gap-2 text-xs text-terracotta-900">
+          <Gift className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="leading-snug">
+            <strong className="font-bold">
+              {L.referralDiscountPrefix} {discountPercent}% OFF
+            </strong>{' '}
+            — {L.referralDiscountSuffix}
+          </p>
+        </div>
       </div>
 
       {/* Contact Info */}
@@ -679,13 +922,16 @@ export function LeadEnquiryForm({
 
       <button
         type="submit"
-        className={`w-full py-3.5 px-5 text-white text-sm font-bold rounded-xl transition-all cursor-pointer shadow-sm ${
+        disabled={submitting}
+        className={`w-full py-3.5 px-5 text-white text-sm font-bold rounded-xl transition-all cursor-pointer shadow-sm inline-flex items-center justify-center gap-2 disabled:opacity-70 ${
           tier === 'premium'
             ? 'bg-terracotta-600 hover:bg-terracotta-700'
             : 'bg-sahyadri-800 hover:bg-sahyadri-900'
         }`}
       >
-        {t.submitEnquiry}
+        <Mail className="w-4 h-4 shrink-0" />
+        <MessageSquare className="w-4 h-4 shrink-0" />
+        <span>{submitting ? L.submittingBtn : L.submitDualBtn}</span>
       </button>
     </form>
   );

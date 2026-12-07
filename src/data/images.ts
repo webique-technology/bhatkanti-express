@@ -30,4 +30,9 @@ export const IMAGES = {
   anjaneriPlateau: '/src/assets/images/anjaneri-bhatkanti.webp',
   anjanerihills: '/src/assets/images/anjaneri-hills.webp',
   pandavleniCaves: '/src/assets/images/dest_pandavleni_caves_1796374058065.jpg',
+  bhatakantireel1: '/src/assets/images/bhatkanti-reel1.webp',
+  bhatkantireel2: '/src/assets/images/bhatkanti-reel2.webp',
+  bhatkantireel3: '/src/assets/images/bhatkanti-reel3.webp',
+  bhatkantireel4: '/src/assets/images/bhatkanti-reel4.webp',
+  bhatkantireel5: '/src/assets/images/bhatkanti-reel5.webp',
 } as const;
