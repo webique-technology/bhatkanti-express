@@ -9,6 +9,7 @@ import {
   BedDouble,
   Briefcase,
   Building2,
+  Calendar,
   Car,
   CheckCircle2,
   ChevronLeft,
@@ -40,11 +41,13 @@ import {
 import { DESTINATIONS } from '../data/destinations';
 import { UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
+import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
 import type { Language } from '../types/content';
 import { EditorialImage } from '../components/EditorialImage';
 import { CategoryIcon, PlatformHeritageSeal } from '../components/HeritageIcons';
 import { SectionWave } from '../components/SectionWaves';
+import { buildBusinessProfilePath } from '../utils/router';
 import { subscribeWebsiteVisits } from '../utils/visitors';
 
 interface HomePageProps {
@@ -94,11 +97,11 @@ const HERO_SLIDES: HeroSlide[] = [
       hi: 'टूर्स-ट्रैवल्स, होटल, रिसॉर्ट्स, होमस्टे और कैब मालिकों के लिए सुनहरा अवसर — ०% कमीशन पर सीधे ग्राहक पूछताछ पाएं।',
       en: 'Exclusive launch offer for Tours & Travels, Hotels, Resorts, Homestays & Cab owners — get direct customer leads with 0% commission.',
     },
-    termsNote: {
-      mr: '*अटी व शर्ती लागू · फक्त पहिल्या २० व्यवसाय मालकांसाठी वैध',
-      hi: '*नियम एवं शर्तें लागू · केवल पहले २० व्यवसाय मालिकों के लिए मान्य',
-      en: '*Terms & Conditions Apply · Valid exclusively for the first 20 business owners',
-    },
+    // termsNote: {
+    //   mr: '*अटी व शर्ती लागू · फक्त पहिल्या २० व्यवसाय मालकांसाठी वैध',
+    //   hi: '*नियम एवं शर्तें लागू · केवल पहले २० व्यवसाय मालिकों के लिए मान्य',
+    //   en: '*Terms & Conditions Apply · Valid exclusively for the first 20 business owners',
+    // },
     primaryCtaPath: '/list-your-business',
     primaryCtaLabel: {
       mr: 'मोफत लिस्टिंग मिळवा',
@@ -182,61 +185,64 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-// Clean E-Commerce Advertisement Offer Banners — ONLY Offer Title + Link Button (2 per row in slider)
-const AD_BANNER_PAIRS = [
-  [
-    {
-      id: 'ad-igatpuri-stay',
-      subpath: '/businesses/demo-sahyadri-courtyard-homestay-igatpuri',
-      image: IMAGES.myanmarGate,
-      overlay: 'from-sahyadri-950/92 via-sahyadri-950/60 to-black/20',
-      title: {
-        mr: 'इगतपुरी होमस्टे विशेष निवास ऑफर',
-        hi: 'इगतपुरी होमस्टे विशेष निवास ऑफ़र',
-        en: 'Igatpuri Homestay Family Stay Offer',
-      },
-      cta: { mr: 'ऑफर पहा', hi: 'ऑफ़र देखें', en: 'Explore Offer' },
+// Featured Offer Banners — 80% active banner + 20% visible next offer peek with auto-slide
+const AD_BANNERS = [
+  {
+    id: 'ad-igatpuri-stay',
+    slug: 'demo-sahyadri-courtyard-homestay-igatpuri',
+    subpath: '/businesses/demo-sahyadri-courtyard-homestay-igatpuri',
+    image: IMAGES.myanmarGate,
+    overlay: 'from-sahyadri-950/92 via-sahyadri-950/55 to-black/15',
+    title: {
+      mr: 'इगतपुरी होमस्टे विशेष निवास ऑफर',
+      hi: 'इगतपुरी होमस्टे विशेष निवास ऑफ़र',
+      en: 'Igatpuri Homestay Family Stay Offer',
     },
-    {
-      id: 'ad-nashik-cabs',
-      subpath: '/businesses/demo-nashik-sahyadri-cabs',
-      image: IMAGES.gondeshwarTemple,
-      overlay: 'from-terracotta-700/92 via-terracotta-700/62 to-black/20',
-      title: {
-        mr: 'नाशिक–त्र्यंबकेश्वर एसी कॅब विशेष फेरी',
-        hi: 'नाशिक–त्र्यंबकेश्वर एसी कैब विशेष यात्रा',
-        en: 'Nashik–Trimbakeshwar AC Cab Circuit',
-      },
-      cta: { mr: 'वाहने पहा', hi: 'वाहन देखें', en: 'View Details' },
+    cta: { mr: 'ऑफर पहा', hi: 'ऑफ़र देखें', en: 'Explore Offer' },
+  },
+  {
+    id: 'ad-nashik-cabs',
+    slug: 'demo-nashik-sahyadri-cabs',
+    subpath: '/businesses/demo-nashik-sahyadri-cabs',
+    image: IMAGES.gondeshwarTemple,
+    overlay: 'from-terracotta-700/92 via-terracotta-700/58 to-black/15',
+    title: {
+      mr: 'नाशिक–त्र्यंबकेश्वर एसी कॅब विशेष फेरी',
+      hi: 'नाशिक–त्र्यंबकेश्वर एसी कैब विशेष यात्रा',
+      en: 'Nashik–Trimbakeshwar AC Cab Circuit',
     },
-  ],
-  [
-    {
-      id: 'ad-brahmagiri-resort',
-      subpath: '/businesses/demo-brahmagiri-valley-resort-trimbak',
-      image: IMAGES.anjaneriPlateau,
-      overlay: 'from-monsoon-950/92 via-monsoon-950/60 to-black/20',
-      title: {
-        mr: 'ब्रह्मगिरी व्हॅली रिसॉर्ट वीकेंड कॉटेज ऑफर',
-        hi: 'ब्रह्मगिरि वैली रिसॉर्ट वीकेंड कॉटेज ऑफ़र',
-        en: 'Brahmagiri Valley Resort Weekend Escape',
-      },
-      cta: { mr: 'खोल्या पहा', hi: 'कमरे देखें', en: 'Explore Stay' },
+    cta: { mr: 'वाहने पहा', hi: 'वाहन देखें', en: 'View Details' },
+  },
+  {
+    id: 'ad-brahmagiri-resort',
+    slug: 'demo-brahmagiri-valley-resort-trimbak',
+    subpath: '/businesses/demo-brahmagiri-valley-resort-trimbak',
+    image: IMAGES.anjaneriPlateau,
+    overlay: 'from-monsoon-950/92 via-monsoon-950/55 to-black/15',
+    title: {
+      mr: 'ब्रह्मगिरी व्हॅली रिसॉर्ट वीकेंड कॉटेज ऑफर',
+      hi: 'ब्रह्मगिरि वैली रिसॉर्ट वीकेंड कॉटेज ऑफ़र',
+      en: 'Brahmagiri Valley Resort Weekend Escape',
     },
-    {
-      id: 'ad-sahyadri-thali',
-      subpath: '/businesses/demo-sahyadri-thali-bhojanalay-nashik',
-      image: IMAGES.panchavatiGhats,
-      overlay: 'from-sahyadri-900/92 via-terracotta-700/60 to-black/20',
-      title: {
-        mr: 'अस्सल महाराष्ट्रीयन थाळी व कुटुंब भोजनालय',
-        hi: 'पारंपरिक महाराष्ट्रीयन थाली एवं भोजनालय',
-        en: 'Authentic Maharashtrian Thali & Dining',
-      },
-      cta: { mr: 'तपशील पहा', hi: 'विवरण देखें', en: 'Explore Now' },
+    cta: { mr: 'खोल्या पहा', hi: 'कमरे देखें', en: 'Explore Stay' },
+  },
+  {
+    id: 'ad-sahyadri-thali',
+    slug: 'demo-sahyadri-thali-bhojanalay-nashik',
+    subpath: '/businesses/demo-sahyadri-thali-bhojanalay-nashik',
+    image: IMAGES.panchavatiGhats,
+    overlay: 'from-sahyadri-900/92 via-terracotta-700/55 to-black/15',
+    title: {
+      mr: 'अस्सल महाराष्ट्रीयन थाळी व कुटुंब भोजनालय',
+      hi: 'पारंपरिक महाराष्ट्रीयन थाली एवं भोजनालय',
+      en: 'Authentic Maharashtrian Thali & Dining',
     },
-  ],
+    cta: { mr: 'तपशील पहा', hi: 'विवरण देखें', en: 'Explore Now' },
+  },
 ];
+
+// Trailing clone keeps the 20% peek visibly filled on the last slide
+const AD_SLIDER_ITEMS = [...AD_BANNERS, AD_BANNERS[0]];
 
 // Clean Business Categories Grid (4 Cards per Row on Mobile & Tablet)
 const BUSINESS_CATEGORIES = [
@@ -383,7 +389,6 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
 
   const categoryRailRef = useRef<HTMLDivElement>(null);
   const nashikRailRef = useRef<HTMLDivElement>(null);
-  const weekendRailRef = useRef<HTMLDivElement>(null);
   const reelsRailRef = useRef<HTMLDivElement>(null);
 
   // Subscribe to real-time Firestore website traffic counter
@@ -443,15 +448,14 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
   useEffect(() => {
     if (adPaused) return;
     const timer = window.setInterval(() => {
-      setAdSlideIdx((prev) => (prev + 1) % AD_BANNER_PAIRS.length);
-    }, 6500);
+      setAdSlideIdx((prev) => (prev + 1) % AD_BANNERS.length);
+    }, 4500);
     return () => window.clearInterval(timer);
   }, [adPaused]);
 
   const currentSlide = HERO_SLIDES[slideIndex];
   const accordionDestinations = DESTINATIONS.filter((d) => d.featured).slice(0, 5);
   const nearNashikPlaces = DESTINATIONS.filter((d) => d.nearNashik);
-  const weekendPlaces = DESTINATIONS.filter((d) => d.weekendPick).slice(0, 4);
 
   const recentThreeBlogs = [...BLOG_ARTICLES]
     .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
@@ -477,6 +481,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
     e.preventDefault();
     onNavigate(subpath);
   };
+
 
   return (
     <div className="overflow-x-clip bg-white">
@@ -884,77 +889,191 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setAdSlideIdx((p) => (p - 1 + AD_BANNER_PAIRS.length) % AD_BANNER_PAIRS.length)}
-                aria-label="Previous offer banners"
-                className="w-10 h-10 rounded-full border border-paper-300 bg-white text-ink-900 hover:bg-terracotta-600 hover:text-white hover:border-terracotta-600 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                onClick={() => setAdSlideIdx((p) => (p - 1 + AD_BANNERS.length) % AD_BANNERS.length)}
+                aria-label="Previous offer banner"
+                className="w-10 h-10 rounded-full border border-paper-200 bg-white text-ink-900 hover:bg-terracotta-600 hover:text-white hover:border-terracotta-600 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 type="button"
-                onClick={() => setAdSlideIdx((p) => (p + 1) % AD_BANNER_PAIRS.length)}
-                aria-label="Next offer banners"
-                className="w-10 h-10 rounded-full border border-paper-300 bg-white text-ink-900 hover:bg-terracotta-600 hover:text-white hover:border-terracotta-600 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                onClick={() => setAdSlideIdx((p) => (p + 1) % AD_BANNERS.length)}
+                aria-label="Next offer banner"
+                className="w-10 h-10 rounded-full border border-paper-200 bg-white text-ink-900 hover:bg-terracotta-600 hover:text-white hover:border-terracotta-600 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
           </div>
 
-          <div className="overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`ad-pair-${adSlideIdx}`}
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                className="grid grid-cols-1 md:grid-cols-2 gap-6"
-              >
-                {AD_BANNER_PAIRS[adSlideIdx].map((banner) => (
-                  <a
-                    key={banner.id}
-                    href={`/${lang}${banner.subpath}`}
-                    onClick={go(banner.subpath)}
-                    className="group relative rounded-2xl overflow-hidden min-h-[240px] sm:min-h-[270px] flex items-end shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 bg-sahyadri-950"
+          {/* 80% Active Offer + 20% Visible Next Offer Auto-Slide Track */}
+          <div className="overflow-hidden rounded-2xl">
+            <motion.div
+              animate={{ x: `-${adSlideIdx * 80}%` }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="flex w-full"
+            >
+              {AD_SLIDER_ITEMS.map((banner, idx) => {
+                const isActive = idx === adSlideIdx;
+                const realIdx = idx % AD_BANNERS.length;
+                return (
+                  <div
+                    key={`${banner.id}-${idx}`}
+                    className="w-[80%] shrink-0 pr-3 sm:pr-5"
                   >
-                    <img
-                      src={banner.image}
-                      alt={banner.title[lang]}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                    />
-                    <div className={`absolute inset-0 bg-gradient-to-r ${banner.overlay}`} />
+                    <a
+                      href={buildBusinessProfilePath(lang, banner.slug)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (!isActive) {
+                          setAdSlideIdx(realIdx);
+                          return;
+                        }
+                        onNavigate(banner.subpath);
+                      }}
+                      className={`group relative rounded-2xl overflow-hidden min-h-[300px] sm:min-h-[380px] lg:min-h-[450px] flex items-end bg-sahyadri-950 transition-all duration-300 ${
+                        isActive
+                          ? 'shadow-lg hover:shadow-xl opacity-100'
+                          : 'opacity-90 hover:opacity-100 shadow-md'
+                      }`}
+                    >
+                      <img
+                        src={banner.image}
+                        alt={banner.title[lang]}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                      />
+                      <div className={`absolute inset-0 bg-gradient-to-r ${banner.overlay}`} />
 
-                    {/* ONLY Offer Title + Link Button */}
-                    <div className="relative z-10 p-7 sm:p-9 max-w-md space-y-5">
-                      <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-white leading-snug drop-shadow-xs">
-                        {banner.title[lang]}
-                      </h3>
-                      <span className="inline-flex items-center gap-2 px-5 py-3 bg-white text-sahyadri-950 text-xs sm:text-sm font-bold rounded-full group-hover:bg-ochre-400 transition-colors shadow-md">
-                        <span>{banner.cta[lang]}</span>
-                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                      </span>
-                    </div>
-                  </a>
-                ))}
-              </motion.div>
-            </AnimatePresence>
+                      <div className="relative z-10 p-6 sm:p-9 lg:p-10 max-w-xl space-y-4">
+                        <h3 className="font-editorial text-xl sm:text-3xl lg:text-4xl font-bold text-white leading-snug drop-shadow-xs">
+                          {banner.title[lang]}
+                        </h3>
+                        <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-sahyadri-950 text-xs sm:text-sm font-bold rounded-full group-hover:bg-ochre-400 transition-colors shadow-md whitespace-nowrap">
+                          <span>{banner.cta[lang]}</span>
+                          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                        </span>
+                      </div>
+                    </a>
+                  </div>
+                );
+              })}
+            </motion.div>
           </div>
 
           <div className="flex items-center justify-center gap-2 pt-1">
-            {AD_BANNER_PAIRS.map((_, idx) => (
+            {AD_BANNERS.map((banner, idx) => (
               <button
-                key={idx}
+                key={banner.id}
                 type="button"
                 onClick={() => setAdSlideIdx(idx)}
-                aria-label={`Go to offer slide ${idx + 1}`}
+                aria-label={`Go to offer ${idx + 1}`}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === adSlideIdx ? 'w-10 bg-terracotta-600' : 'w-2.5 bg-paper-300 hover:bg-sahyadri-800/50'
+                  idx === adSlideIdx ? 'w-10 bg-terracotta-600' : 'w-2.5 bg-paper-200 hover:bg-sahyadri-800/50'
                 }`}
               />
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          3B. SIMHASTHA KUMBH MELA 2027 — OFFICIAL INFORMATION SPOTLIGHT BANNER
+      ====================================================================== */}
+      <section className="bg-white pt-10 pb-2 sm:pt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative rounded-3xl overflow-hidden bg-sahyadri-950 text-white shadow-xl">
+            <img
+              src={IMAGES.panchavatiGhats}
+              alt={
+                lang === 'mr'
+                  ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभमेळा २०२७'
+                  : lang === 'hi'
+                    ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभ मेला २०२७'
+                    : 'Nashik–Trimbakeshwar Simhastha Kumbh Mela 2027'
+              }
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-sahyadri-950/95 via-sahyadri-950/85 to-terracotta-700/65" />
+
+            <div className="relative z-10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ochre-400">
+                  <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {lang === 'mr'
+                      ? 'अधिकृत माहिती मार्गदर्शिका · ३१ ऑक्टोबर २०२६ – २४ जुलै २०२८'
+                      : lang === 'hi'
+                        ? 'आधिकारिक सूचना मार्गदर्शिका · ३१ अक्टूबर २०२६ – २४ जुलाई २०२८'
+                        : 'Verified Pilgrim Guide · 31 Oct 2026 – 24 Jul 2028'}
+                  </span>
+                </p>
+                <h2 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+                  {lang === 'mr'
+                    ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभमेळा २०२७'
+                    : lang === 'hi'
+                      ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभ मेला २०२७'
+                      : 'Nashik–Trimbakeshwar Simhastha Kumbh Mela 2027'}
+                </h2>
+                <p className="text-xs sm:text-sm lg:text-base text-white/85 leading-relaxed max-w-2xl">
+                  {lang === 'mr'
+                    ? 'महाराष्ट्र शासन व प्रशासनाच्या अधिकृत अमृत स्नान तारखा, रामकुंड व त्र्यंबकेश्वर तीर्थस्थळे, रेल्वे-विमान-रस्ते प्रवास माहिती, सुरक्षा व शासकीय पोर्टल लिंक एकाच ठिकाणी.'
+                    : lang === 'hi'
+                      ? 'महाराष्ट्र सरकार और प्रशासन की आधिकारिक अमृत स्नान तिथियाँ, रामकुंड व त्र्यंबकेश्वर तीर्थस्थल, यात्रा जानकारी, सुरक्षा व आधिकारिक पोर्टल एक ही स्थान पर।'
+                      : 'Check verified Government of Maharashtra Amrit Snan dates, Ramkund & Trimbakeshwar sacred sites, rail/air/road connectivity, safety advisories, and official portal links.'}
+                </p>
+              </div>
+
+              <div className="lg:col-span-5 flex flex-col gap-4">
+                <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="rounded-xl bg-white/10 border border-white/15 px-2.5 py-3">
+                    <p className="text-[10px] uppercase tracking-wider text-ochre-400 font-semibold">
+                      {lang === 'mr' ? 'प्रथम स्नान' : lang === 'hi' ? 'प्रथम स्नान' : '1st Snan'}
+                    </p>
+                    <p className="text-xs sm:text-sm font-bold text-white mt-1 tabular-nums">
+                      {lang === 'mr' ? '२ ऑगस्ट २०२७' : lang === 'hi' ? '२ अगस्त २०२७' : '2 Aug 2027'}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white/10 border border-white/15 px-2.5 py-3">
+                    <p className="text-[10px] uppercase tracking-wider text-ochre-400 font-semibold">
+                      {lang === 'mr' ? 'द्वितीय स्नान' : lang === 'hi' ? 'द्वितीय स्नान' : '2nd Snan'}
+                    </p>
+                    <p className="text-xs sm:text-sm font-bold text-white mt-1 tabular-nums">
+                      {lang === 'mr' ? '३१ ऑगस्ट २०२७' : lang === 'hi' ? '३१ अगस्त २०२७' : '31 Aug 2027'}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white/10 border border-white/15 px-2.5 py-3">
+                    <p className="text-[10px] uppercase tracking-wider text-ochre-400 font-semibold">
+                      {lang === 'mr' ? 'तृतीय स्नान' : lang === 'hi' ? 'तृतीय स्नान' : '3rd Snan'}
+                    </p>
+                    <p className="text-xs sm:text-sm font-bold text-white mt-1 tabular-nums">
+                      {lang === 'mr'
+                        ? '११–१२ सप्टें. २०२७'
+                        : lang === 'hi'
+                          ? '११–१२ सितं. २०२७'
+                          : '11–12 Sep 2027'}
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href={`/${lang}${KUMBH_SUBPATH}`}
+                  onClick={go(KUMBH_SUBPATH)}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-ochre-400 hover:bg-white text-sahyadri-950 text-sm font-bold transition-colors shadow-md"
+                >
+                  <span>
+                    {lang === 'mr'
+                      ? 'संपूर्ण सिंहस्थ कुंभ २०२७ माहिती पहा'
+                      : lang === 'hi'
+                        ? 'संपूर्ण सिंहस्थ कुंभ २०२७ गाइड देखें'
+                        : 'Read Complete Simhastha Kumbh 2027 Guide'}
+                  </span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

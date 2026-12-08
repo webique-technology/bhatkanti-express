@@ -1,44 +1,62 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, QrCode } from 'lucide-react';
+import { Check, Copy, Download, MessageSquare, QrCode, Share2, X } from 'lucide-react';
 import type { BusinessListing, Language } from '../types/content';
-import { buildBusinessQrUrl, trackQrCodeDownload } from '../utils/analytics';
+import { buildBusinessQrUrl, trackQrCodeDownload, trackShareClick } from '../utils/analytics';
 
 interface BusinessQrCardProps {
   lang: Language;
   business: BusinessListing;
   discountPercent: number;
+  shareMessage?: (url: string) => string;
+  onClose?: () => void;
+  variant?: 'modal' | 'sidebar';
 }
 
 const QR_COPY = {
   mr: {
-    heading: 'या व्यवसायाचा स्वतंत्र QR कोड',
+    heading: 'प्रोफाइल शेअर करा आणि QR कोड डाउनलोड करा',
+    subNote: 'थेट प्रोफाइल लिंक शेअर करा किंवा प्रिंटसाठी QR डाउनलोड करा.',
     langLabel: 'QR भाषा',
-    downloadPng: 'PNG डाउनलोड करा',
-    downloadSvg: 'SVG डाउनलोड करा',
-    copyLink: 'QR लिंक कॉपी करा',
+    downloadPng: 'PNG डाउनलोड',
+    downloadSvg: 'SVG डाउनलोड',
+    copyLink: 'लिंक कॉपी करा',
     copied: 'कॉपी झाले',
-    scanNote: (pct: number) => `स्कॅन करा · थेट चौकशी · ${pct}% सूट`,
+    shareWhatsApp: 'व्हॉट्सॲपवर शेअर',
+    shareNative: 'इतर ॲपवर शेअर',
+    close: 'बंद करा',
+    sidebarHeading: 'प्रोफाइल QR कोड',
+    downloadQr: 'QR डाउनलोड करा',
     printFooter: (pct: number) => `स्कॅन करा व ${pct}% विशेष सूट मिळवा`,
   },
   hi: {
-    heading: 'इस व्यवसाय का यूनिक QR कोड',
+    heading: 'प्रोफाइल शेयर करें और QR कोड डाउनलोड करें',
+    subNote: 'सीधा प्रोफाइल लिंक शेयर करें या प्रिंट के लिए QR डाउनलोड करें।',
     langLabel: 'QR भाषा',
-    downloadPng: 'PNG डाउनलोड करें',
-    downloadSvg: 'SVG डाउनलोड करें',
-    copyLink: 'QR लिंक कॉपी करें',
+    downloadPng: 'PNG डाउनलोड',
+    downloadSvg: 'SVG डाउनलोड',
+    copyLink: 'लिंक कॉपी करें',
     copied: 'कॉपी हो गया',
-    scanNote: (pct: number) => `स्कैन करें · सीधी पूछताछ · ${pct}% छूट`,
+    shareWhatsApp: 'व्हाट्सऐप पर शेयर',
+    shareNative: 'अन्य ऐप पर शेयर',
+    close: 'बंद करें',
+    sidebarHeading: 'प्रोफाइल QR कोड',
+    downloadQr: 'QR डाउनलोड करें',
     printFooter: (pct: number) => `स्कैन करें और ${pct}% विशेष छूट पाएं`,
   },
   en: {
-    heading: 'Direct Listing QR Code',
+    heading: 'Share Profile & Download QR',
+    subNote: 'Share this direct business profile or download a print-ready QR code.',
     langLabel: 'QR Language',
     downloadPng: 'Download PNG',
     downloadSvg: 'Download SVG',
-    copyLink: 'Copy Link',
+    copyLink: 'Copy Profile Link',
     copied: 'Copied',
-    scanNote: (pct: number) => `Scan to view · Direct enquiry · ${pct}% off`,
+    shareWhatsApp: 'Share on WhatsApp',
+    shareNative: 'Share via App',
+    close: 'Close',
+    sidebarHeading: 'Profile QR Code',
+    downloadQr: 'Download QR',
     printFooter: (pct: number) => `Scan for Direct Enquiry & ${pct}% Discount`,
   },
 };
@@ -77,17 +95,32 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCardProps) {
+export function BusinessQrCard({
+  lang,
+  business,
+  discountPercent,
+  shareMessage,
+  onClose,
+  variant = 'modal',
+}: BusinessQrCardProps) {
   const C = QR_COPY[lang];
   const [qrLang, setQrLang] = useState<Language>(lang);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [downloadingPng, setDownloadingPng] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
-  // Sync default QR language when user switches site language
   useEffect(() => {
     setQrLang(lang);
   }, [lang]);
+
+  useEffect(() => {
+    if (!onClose) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const origin =
     typeof window !== 'undefined' && window.location.origin
@@ -98,6 +131,11 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
     () => buildBusinessQrUrl(origin, qrLang, business.slug),
     [origin, qrLang, business.slug],
   );
+
+  const directShareUrl = useMemo(() => {
+    const base = `${origin}/${business.slug}`;
+    return lang === 'mr' ? base : `${base}?lang=${lang}`;
+  }, [origin, lang, business.slug]);
 
   useEffect(() => {
     let active = true;
@@ -169,17 +207,14 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // Warm paper archival card background
       ctx.fillStyle = '#FAF7F2';
       ctx.fillRect(0, 0, width, height);
 
-      // Outer subtle border
       ctx.strokeStyle = '#E6DDD0';
       ctx.lineWidth = 4;
       drawRoundedRect(ctx, 24, 24, width - 48, height - 48, 28);
       ctx.stroke();
 
-      // Sahyadri green top header band
       ctx.fillStyle = '#10382B';
       drawRoundedRect(ctx, 24, 24, width - 48, 132, 28);
       ctx.fill();
@@ -193,7 +228,6 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
       ctx.font = '500 20px system-ui, -apple-system, sans-serif';
       ctx.fillText('Maharashtra Travel & Partner Directory', width / 2, 124);
 
-      // Crisp white QR frame
       const frameSize = 620;
       const frameX = (width - frameSize) / 2;
       const frameY = 196;
@@ -206,7 +240,6 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
 
       ctx.drawImage(qrImg, frameX + 26, frameY + 26, frameSize - 52, frameSize - 52);
 
-      // Business name & location
       const titleText = business.name[qrLang] || business.name.en;
       const locText = business.location[qrLang] || business.location.en;
 
@@ -218,7 +251,6 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
       ctx.font = '500 24px system-ui, -apple-system, sans-serif';
       ctx.fillText(locText.slice(0, 56), width / 2, 926);
 
-      // Hairline divider
       ctx.strokeStyle = '#E6DDD0';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -226,7 +258,6 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
       ctx.lineTo(width - 140, 964);
       ctx.stroke();
 
-      // Discount & scan prompt
       ctx.fillStyle = '#BD4523';
       ctx.font = '700 26px system-ui, -apple-system, sans-serif';
       ctx.fillText(QR_COPY[qrLang].printFooter(discountPercent), width / 2, 1020);
@@ -252,20 +283,150 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
 
   const handleCopyUrl = async () => {
     try {
-      await navigator.clipboard.writeText(qrTargetUrl);
+      await navigator.clipboard.writeText(directShareUrl);
       setCopiedUrl(true);
+      trackShareClick('copy_link', `/${business.slug}`);
       setTimeout(() => setCopiedUrl(false), 2000);
     } catch {
       // Ignore clipboard permission errors
     }
   };
 
-  return (
-    <div className="rounded-2xl border border-paper-200 bg-paper-50/80 p-5 sm:p-6">
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 sm:gap-6 items-center">
-        {/* Scannable QR Visual */}
-        <div className="sm:col-span-4 flex flex-col items-center">
-          <div className="w-44 h-44 sm:w-48 sm:h-48 rounded-xl bg-white border border-paper-200 p-2.5 flex items-center justify-center shadow-xs">
+  const handleNativeShare = async () => {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return;
+    try {
+      const tracked = `${directShareUrl}${directShareUrl.includes('?') ? '&' : '?'}utm_source=native_share&utm_medium=social_share`;
+      await navigator.share({
+        title: business.name[lang],
+        text: shareMessage ? shareMessage(tracked) : `${business.name[lang]} — ${business.location[lang]}`,
+        url: tracked,
+      });
+      trackShareClick('native_share', `/${business.slug}`);
+    } catch {
+      // User dismissed share sheet
+    }
+  };
+
+  const whatsappShareHref = useMemo(() => {
+    const tracked = `${directShareUrl}${directShareUrl.includes('?') ? '&' : '?'}utm_source=whatsapp&utm_medium=social_share`;
+    const text = shareMessage
+      ? shareMessage(tracked)
+      : `${business.name[lang]} — ${business.location[lang]}\n${tracked}`;
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }, [directShareUrl, shareMessage, business.name, business.location, lang]);
+
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  if (variant === 'sidebar') {
+    return (
+      <div className="rounded-2xl bg-white border border-paper-200 p-5 flex flex-col items-center gap-3.5 text-center">
+        <p className="text-sm font-editorial font-bold text-ink-900 flex items-center gap-2">
+          <QrCode className="w-4 h-4 text-sahyadri-800 shrink-0" aria-hidden="true" />
+          <span>{C.sidebarHeading}</span>
+        </p>
+
+        <div className="w-36 h-36 rounded-xl bg-white border border-paper-200 p-2 flex items-center justify-center">
+          {qrDataUrl ? (
+            <img
+              src={qrDataUrl}
+              alt={`${business.name[lang]} QR Code`}
+              className="w-full h-full object-contain"
+            />
+          ) : (
+            <QrCode className="w-10 h-10 text-sahyadri-800/30" aria-hidden="true" />
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 w-full">
+          <button
+            type="button"
+            onClick={handleDownloadPng}
+            disabled={downloadingPng || !qrDataUrl}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-sahyadri-800 text-white text-xs font-semibold hover:bg-sahyadri-900 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{C.downloadPng}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadSvg}
+            disabled={!qrDataUrl}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-paper-50 border border-paper-200 text-ink-900 text-xs font-semibold hover:border-sahyadri-800 hover:text-sahyadri-900 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{C.downloadSvg}</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const cardBody = (
+    <div className="bg-white rounded-2xl border border-paper-200 shadow-xl w-full max-w-md overflow-hidden">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-paper-200 bg-paper-50">
+        <div className="min-w-0">
+          <h3 className="text-base font-editorial font-bold text-ink-900 leading-snug">
+            {C.heading}
+          </h3>
+          <p className="text-xs text-ink-500 mt-0.5">{C.subNote}</p>
+        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={C.close}
+            className="p-1.5 rounded-lg text-ink-500 hover:text-ink-900 hover:bg-paper-100 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Body */}
+      <div className="p-5 space-y-5">
+        {/* Quick Share Actions */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <a
+            href={whatsappShareHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackShareClick('whatsapp', `/${business.slug}`)}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#25D366] text-white text-xs font-semibold hover:brightness-95 transition-all whitespace-nowrap"
+          >
+            <MessageSquare className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{C.shareWhatsApp}</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => void handleCopyUrl()}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white border border-paper-200 text-ink-800 text-xs font-semibold hover:border-sahyadri-800 hover:text-sahyadri-900 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {copiedUrl ? (
+              <Check className="w-3.5 h-3.5 text-sahyadri-800 shrink-0" aria-hidden="true" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{copiedUrl ? C.copied : C.copyLink}</span>
+          </button>
+
+          {canNativeShare && (
+            <button
+              type="button"
+              onClick={() => void handleNativeShare()}
+              className="col-span-2 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-paper-50 border border-paper-200 text-ink-800 text-xs font-medium hover:border-sahyadri-800 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{C.shareNative}</span>
+            </button>
+          )}
+        </div>
+
+        {/* QR Code Preview + Language Switcher + Download */}
+        <div className="pt-4 border-t border-paper-200 flex flex-col items-center gap-4">
+          <div className="w-40 h-40 rounded-xl bg-white border border-paper-200 p-2 flex items-center justify-center">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
@@ -273,25 +434,15 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
                 className="w-full h-full object-contain"
               />
             ) : (
-              <QrCode className="w-16 h-16 text-sahyadri-800/30" aria-hidden="true" />
+              <QrCode className="w-12 h-12 text-sahyadri-800/30" aria-hidden="true" />
             )}
           </div>
-        </div>
 
-        {/* Details, Language Switcher & Download Controls */}
-        <div className="sm:col-span-8 space-y-4">
-          <div className="space-y-1">
-            <h3 className="text-lg font-editorial font-bold text-ink-900">{C.heading}</h3>
-            <p className="text-xs sm:text-sm text-terracotta-700 font-medium">
-              {C.scanNote(discountPercent)}
-            </p>
-          </div>
-
-          {/* QR Target Language Segmented Selector */}
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs font-medium text-ink-500">{C.langLabel}:</span>
+          {/* QR Target Language Switcher */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-ink-500">{C.langLabel}:</span>
             <div
-              className="inline-flex items-center gap-1 p-1 rounded-lg bg-white border border-paper-200"
+              className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-paper-50 border border-paper-200"
               role="group"
               aria-label={C.langLabel}
             >
@@ -300,10 +451,10 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
                   key={opt.code}
                   type="button"
                   onClick={() => setQrLang(opt.code)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     qrLang === opt.code
                       ? 'bg-sahyadri-800 text-white'
-                      : 'text-ink-700 hover:text-ink-900 hover:bg-paper-50'
+                      : 'text-ink-700 hover:text-ink-900'
                   }`}
                 >
                   {opt.label}
@@ -312,15 +463,14 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="grid grid-cols-2 gap-2.5 w-full">
             <button
               type="button"
               onClick={handleDownloadPng}
               disabled={downloadingPng || !qrDataUrl}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sahyadri-800 text-white text-xs sm:text-sm font-semibold hover:bg-sahyadri-900 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-sahyadri-800 text-white text-xs font-semibold hover:bg-sahyadri-900 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Download className="w-4 h-4" aria-hidden="true" />
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{C.downloadPng}</span>
             </button>
 
@@ -328,27 +478,30 @@ export function BusinessQrCard({ lang, business, discountPercent }: BusinessQrCa
               type="button"
               onClick={handleDownloadSvg}
               disabled={!qrDataUrl}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-paper-200 text-ink-900 text-xs sm:text-sm font-semibold hover:border-sahyadri-800 hover:text-sahyadri-900 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white border border-paper-200 text-ink-900 text-xs font-semibold hover:border-sahyadri-800 hover:text-sahyadri-900 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Download className="w-4 h-4" aria-hidden="true" />
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{C.downloadSvg}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopyUrl}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-paper-200 text-ink-700 text-xs font-semibold hover:border-sahyadri-800 hover:text-sahyadri-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {copiedUrl ? (
-                <Check className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
-              ) : (
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-              <span>{copiedUrl ? C.copied : C.copyLink}</span>
             </button>
           </div>
         </div>
       </div>
+    </div>
+  );
+
+  if (!onClose) return cardBody;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={C.heading}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      {cardBody}
     </div>
   );
 }

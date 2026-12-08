@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import { LANGUAGE_META, UI } from '../data/i18n';
+import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import type { Language } from '../types/content';
 import { BrandMark } from './HeritageIcons';
 
@@ -44,12 +45,15 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
   const hotelsNavLabel = lang === 'mr' ? 'हॉटेल्स' : lang === 'hi' ? 'होटल्स' : 'Hotels';
   const maharashtraNavLabel =
     lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra';
+  const kumbhNavLabel =
+    lang === 'mr' ? 'सिंहस्थ कुंभ 2027' : lang === 'hi' ? 'सिंहस्थ कुंभ 2027' : 'Kumbh 2027';
 
   const navItems = [
     { subpath: '/destinations', label: t.nav.destinations },
     { subpath: '/travel-services', label: toursNavLabel },
     { subpath: '/hotels-resorts', label: hotelsNavLabel },
     { subpath: '/maharashtra-regions', label: maharashtraNavLabel },
+    { subpath: KUMBH_SUBPATH, label: kumbhNavLabel },
     { subpath: '/blog', label: t.nav.blog },
   ];
 
@@ -151,7 +155,7 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
                     e.preventDefault();
                     onNavigate(item.subpath);
                   }}
-                  className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                  className={`relative px-3 xl:px-4 py-2 text-xs xl:text-sm font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                     isHeroOverlay
                       ? active
                         ? 'text-sahyadri-950 font-semibold'

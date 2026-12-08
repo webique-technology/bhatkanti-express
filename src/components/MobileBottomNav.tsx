@@ -1,4 +1,5 @@
-import { BedDouble, BookOpen, Car, PlusCircle } from 'lucide-react';
+import { BedDouble, BookOpen, Car, PlusCircle, Sparkles } from 'lucide-react';
+import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import type { Language } from '../types/content';
 
 interface MobileBottomNavProps {
@@ -9,22 +10,25 @@ interface MobileBottomNavProps {
 
 const LABELS = {
   mr: {
-    travel: 'ट्रॅव्हल एजन्सी',
-    stay: 'स्टे / हॉटेल',
+    travel: 'ट्रॅव्हल',
+    stay: 'हॉटेल्स',
+    kumbh: 'कुंभ 2027',
     blog: 'ब्लॉग',
     listBiz: 'व्यवसाय जोडा',
   },
   hi: {
-    travel: 'ट्रैवल एजेंसी',
-    stay: 'स्टे / होटल',
+    travel: 'ट्रैवल',
+    stay: 'होटल',
+    kumbh: 'कुंभ 2027',
     blog: 'ब्लॉग',
     listBiz: 'व्यवसाय जोड़ें',
   },
   en: {
-    travel: 'Travel Agency',
+    travel: 'Travel',
     stay: 'Stay',
+    kumbh: 'Kumbh 2027',
     blog: 'Blog',
-    listBiz: 'List Business',
+    listBiz: 'List Biz',
   },
 };
 
@@ -45,6 +49,13 @@ export function MobileBottomNav({ lang, activeSubpath, onNavigate }: MobileBotto
       label: L.stay,
       icon: BedDouble,
       isActive: activeSubpath === '/hotels-resorts',
+    },
+    {
+      id: 'kumbh',
+      subpath: KUMBH_SUBPATH,
+      label: L.kumbh,
+      icon: Sparkles,
+      isActive: activeSubpath === KUMBH_SUBPATH,
     },
     {
       id: 'blog',
@@ -69,7 +80,7 @@ export function MobileBottomNav({ lang, activeSubpath, onNavigate }: MobileBotto
       className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-xl border-t border-paper-200 shadow-[0_-6px_24px_rgba(10,36,27,0.10)]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="grid grid-cols-4 h-16 max-w-xl mx-auto px-1">
+      <div className="grid grid-cols-5 h-16 max-w-xl mx-auto px-1">
         {items.map((item) => {
           const IconComp = item.icon;
           return (

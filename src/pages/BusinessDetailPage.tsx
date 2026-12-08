@@ -4,10 +4,8 @@ import {
   Award,
   BedDouble,
   Car,
-  Check,
   CheckCircle2,
   Clock,
-  Copy,
   Crown,
   Eye,
   Facebook,
@@ -47,6 +45,7 @@ interface BusinessDetailPageProps {
   lang: Language;
   business: BusinessListing;
   onNavigate: (subpath: string) => void;
+  isModalPreview?: boolean;
 }
 
 const COPY = {
@@ -75,13 +74,10 @@ const COPY = {
     connectTitlePremium: 'सोशल मीडिया संपर्क व शेअर करा',
     visitedLabel: 'लोकांनी भेट दिली',
     enquiriesLabel: 'चौकश्या पाठवल्या',
-    referralNoteTitle: 'भटकंती एक्सप्रेस वेबसाइट रेफरल विशेष सूट',
-    referralNoteBody: (pct: number) =>
-      `कृपया व्हॉट्सॲप किंवा फोनवरून थेट संपर्क साधताना "भटकंती एक्सप्रेस (Bhatkanti Express)" वेबसाइटचा संदर्भ द्या आणि या पॅकेजअंतर्गत ${pct}% विशेष सूट मिळवा.`,
-    openWhatsAppDirect: 'व्हॉट्सॲप चॅट सुरू करा (रेफरल संदेशासह)',
-    dialNowDirect: 'आता थेट कॉल करा',
-    copyReferralBtn: 'रेफरल कोड कॉपी करा',
-    copiedText: 'कॉपी झाले',
+    contactNowLabel: 'थेट कॉल करा',
+    whatsappLabel: 'व्हॉट्सॲप',
+    discountOfferLine: (pct: number) =>
+      `भटकंती एक्सप्रेस संदर्भ देऊन संपर्क साधा आणि ${pct}% विशेष सूट मिळवा.`,
   },
   hi: {
     overviewTitle: 'संपूर्ण विवरण',
@@ -108,13 +104,10 @@ const COPY = {
     connectTitlePremium: 'सोशल मीडिया संपर्क एवं शेयर करें',
     visitedLabel: 'लोगों ने विज़िट किया',
     enquiriesLabel: 'पूछताछ भेजी गई',
-    referralNoteTitle: 'भटकंती एक्सप्रेस वेबसाइट रेफरल विशेष छूट',
-    referralNoteBody: (pct: number) =>
-      `कृपया व्हाट्सऐप या कॉल पर सीधे संपर्क करते समय "भटकंती एक्सप्रेस (Bhatkanti Express)" वेबसाइट का संदर्भ दें और इस पैकेज पर ${pct}% विशेष छूट प्राप्त करें।`,
-    openWhatsAppDirect: 'व्हाट्सऐप चैट खोलें (रेफरल संदेश सहित)',
-    dialNowDirect: 'अभी सीधे कॉल करें',
-    copyReferralBtn: 'रेफरल कोड कॉपी करें',
-    copiedText: 'कॉपी हो गया',
+    contactNowLabel: 'सीधे कॉल करें',
+    whatsappLabel: 'व्हाट्सऐप',
+    discountOfferLine: (pct: number) =>
+      `भटकंती एक्सप्रेस का संदर्भ देकर संपर्क करें और ${pct}% विशेष छूट पाएं।`,
   },
   en: {
     overviewTitle: 'Complete Details',
@@ -141,38 +134,57 @@ const COPY = {
     connectTitlePremium: 'Social Media Connect & Share',
     visitedLabel: 'People Visited',
     enquiriesLabel: 'Enquiries Sent',
-    referralNoteTitle: 'Bhatkanti Express Website Referral Discount',
-    referralNoteBody: (pct: number) =>
-      `Please refer "Bhatkanti Express" website when connecting directly via WhatsApp or Call to claim your ${pct}% special discount on this package.`,
-    openWhatsAppDirect: 'Open WhatsApp with Referral Message',
-    dialNowDirect: 'Call Business Directly',
-    copyReferralBtn: 'Copy Referral Note',
-    copiedText: 'Copied',
+    contactNowLabel: 'Call Now',
+    whatsappLabel: 'WhatsApp',
+    discountOfferLine: (pct: number) =>
+      `Mention Bhatkanti Express when contacting to get ${pct}% special discount.`,
   },
 };
 
-export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetailPageProps) {
+export function BusinessDetailPage({
+  lang,
+  business,
+  onNavigate,
+  isModalPreview = false,
+}: BusinessDetailPageProps) {
   const t = UI[lang];
   const dt = t.directory;
   const C = COPY[lang];
 
-  const [activeConnectChannel, setActiveConnectChannel] = useState<'whatsapp' | 'call' | null>(null);
-  const [copiedRef, setCopiedRef] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<string>('');
   const [selectedVehicle, setSelectedVehicle] = useState<string>('');
+  const [showStickyContact, setShowStickyContact] = useState(false);
 
   // Track QR-code UTM landings cleanly in Google Analytics
   useEffect(() => {
     trackQrListingVisit(business.slug, business.name[lang], lang);
   }, [business.slug, business.name, lang]);
+
+  // Show sticky bottom Call & WhatsApp bar on mobile after scrolling 30% of the page
+  useEffect(() => {
+    if (isModalPreview || typeof window === 'undefined') {
+      setShowStickyContact(false);
+      return;
+    }
+    const handleScroll = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setShowStickyContact(maxScroll > 200 && window.scrollY >= maxScroll * 0.3);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [isModalPreview, business.slug]);
+
   const [liveVisitCount, setLiveVisitCount] = useState<number | null>(null);
   const [liveLeadCount, setLiveLeadCount] = useState<number | null>(null);
   const [animatedVisitCount, setAnimatedVisitCount] = useState<number>(0);
   const displayedVisitsRef = useRef<number>(0);
 
   useEffect(() => {
-    setActiveConnectChannel(null);
-    setCopiedRef(false);
     setSelectedRoom('');
     setSelectedVehicle('');
     setLiveVisitCount(null);
@@ -299,24 +311,56 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 sm:pb-14 space-y-5 text-white">
           <Breadcrumbs items={breadcrumbs} lang={lang} onNavigate={onNavigate} tone="dark" />
 
-          <div className="max-w-3xl space-y-3">
-            {/* Chosen Package Label (No Tabs / No Switcher) */}
-            <p
-              className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] ${
-                planTier === 'premium'
-                  ? 'text-ochre-400'
-                  : planTier === 'standard'
-                    ? 'text-sahyadri-100'
-                    : 'text-white/80'
-              }`}
-            >
-              <PlanIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{planLabel}</span>
-            </p>
+          <div className="max-w-4xl space-y-4">
+            <div className="flex items-start sm:items-center gap-4 sm:gap-5">
+              {/* Dedicated Business Logo Space */}
+              <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-2xl bg-white/95 border-2 border-white/60 shadow-xl overflow-hidden flex items-center justify-center shrink-0">
+                {business.logo ? (
+                  <img
+                    src={business.logo}
+                    alt={`${business.name[lang]} logo`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain p-1.5"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-paper-50 text-sahyadri-900 select-none px-1 text-center">
+                    <span className="font-editorial text-xl sm:text-2xl font-bold leading-none tracking-tight">
+                      {business.name.en
+                        .replace(/\(.*?\)/g, '')
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((w) => w[0])
+                        .join('')
+                        .toUpperCase()}
+                    </span>
+                    <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink-500 mt-1">
+                      LOGO
+                    </span>
+                  </div>
+                )}
+              </div>
 
-            <h1 className="font-editorial text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight drop-shadow-sm">
-              {business.name[lang]}
-            </h1>
+              <div className="min-w-0 space-y-2">
+                {/* Chosen Package Label (No Tabs / No Switcher) */}
+                <p
+                  className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold uppercase tracking-[0.18em] ${
+                    planTier === 'premium'
+                      ? 'text-ochre-400'
+                      : planTier === 'standard'
+                        ? 'text-sahyadri-100'
+                        : 'text-white/80'
+                  }`}
+                >
+                  <PlanIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{planLabel}</span>
+                </p>
+
+                <h1 className="font-editorial text-2xl sm:text-4xl lg:text-5xl font-bold leading-[1.1] tracking-tight drop-shadow-sm">
+                  {business.name[lang]}
+                </h1>
+              </div>
+            </div>
 
             {/* Two-Line Description Overlaid on Full Image */}
             <p className="text-base sm:text-lg text-white/90 leading-relaxed line-clamp-2 max-w-2xl">
@@ -401,57 +445,74 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                       return (
                         <div
                           key={room.id}
-                          className={`rounded-2xl border p-5 sm:p-6 transition-all space-y-4 ${
+                          className={`rounded-2xl border overflow-hidden transition-all ${
                             isPicked
                               ? 'border-terracotta-600 bg-terracotta-50/40 shadow-sm'
                               : 'border-paper-200 bg-white hover:border-sahyadri-800/40'
                           }`}
                         >
-                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                            <div>
-                              <h3 className="text-xl font-editorial font-bold text-ink-900">{room.name[lang]}</h3>
-                              <p className="text-xs sm:text-sm text-ink-600">
-                                {room.bedType[lang]} · {room.viewOrSize[lang]}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedRoom(room.name[lang]);
-                                scrollToEnquiry();
-                              }}
-                              className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
-                                isPicked
-                                  ? 'bg-sahyadri-800 text-white'
-                                  : 'bg-terracotta-600 text-white hover:bg-terracotta-700'
-                              }`}
-                            >
-                              {isPicked ? C.selectedBtn : C.selectRoomBtn}
-                            </button>
-                          </div>
+                          <div className="flex flex-col sm:flex-row">
+                            {room.image && (
+                              <div className="sm:w-52 md:w-56 shrink-0 aspect-[16/10] sm:aspect-auto bg-paper-100 overflow-hidden">
+                                <img
+                                  src={room.image}
+                                  alt={room.name[lang]}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            )}
 
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-paper-50 rounded-xl p-3.5 border border-paper-200">
-                            <div className="flex items-center gap-2 text-ink-800 font-medium">
-                              <Users className="w-4 h-4 text-sahyadri-800 shrink-0" />
-                              <span>{room.maxGuests[lang]}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-ink-800 font-medium">
-                              <Wind className="w-4 h-4 text-sahyadri-800 shrink-0" />
-                              <span>{room.acType[lang]}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-ink-800 font-medium">
-                              <Utensils className="w-4 h-4 text-terracotta-600 shrink-0" />
-                              <span>{room.mealPlan[lang]}</span>
-                            </div>
-                          </div>
+                            <div className="flex-1 p-5 sm:p-6 space-y-4">
+                              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div>
+                                  <h3 className="text-xl font-editorial font-bold text-ink-900">
+                                    {room.name[lang]}
+                                  </h3>
+                                  <p className="text-xs sm:text-sm text-ink-600">
+                                    {room.bedType[lang]} · {room.viewOrSize[lang]}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedRoom(room.name[lang]);
+                                    scrollToEnquiry();
+                                  }}
+                                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
+                                    isPicked
+                                      ? 'bg-sahyadri-800 text-white'
+                                      : 'bg-terracotta-600 text-white hover:bg-terracotta-700'
+                                  }`}
+                                >
+                                  {isPicked ? C.selectedBtn : C.selectRoomBtn}
+                                </button>
+                              </div>
 
-                          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-700">
-                            {room.amenities.map((am, idx) => (
-                              <span key={idx} className="inline-flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-sahyadri-800" />
-                                <span>{am[lang]}</span>
-                              </span>
-                            ))}
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-paper-50 rounded-xl p-3.5 border border-paper-200">
+                                <div className="flex items-center gap-2 text-ink-800 font-medium">
+                                  <Users className="w-4 h-4 text-sahyadri-800 shrink-0" />
+                                  <span>{room.maxGuests[lang]}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-ink-800 font-medium">
+                                  <Wind className="w-4 h-4 text-sahyadri-800 shrink-0" />
+                                  <span>{room.acType[lang]}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-ink-800 font-medium">
+                                  <Utensils className="w-4 h-4 text-terracotta-600 shrink-0" />
+                                  <span>{room.mealPlan[lang]}</span>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-700">
+                                {room.amenities.map((am, idx) => (
+                                  <span key={idx} className="inline-flex items-center gap-1.5">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-sahyadri-800" />
+                                    <span>{am[lang]}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
                           </div>
                         </div>
                       );
@@ -471,7 +532,19 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                       <tbody className="divide-y divide-paper-200 bg-white">
                         {business.roomTypes.map((room) => (
                           <tr key={room.id} className="hover:bg-paper-50/70">
-                            <td className="px-4 py-3.5 font-semibold text-ink-900">{room.name[lang]}</td>
+                            <td className="px-4 py-3.5 font-semibold text-ink-900">
+                              <div className="flex items-center gap-3">
+                                {room.image && (
+                                  <img
+                                    src={room.image}
+                                    alt={room.name[lang]}
+                                    loading="lazy"
+                                    className="w-16 h-12 rounded-lg object-cover shrink-0 bg-paper-100"
+                                  />
+                                )}
+                                <span>{room.name[lang]}</span>
+                              </div>
+                            </td>
                             <td className="px-4 py-3.5 text-ink-700">{room.maxGuests[lang]}</td>
                             <td className="px-4 py-3.5 text-ink-700">
                               {room.acType[lang]} · {room.bedType[lang]}
@@ -515,56 +588,71 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                       return (
                         <div
                           key={vehicle.id}
-                          className={`rounded-2xl border p-5 sm:p-6 transition-all space-y-4 ${
+                          className={`rounded-2xl border overflow-hidden transition-all ${
                             isPicked
                               ? 'border-sahyadri-800 bg-sahyadri-50/50 shadow-sm'
                               : 'border-paper-200 bg-white hover:border-sahyadri-800/40'
                           }`}
                         >
-                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                            <div>
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-terracotta-600">
-                                {vehicle.category[lang]}
+                          <div className="flex flex-col sm:flex-row">
+                            {vehicle.image && (
+                              <div className="sm:w-52 md:w-56 shrink-0 aspect-[16/10] sm:aspect-auto bg-paper-100 overflow-hidden">
+                                <img
+                                  src={vehicle.image}
+                                  alt={vehicle.name[lang]}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            )}
+
+                            <div className="flex-1 p-5 sm:p-6 space-y-4">
+                              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div>
+                                  <p className="text-[11px] font-bold uppercase tracking-wider text-terracotta-600">
+                                    {vehicle.category[lang]}
+                                  </p>
+                                  <h3 className="text-xl font-editorial font-bold text-ink-900">
+                                    {vehicle.name[lang]}
+                                  </h3>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedVehicle(vehicle.name[lang]);
+                                    scrollToEnquiry();
+                                  }}
+                                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
+                                    isPicked
+                                      ? 'bg-terracotta-600 text-white'
+                                      : 'bg-sahyadri-800 text-white hover:bg-sahyadri-900'
+                                  }`}
+                                >
+                                  {isPicked ? C.selectedBtn : C.selectVehicleBtn}
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-paper-50 rounded-xl p-3.5 border border-paper-200">
+                                <div className="flex items-center gap-2 text-ink-800 font-medium">
+                                  <Users className="w-4 h-4 text-sahyadri-800 shrink-0" />
+                                  <span>{vehicle.seating[lang]}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-ink-800 font-medium">
+                                  <Wind className="w-4 h-4 text-sahyadri-800 shrink-0" />
+                                  <span>{vehicle.acType[lang]}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-ink-800 font-medium">
+                                  <Luggage className="w-4 h-4 text-terracotta-600 shrink-0" />
+                                  <span>{vehicle.luggageNote[lang]}</span>
+                                </div>
+                              </div>
+
+                              <p className="text-xs sm:text-sm text-ink-700 leading-relaxed">
+                                <span className="font-semibold text-ink-900">{C.bestForLabel}: </span>
+                                {vehicle.bestFor[lang]}
                               </p>
-                              <h3 className="text-xl font-editorial font-bold text-ink-900">
-                                {vehicle.name[lang]}
-                              </h3>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedVehicle(vehicle.name[lang]);
-                                scrollToEnquiry();
-                              }}
-                              className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
-                                isPicked
-                                  ? 'bg-terracotta-600 text-white'
-                                  : 'bg-sahyadri-800 text-white hover:bg-sahyadri-900'
-                              }`}
-                            >
-                              {isPicked ? C.selectedBtn : C.selectVehicleBtn}
-                            </button>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-paper-50 rounded-xl p-3.5 border border-paper-200">
-                            <div className="flex items-center gap-2 text-ink-800 font-medium">
-                              <Users className="w-4 h-4 text-sahyadri-800 shrink-0" />
-                              <span>{vehicle.seating[lang]}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-ink-800 font-medium">
-                              <Wind className="w-4 h-4 text-sahyadri-800 shrink-0" />
-                              <span>{vehicle.acType[lang]}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-ink-800 font-medium">
-                              <Luggage className="w-4 h-4 text-terracotta-600 shrink-0" />
-                              <span>{vehicle.luggageNote[lang]}</span>
                             </div>
                           </div>
-
-                          <p className="text-xs sm:text-sm text-ink-700 leading-relaxed">
-                            <span className="font-semibold text-ink-900">{C.bestForLabel}: </span>
-                            {vehicle.bestFor[lang]}
-                          </p>
                         </div>
                       );
                     })}
@@ -584,10 +672,22 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                         {business.availableVehicles.map((vehicle) => (
                           <tr key={vehicle.id} className="hover:bg-paper-50/70">
                             <td className="px-4 py-3.5 font-semibold text-ink-900">
-                              {vehicle.name[lang]}
-                              <span className="block text-[11px] font-normal text-ink-500">
-                                {vehicle.category[lang]}
-                              </span>
+                              <div className="flex items-center gap-3">
+                                {vehicle.image && (
+                                  <img
+                                    src={vehicle.image}
+                                    alt={vehicle.name[lang]}
+                                    loading="lazy"
+                                    className="w-16 h-12 rounded-lg object-cover shrink-0 bg-paper-100"
+                                  />
+                                )}
+                                <div>
+                                  <span>{vehicle.name[lang]}</span>
+                                  <span className="block text-[11px] font-normal text-ink-500">
+                                    {vehicle.category[lang]}
+                                  </span>
+                                </div>
+                              </div>
                             </td>
                             <td className="px-4 py-3.5 text-ink-700">{vehicle.seating[lang]}</td>
                             <td className="px-4 py-3.5 text-ink-700">{vehicle.acType[lang]}</td>
@@ -766,11 +866,13 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
               </section>
             )}
 
-            {/* CONTACT & SOCIAL MEDIA CONNECTIVITY (Gated by Subscription Package)
-                - Basic: Direct Call + Share Bar
-                - Standard: WhatsApp + Direct Call + Share Bar
-                - Premium: WhatsApp + Direct Call + Instagram + Facebook + YouTube + Share Bar */}
-            <section className="pt-8 border-t border-paper-200 space-y-5">
+            {/* CONTACT & SOCIAL MEDIA CONNECTIVITY (Direct Actions — No Popups) */}
+            <section className="pt-8 border-t border-paper-200 space-y-4">
+              <p className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-terracotta-50 border border-terracotta-600/20 text-xs sm:text-sm font-semibold text-terracotta-800 max-w-full">
+                <Gift className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
+                <span className="truncate">{C.discountOfferLine(discountPercent)}</span>
+              </p>
+
               <h2 className="text-xl sm:text-2xl font-editorial font-bold text-ink-900">
                 {hasAdvanced
                   ? C.connectTitlePremium
@@ -779,56 +881,38 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                     : C.connectTitleBasic}
               </h2>
 
-              {/* Mandatory Website Referral Discount Callout for WhatsApp & Call */}
-              <div className="rounded-2xl bg-gradient-to-r from-terracotta-50 to-paper-50 border border-terracotta-600/25 p-4 sm:p-5 flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-terracotta-600 text-white flex items-center justify-center shrink-0 font-editorial font-bold text-sm tabular-nums">
-                  {discountPercent}%
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs sm:text-sm font-bold text-terracotta-800 flex items-center gap-1.5">
-                    <Gift className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
-                    <span>{C.referralNoteTitle}</span>
-                  </p>
-                  <p className="text-xs sm:text-sm text-ink-700 leading-relaxed">
-                    {C.referralNoteBody(discountPercent)}
-                  </p>
-                </div>
-              </div>
-
               <div className="flex flex-wrap items-center gap-3">
                 {hasMedium && (
-                  <button
-                    type="button"
+                  <a
+                    href={directLinks.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => {
                       trackWhatsAppClick(business.id, currentPath);
                       void recordDirectConnectClick(business.slug, 'whatsapp');
-                      setActiveConnectChannel('whatsapp');
                     }}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-bold hover:brightness-95 transition-all cursor-pointer shadow-xs"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-bold hover:brightness-95 transition-all shadow-xs"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    <span>WhatsApp ({discountPercent}% Off)</span>
-                  </button>
+                    <span>WhatsApp</span>
+                  </a>
                 )}
 
-                <button
-                  type="button"
+                <a
+                  href={directLinks.telUrl}
                   onClick={() => {
                     void recordDirectConnectClick(business.slug, 'call');
-                    setActiveConnectChannel('call');
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sahyadri-800 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-900 transition-colors cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sahyadri-800 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-900 transition-colors shadow-xs"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>
-                    {dt.callPreview} ({discountPercent}% Off)
-                  </span>
-                </button>
+                  <span>{dt.callPreview}</span>
+                </a>
 
                 {hasAdvanced && (
                   <>
                     <a
-                      href="https://instagram.com/bhatkantiexpress"
+                      href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#E1306C] to-[#F77737] text-white text-xs sm:text-sm font-bold hover:brightness-105 transition-all shadow-xs"
@@ -838,7 +922,7 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                     </a>
 
                     <a
-                      href="https://facebook.com/bhatkantiexpress"
+                      href="https://www.facebook.com/share/1A1vj2ryKD/"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#1877F2] text-white text-xs sm:text-sm font-bold hover:brightness-105 transition-all shadow-xs"
@@ -848,7 +932,7 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                     </a>
 
                     <a
-                      href="https://youtube.com/@bhatkantiexpress"
+                      href="https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#FF0000] text-white text-xs sm:text-sm font-bold hover:brightness-105 transition-all shadow-xs"
@@ -859,58 +943,6 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                   </>
                 )}
               </div>
-
-              {activeConnectChannel && (
-                <div className="rounded-2xl bg-sahyadri-50 border border-sahyadri-800/20 p-5 space-y-4">
-                  <p className="text-xs sm:text-sm text-ink-700 font-medium">
-                    {business.contactDisplay.phonePlaceholder} · {business.contactDisplay.ownerEmail}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    {activeConnectChannel === 'whatsapp' ? (
-                      <a
-                        href={directLinks.whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-bold hover:brightness-95 transition-all shadow-xs"
-                      >
-                        <MessageSquare className="w-4 h-4" />
-                        <span>{C.openWhatsAppDirect}</span>
-                        <ArrowUpRight className="w-4 h-4" />
-                      </a>
-                    ) : (
-                      <a
-                        href={directLinks.telUrl}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sahyadri-800 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-900 transition-colors shadow-xs"
-                      >
-                        <Phone className="w-4 h-4" />
-                        <span>
-                          {C.dialNowDirect}: {business.contactDisplay.phonePlaceholder}
-                        </span>
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(directLinks.referralCodeText);
-                          setCopiedRef(true);
-                          setTimeout(() => setCopiedRef(false), 2000);
-                        } catch {
-                          // Ignore clipboard errors
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-paper-200 text-ink-800 text-xs font-semibold hover:border-sahyadri-800 transition-colors cursor-pointer"
-                    >
-                      {copiedRef ? <Check className="w-3.5 h-3.5 text-sahyadri-800" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>
-                        {copiedRef ? C.copiedText : `${C.copyReferralBtn}: ${directLinks.referralCodeText}`}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              )}
 
               <ShareBar
                 lang={lang}
@@ -924,19 +956,12 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                 discountBadge={sharePayload.discountBadge}
                 buildCustomShareText={sharePayload.buildShareMessage}
                 onBookNowClick={scrollToEnquiry}
-                showPreviewCard
-              />
-
-              <BusinessQrCard
-                lang={lang}
-                business={business}
-                discountPercent={discountPercent}
               />
             </section>
           </div>
 
-          {/* RIGHT STICKY SIDEBAR ENQUIRY FORM (Gated strictly by business.planTier) */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-24">
+          {/* RIGHT STICKY SIDEBAR: ENQUIRY FORM + SIMPLE QR CODE WITH DOWNLOAD */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
             <LeadEnquiryForm
               lang={lang}
               business={business}
@@ -944,9 +969,48 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
               preselectedRoom={selectedRoom}
               preselectedVehicle={selectedVehicle}
             />
+
+            <BusinessQrCard
+              lang={lang}
+              business={business}
+              discountPercent={discountPercent}
+              variant="sidebar"
+            />
           </aside>
         </div>
       </div>
+
+      {/* MOBILE-ONLY STICKY BOTTOM CALL & WHATSAPP BAR (Appears after 30% scroll) */}
+      {!isModalPreview && showStickyContact && (
+        <div className="lg:hidden fixed bottom-[68px] inset-x-0 z-40 px-3 sm:px-4 pointer-events-none">
+          <div className="pointer-events-auto max-w-md mx-auto rounded-2xl bg-white/95 backdrop-blur-md border border-paper-200 shadow-[0_12px_32px_rgba(16,56,43,0.18)] p-2.5 flex items-center gap-2.5">
+            <a
+              href={directLinks.telUrl}
+              onClick={() => {
+                void recordDirectConnectClick(business.slug, 'call');
+              }}
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sahyadri-800 hover:bg-sahyadri-900 text-white text-xs sm:text-sm font-bold transition-colors"
+            >
+              <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{C.contactNowLabel}</span>
+            </a>
+
+            <a
+              href={directLinks.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackWhatsAppClick(business.id, currentPath);
+                void recordDirectConnectClick(business.slug, 'whatsapp');
+              }}
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#25D366] hover:brightness-95 text-white text-xs sm:text-sm font-bold transition-all"
+            >
+              <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{C.whatsappLabel}</span>
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

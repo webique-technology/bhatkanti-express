@@ -9,6 +9,7 @@ import { BLOG_ARTICLES } from '../data/blogs';
 import { getReelsForDestination } from '../data/businesses';
 import { getDestinationBySlug } from '../data/destinations';
 import { UI } from '../data/i18n';
+import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
 import type { BlogArticle, Language } from '../types/content';
 
@@ -190,6 +191,42 @@ export function BlogDetailPage({ lang, article, onNavigate }: BlogDetailPageProp
                   </a>
                 </div>
               </div>
+            )}
+
+            {linkedDestination?.region === 'north-maharashtra' && (
+              <a
+                href={`/${lang}${KUMBH_SUBPATH}`}
+                onClick={go(KUMBH_SUBPATH)}
+                className="block rounded-2xl bg-sahyadri-950 text-white p-5 space-y-2 hover:bg-sahyadri-900 transition-colors shadow-xs"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ochre-400">
+                  {lang === 'mr'
+                    ? 'अधिकृत कुंभमेळा मार्गदर्शिका'
+                    : lang === 'hi'
+                      ? 'आधिकारिक कुंभ मेला गाइड'
+                      : 'Verified Pilgrimage Guide'}
+                </p>
+                <h3 className="font-editorial text-lg font-bold leading-snug">
+                  {lang === 'mr'
+                    ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभमेळा २०२७'
+                    : lang === 'hi'
+                      ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभ मेला २०२७'
+                      : 'Nashik–Trimbakeshwar Simhastha Kumbh 2027'}
+                </h3>
+                <p className="text-xs text-white/80 leading-relaxed">
+                  {lang === 'mr'
+                    ? 'अधिकृत अमृत स्नान तारखा, तीर्थस्थळे, प्रवास व शासकीय पोर्टल पहा.'
+                    : lang === 'hi'
+                      ? 'आधिकारिक अमृत स्नान तिथियाँ, तीर्थस्थल, यात्रा व सरकारी पोर्टल देखें।'
+                      : 'Official Amrit Snan dates, sacred sites, travel info & government portals.'}
+                </p>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ochre-400 pt-1">
+                  <span>
+                    {lang === 'mr' ? 'संपूर्ण माहिती पहा' : lang === 'hi' ? 'पूरी जानकारी देखें' : 'Read Official Guide'}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </a>
             )}
 
             <div className="border border-paper-200 rounded-2xl p-6 space-y-4 bg-white">

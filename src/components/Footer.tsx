@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react';
-import { BarChart3, Users } from 'lucide-react';
 import { UI } from '../data/i18n';
+import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import { REGIONS } from '../data/regionsAndCategories';
 import type { Language } from '../types/content';
 import { BrandMark } from './HeritageIcons';
 import { SectionWave } from './SectionWaves';
-import { SocialConnectBand } from './SocialConnectBand';
-import { getMonthLabel, subscribeWebsiteVisits } from '../utils/visitors';
+import { SocialCircleLinks } from './SocialCircleLinks';
 
 interface FooterProps {
   lang: Language;
@@ -14,42 +12,8 @@ interface FooterProps {
   isHome?: boolean;
 }
 
-const VISITOR_COPY = {
-  mr: {
-    label: 'मासिक वेबसाइट वाचक',
-    thisMonth: 'चालू महिना',
-    totalLabel: 'एकूण वेबसाइट भेटी',
-  },
-  hi: {
-    label: 'मासिक वेबसाइट विज़िटर',
-    thisMonth: 'वर्तमान माह',
-    totalLabel: 'कुल वेबसाइट विज़िट्स',
-  },
-  en: {
-    label: 'Monthly Website Visitors',
-    thisMonth: 'Current Month',
-    totalLabel: 'Total Website Visits',
-  },
-};
-
 export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
   const t = UI[lang];
-  const vc = VISITOR_COPY[lang];
-  const [monthlyVisits, setMonthlyVisits] = useState<number | null>(null);
-  const [totalVisits, setTotalVisits] = useState<number | null>(null);
-  const [monthText, setMonthText] = useState<string>('');
-
-  useEffect(() => {
-    setMonthText(getMonthLabel(lang));
-  }, [lang]);
-
-  useEffect(() => {
-    const unsubscribe = subscribeWebsiteVisits((snapshot) => {
-      if (snapshot.monthly !== null) setMonthlyVisits(snapshot.monthly);
-      if (snapshot.total !== null) setTotalVisits(snapshot.total);
-    });
-    return unsubscribe;
-  }, []);
 
   const linkClick = (subpath: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -58,18 +22,15 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
 
   return (
     <div className={isHome ? '' : 'mt-12'}>
-      {/* Big Creative Social Media Section Right Above the Footer */}
-      <SocialConnectBand lang={lang} topBgClass={isHome ? 'bg-paper-50' : 'bg-white'} />
-
       <SectionWave
         fillClass="fill-sahyadri-950"
-        bgClass="bg-paper-100"
+        bgClass={isHome ? 'bg-paper-50' : 'bg-white'}
         variant="ridge"
       />
       <footer className="bg-sahyadri-950 bg-topo-dark text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 lg:pb-10">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-10 pb-10 border-b border-white/12">
-            {/* Brand, Platform Clarity & Monthly Visitor Counter */}
+            {/* Brand, Platform Clarity & Circular Social Media Icons */}
             <div className="col-span-2 sm:col-span-4 lg:col-span-4 space-y-4">
               <a
                 href={`/${lang}/`}
@@ -81,29 +42,9 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
               </a>
               <p className="text-sm text-white/80 leading-relaxed max-w-sm">{t.footer.platformSummary}</p>
 
-              {/* Monthly Website Visitor Counter */}
-              <div className="rounded-2xl bg-white/7 border border-white/14 p-4 max-w-sm space-y-2">
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{vc.label}</span>
-                  </span>
-                  <BarChart3 className="w-3.5 h-3.5 text-white/60" aria-hidden="true" />
-                </div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-editorial text-3xl font-bold text-white tabular-nums tracking-tight">
-                    {monthlyVisits === null ? '--' : monthlyVisits.toLocaleString('en-IN')}
-                  </p>
-                  <span className="text-xs font-medium text-white/75">
-                    {monthText || vc.thisMonth}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 text-[11px] text-white/65">
-                  <span>{vc.totalLabel}</span>
-                  <span className="font-semibold text-white/90 tabular-nums">
-                    {totalVisits === null ? '--' : totalVisits.toLocaleString('en-IN')}
-                  </span>
-                </div>
+              {/* Circular Social Media Icons */}
+              <div className="pt-1">
+                <SocialCircleLinks variant="footer" />
               </div>
             </div>
 
@@ -129,6 +70,19 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                       : lang === 'hi'
                         ? 'महाराष्ट्र (६ संभाग · ३६ जिले)'
                         : 'Maharashtra (6 Divisions · 36 Districts)'}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`/${lang}${KUMBH_SUBPATH}`}
+                    onClick={linkClick(KUMBH_SUBPATH)}
+                    className="text-ochre-400 font-semibold hover:text-white transition-colors"
+                  >
+                    {lang === 'mr'
+                      ? 'सिंहस्थ कुंभ 2027'
+                      : lang === 'hi'
+                        ? 'सिंहस्थ कुंभ 2027'
+                        : 'Simhastha Kumbh 2027'}
                   </a>
                 </li>
                 <li>
@@ -225,7 +179,7 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                 </li>
                 <li>
                   <a
-                    href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
+                    href="https://instagram.com/bhatkantiexpress"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-ochre-400 transition-colors"

@@ -26,7 +26,9 @@ import { ListBusinessPage } from './pages/ListBusinessPage';
 import { MaharashtraRegionsPage } from './pages/maharashtraRegions';
 import { OwnerEnquiriesPage } from './pages/OwnerEnquiriesPage';
 import { RegionPage } from './pages/RegionPage';
+import { SimhasthaKumbhPage } from './pages/SimhasthaKumbhPage';
 import { TRAVEL_SEO_FAQS, TravelServicesPage } from './pages/TravelServicesPage';
+import { buildKumbhSeoData, KUMBH_ROUTE_SLUG } from './data/kumbhMela2027';
 import { MAHARASHTRA_REGIONS_GUIDE } from './data/maharashtraRegions';
 import type { Language } from './types/content';
 import {
@@ -287,6 +289,25 @@ export default function App() {
           })),
         },
       };
+    } else if (segments[0] === KUMBH_ROUTE_SLUG) {
+      const kumbhSeo = buildKumbhSeoData(lang, origin);
+      title = kumbhSeo.title;
+      description = kumbhSeo.description;
+      type = 'article';
+      image = kumbhSeo.image;
+      breadcrumbItems = [
+        { label: t.nav.home, subpath: '/' },
+        {
+          label:
+            lang === 'mr'
+              ? 'सिंहस्थ कुंभ २०२७'
+              : lang === 'hi'
+                ? 'सिंहस्थ कुंभ २०२७'
+                : 'Simhastha Kumbh 2027',
+        },
+      ];
+      primarySchema = kumbhSeo.eventSchema;
+      extraSchemas.push(kumbhSeo.faqSchema);
     } else if (segments[0] === 'destinations') {
       title = `${t.nav.destinations} | ${brand}`;
       description = t.sections.nashikSubtitle;
@@ -666,6 +687,10 @@ export default function App() {
 
     if (first === 'maharashtra-regions') {
       return <MaharashtraRegionsPage lang={lang} onNavigate={navigate} />;
+    }
+
+    if (first === KUMBH_ROUTE_SLUG) {
+      return <SimhasthaKumbhPage lang={lang} onNavigate={navigate} />;
     }
 
     if (first === 'category' && second) {

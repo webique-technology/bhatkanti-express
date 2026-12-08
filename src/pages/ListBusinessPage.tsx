@@ -1,19 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  ArrowUpRight,
-  Building2,
-  Car,
   Check,
   Eye,
   Gift,
-  Lock,
-  Mail,
-  MapPin,
-  MessageCircle,
   Percent,
-  Phone,
-  Sparkles,
+  X,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SectionWave } from '../components/SectionWaves';
@@ -21,146 +13,24 @@ import {
   DEMO_BUSINESSES,
   PACKAGE_REFERRAL_DISCOUNT,
   SUBSCRIPTION_PLANS,
-  SUBSCRIPTION_TIER_LABELS,
 } from '../data/businesses';
 import { UI } from '../data/i18n';
 import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
-import type { DistrictId, Language, SubscriptionTier } from '../types/content';
+import type { BusinessListing, DistrictId, Language, SubscriptionTier } from '../types/content';
+import { BusinessDetailPage } from './BusinessDetailPage';
 
 interface ListBusinessPageProps {
   lang: Language;
   onNavigate?: (subpath: string) => void;
 }
 
-interface PackageFeatureMatrixRow {
-  label: Record<Language, string>;
-  basic: { included: boolean; detail: Record<Language, string> };
-  standard: { included: boolean; detail: Record<Language, string> };
-  premium: { included: boolean; detail: Record<Language, string> };
-}
-
-const PACKAGE_SHOWCASE_FEATURES: PackageFeatureMatrixRow[] = [
-  {
-    label: {
-      mr: 'भटकंती एक्सप्रेस वेबसाइट रेफरल सूट',
-      hi: 'भटकंती एक्सप्रेस वेबसाइट रेफरल छूट',
-      en: 'Website Referral Discount for Customers',
-    },
-    basic: {
-      included: true,
-      detail: { mr: '२% वेबसाइट रेफरल सूट', hi: '२% वेबसाइट रेफरल छूट', en: '2% Referral Discount' },
-    },
-    standard: {
-      included: true,
-      detail: { mr: '३% वेबसाइट रेफरल सूट', hi: '३% वेबसाइट रेफरल छूट', en: '3% Referral Discount' },
-    },
-    premium: {
-      included: true,
-      detail: { mr: '४% वेबसाइट रेफरल सूट', hi: '४% वेबसाइट रेफरल छूट', en: '4% Referral Discount' },
-    },
-  },
-  {
-    label: {
-      mr: 'दुहेरी चौकशी (ईमेल + व्हॉट्सॲप एकाच वेळी)',
-      hi: 'दोहरी पूछताछ (ईमेल + व्हाट्सएप एक साथ)',
-      en: 'Dual Enquiry Delivery (Email + WhatsApp)',
-    },
-    basic: {
-      included: true,
-      detail: { mr: 'मालकाच्या ईमेल व व्हॉट्सॲपवर थेट', hi: 'मालिक के ईमेल व व्हाट्सएप पर सीधे', en: 'Direct to Owner Email & WhatsApp' },
-    },
-    standard: {
-      included: true,
-      detail: { mr: 'पूर्ण चौकशी फॉर्म + ईमेल व व्हॉट्सॲप', hi: 'पूर्ण फॉर्म + ईमेल व व्हाट्सएप', en: 'Full Form + Email & WhatsApp' },
-    },
-    premium: {
-      included: true,
-      detail: { mr: 'प्राधान्य लीड + ईमेल व व्हॉट्सॲप', hi: 'प्राथमिकता लीड + ईमेल व व्हाट्सएप', en: 'Priority Lead + Email & WhatsApp' },
-    },
-  },
-  {
-    label: {
-      mr: 'खोल्या / वाहने व सेवा प्रदर्शन',
-      hi: 'कमरे / वाहन और सेवा शोकेस',
-      en: 'Rooms / Vehicles & Service Display',
-    },
-    basic: {
-      included: true,
-      detail: { mr: 'संक्षिप्त दर व सुविधा तक्ता', hi: 'संक्षिप्त दर व सुविधा तालिका', en: 'Compact rate & overview table' },
-    },
-    standard: {
-      included: true,
-      detail: { mr: 'फोटोंसह सविस्तर रूम / वाहन कार्ड्स', hi: 'फोटो के साथ विस्तृत रूम / वाहन कार्ड्स', en: 'Rich visual room / vehicle cards' },
-    },
-    premium: {
-      included: true,
-      detail: { mr: 'रिच कार्ड्स + खास हायलाइट बॅज', hi: 'रिच कार्ड्स + विशेष हाइलाइट बैज', en: 'Rich cards + Featured priority placement' },
-    },
-  },
-  {
-    label: {
-      mr: 'फोटो गॅलरी (एका ओळीत ४ फोटो)',
-      hi: 'फोटो गैलरी (एक पंक्ति में ४ फोटो)',
-      en: 'Multi-Photo Gallery (4-in-a-Row)',
-    },
-    basic: {
-      included: false,
-      detail: { mr: 'फक्त मुख्य कव्हर फोटो', hi: 'केवल मुख्य कवर फोटो', en: 'Cover photo only' },
-    },
-    standard: {
-      included: true,
-      detail: { mr: 'लवचिक ४-इन-अ-रो फोटो गॅलरी', hi: 'लचीली ४-इन-अ-रो फोटो गैलरी', en: 'Flexible 4-in-a-row photo gallery' },
-    },
-    premium: {
-      included: true,
-      detail: { mr: 'पूर्ण गॅलरी + इन्स्टाग्राम रील हायलाइट', hi: 'पूर्ण गैलरी + इंस्टाग्राम रील हाइलाइट', en: 'Full gallery + Instagram Reel spotlight' },
-    },
-  },
-  {
-    label: {
-      mr: 'थेट कॉल व व्हॉट्सॲप कनेक्ट',
-      hi: 'डायरेक्ट कॉल और व्हाट्सएप कनेक्ट',
-      en: 'Direct Call & WhatsApp Connect',
-    },
-    basic: {
-      included: true,
-      detail: { mr: 'थेट कॉल + रेफरल सूट सूचना', hi: 'डायरेक्ट कॉल + रेफरल छूट नोट', en: 'Direct Call + Referral Note' },
-    },
-    standard: {
-      included: true,
-      detail: { mr: 'थेट व्हॉट्सॲप + कॉल + रेफरल सूट', hi: 'डायरेक्ट व्हाट्सएप + कॉल + रेफरल छूट', en: 'Direct WhatsApp + Call + Referral Note' },
-    },
-    premium: {
-      included: true,
-      detail: { mr: 'व्हॉट्सॲप + कॉल + सोशल लिंक्स + ट्रॅकिंग', hi: 'व्हाट्सएप + कॉल + सोशल लिंक्स + ट्रैकिंग', en: 'WhatsApp + Call + Social Links + Tracking' },
-    },
-  },
-  {
-    label: {
-      mr: 'लाइव्ह भेटी व चौकशी संख्या ट्रॅकिंग',
-      hi: 'लाइव विज़िट और पूछताछ संख्या ट्रैकिंग',
-      en: 'Live Visitor & Enquiry Counter Tracking',
-    },
-    basic: {
-      included: true,
-      detail: { mr: 'थेट प्रोफाइल भेटी व चौकशी मोजणी', hi: 'लाइव प्रोफाइल व्यू और पूछताछ गिनती', en: 'Live views & enquiry counts' },
-    },
-    standard: {
-      included: true,
-      detail: { mr: 'भेटी + फॉर्म + व्हॉट्सॲप + कॉल ट्रॅकिंग', hi: 'व्यू + फॉर्म + व्हाट्सएप + कॉल ट्रैकिंग', en: 'Views + Form + WhatsApp + Call tracking' },
-    },
-    premium: {
-      included: true,
-      detail: { mr: 'पूर्ण ट्रॅफिक व लीड ॲनालिटिक्स + होमपेज प्राधान्य', hi: 'पूर्ण ट्रैफिक व लीड एनालिटिक्स + होमपेज प्राथमिकता', en: 'Full traffic & lead analytics + Homepage spotlight' },
-    },
-  },
-];
-
 export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
   const navT = UI[lang].nav;
   const t = UI[lang].listBusiness;
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('yearly');
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionTier>('standard');
+  const [previewBusiness, setPreviewBusiness] = useState<BusinessListing | null>(null);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const [businessName, setBusinessName] = useState('');
@@ -171,17 +41,33 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
   const [contactPhone, setContactPhone] = useState('');
   const [notes, setNotes] = useState('');
 
-  const selectedPlanObj = useMemo(
-    () => SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) || SUBSCRIPTION_PLANS[1],
-    [selectedPlan],
-  );
+  useEffect(() => {
+    if (!previewBusiness && !showOnboardingModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewBusiness(null);
+        setShowOnboardingModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [previewBusiness, showOnboardingModal]);
 
-  const showcaseDemos = useMemo(
-    () => DEMO_BUSINESSES.filter((b) => b.planTier === selectedPlan),
-    [selectedPlan],
-  );
+  const openPlanDemoPopup = (tier: SubscriptionTier) => {
+    const match = DEMO_BUSINESSES.find((b) => b.planTier === tier) || DEMO_BUSINESSES[0];
+    if (match) setPreviewBusiness(match);
+  };
 
-  const selectedDiscount = PACKAGE_REFERRAL_DISCOUNT[selectedPlan];
+  const openOnboardingPopup = (tier?: SubscriptionTier) => {
+    if (tier) setSelectedPlan(tier);
+    setSubmitted(false);
+    setShowOnboardingModal(true);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -277,9 +163,7 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
             <div className="flex flex-col sm:items-start lg:items-end gap-2.5 shrink-0">
               <button
                 type="button"
-                onClick={() =>
-                  document.getElementById('business-onboarding-form')?.scrollIntoView({ behavior: 'smooth' })
-                }
+                onClick={() => openOnboardingPopup()}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white text-sahyadri-950 text-sm font-bold hover:bg-ochre-400 transition-colors cursor-pointer shadow-lg whitespace-nowrap"
               >
                 <span>
@@ -332,10 +216,10 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
               </h2>
               <p className="text-xs sm:text-sm text-ink-600">
                 {lang === 'mr'
-                  ? 'कोणतेही पॅकेज निवडा आणि खाली त्या पॅकेजचा संपूर्ण लाइव्ह डेमो व वैशिष्ट्ये पहा.'
+                  ? 'कोणतेही पॅकेज निवडा आणि लाइव्ह डेमो बटणावर क्लिक करून प्रत्यक्ष प्रोफाइल पहा.'
                   : lang === 'hi'
-                    ? 'किसी भी पैकेज को चुनें और नीचे उसका लाइव डेमो व फीचर शोकेस देखें।'
-                    : 'Select any package below to preview its exact live demo profiles, enquiry flow, and website referral discount tier.'}
+                    ? 'किसी भी पैकेज को चुनें और लाइव डेमो बटन पर क्लिक करके प्रोफाइल देखें।'
+                    : 'Choose a package and click Preview Live Demo on any plan to see how your business profile looks.'}
               </p>
             </div>
             <div className="inline-flex p-1 bg-paper-100 rounded-lg gap-1 self-start">
@@ -438,7 +322,7 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedPlan(plan.id);
-                        document.getElementById('package-demo-showcase')?.scrollIntoView({ behavior: 'smooth' });
+                        openPlanDemoPopup(plan.id);
                       }}
                       className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                         plan.recommended
@@ -451,10 +335,10 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>
                         {lang === 'mr'
-                          ? 'या पॅकेजचा लाइव्ह डेमो पहा'
+                          ? 'लाइव्ह डेमो पहा'
                           : lang === 'hi'
-                            ? 'इस पैकेज का लाइव डेमो देखें'
-                            : 'Preview Live Demo Showcase'}
+                            ? 'लाइव डेमो देखें'
+                            : 'Preview Live Demo'}
                       </span>
                     </button>
 
@@ -462,8 +346,7 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelectedPlan(plan.id);
-                        document.getElementById('business-onboarding-form')?.scrollIntoView({ behavior: 'smooth' });
+                        openOnboardingPopup(plan.id);
                       }}
                       className={`w-full py-3 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
                         plan.recommended
@@ -482,418 +365,205 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
           </div>
         </section>
 
-        {/* Interactive Package-Wise Demo Showcase for Business Owners */}
-        <section
-          id="package-demo-showcase"
-          className="rounded-3xl bg-paper-50 border border-paper-200 p-6 sm:p-8 lg:p-10 space-y-8 scroll-mt-24"
+      </div>
+
+      {/* Onboarding Interest Form Popup */}
+      {showOnboardingModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.onboardingTitle}
+          onClick={() => setShowOnboardingModal(false)}
+          className="fixed inset-0 z-[55] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
         >
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-            <div className="space-y-2 max-w-2xl">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-terracotta-600">
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
-                <span>
-                  {lang === 'mr'
-                    ? 'व्यवसाय मालकांसाठी पॅकेजनिहाय लाइव्ह डेमो शोकेस'
-                    : lang === 'hi'
-                      ? 'व्यवसाय मालिकों के लिए पैकेज-वार लाइव डेमो शोकेस'
-                      : 'Interactive Package-Wise Live Demo Showcase'}
-                </span>
-              </p>
-              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-ink-900">
-                {lang === 'mr'
-                  ? `${selectedPlanObj.name.mr} मध्ये तुमचे प्रोफाइल कसे दिसेल?`
-                  : lang === 'hi'
-                    ? `${selectedPlanObj.name.hi} में आपका प्रोफाइल कैसा दिखेगा?`
-                    : `What Your Listing Looks Like in ${selectedPlanObj.name.en}`}
-              </h2>
-              <p className="text-sm text-ink-600 leading-relaxed">
-                {lang === 'mr'
-                  ? 'खालील टॅब बदलून बेसिक (२% सूट), मीडियम (३% सूट) आणि प्रीमियम (४% सूट) पॅकेजेसमधील फरक आणि प्रत्यक्ष चालणारे डेमो प्रोफाइल्स तपासा.'
-                  : lang === 'hi'
-                    ? 'नीचे टैब बदलकर बेसिक (२% छूट), मीडियम (३% छूट) और प्रीमियम (४% छूट) पैकेज का अंतर और लाइव डेमो प्रोफाइल देखें।'
-                    : 'Switch packages below to compare exact profile layouts, dual Email + WhatsApp enquiries, website referral discounts, and open live demo profiles.'}
-              </p>
-            </div>
-
-            {/* Package Switcher Tabs */}
-            <div className="flex flex-wrap gap-2">
-              {(['basic', 'standard', 'premium'] as SubscriptionTier[]).map((tier) => {
-                const active = selectedPlan === tier;
-                const disc = PACKAGE_REFERRAL_DISCOUNT[tier];
-                return (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => setSelectedPlan(tier)}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                      active
-                        ? 'bg-sahyadri-900 text-white border-sahyadri-900 shadow-sm'
-                        : 'bg-white text-ink-800 border-paper-200 hover:border-sahyadri-700'
-                    }`}
-                  >
-                    <span>{SUBSCRIPTION_TIER_LABELS[tier][lang]}</span>
-                    <span
-                      className={`ml-2 px-1.5 py-0.5 rounded text-[11px] tabular-nums ${
-                        active ? 'bg-ochre-400 text-sahyadri-950' : 'bg-terracotta-50 text-terracotta-700'
-                      }`}
-                    >
-                      {disc}% {lang === 'mr' ? 'सूट' : lang === 'hi' ? 'छूट' : 'Off'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Selected Package Blueprint Card */}
-            <div className="lg:col-span-5 bg-white border border-paper-200 rounded-2xl p-6 space-y-5 shadow-xs">
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-paper-200">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-terracotta-600">
-                    {lang === 'mr' ? 'निवडलेले पॅकेज' : lang === 'hi' ? 'चयनित पैकेज' : 'Selected Package'}
-                  </p>
-                  <h3 className="font-editorial text-xl font-bold text-ink-900 mt-0.5">
-                    {selectedPlanObj.name[lang]}
-                  </h3>
-                </div>
-                <div className="text-right tabular-nums">
-                  <p className="font-editorial text-2xl font-bold text-sahyadri-900">
-                    {billing === 'monthly'
-                      ? selectedPlanObj.monthlyPriceInr
-                      : selectedPlanObj.yearlyPriceInr}
-                  </p>
-                  <p className="text-[11px] text-ink-500">
-                    {billing === 'monthly' ? t.perMonth : t.perYear}
-                  </p>
-                </div>
-              </div>
-
-              {/* Referral & Dual Channel Summary Strip */}
-              <div className="rounded-xl bg-sahyadri-50 border border-sahyadri-800/15 p-4 space-y-2">
-                <p className="text-xs font-bold text-sahyadri-950 flex items-center gap-2">
-                  <Percent className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
-                  <span>
-                    {lang === 'mr'
-                      ? `भटकंती एक्सप्रेस रेफरल सूट: ${selectedDiscount}%`
-                      : lang === 'hi'
-                        ? `भटकंती एक्सप्रेस रेफरल छूट: ${selectedDiscount}%`
-                        : `Bhatkanti Express Referral Discount: ${selectedDiscount}%`}
-                  </span>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl max-h-[92vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+          >
+            <div className="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 pb-4 border-b border-paper-200 bg-paper-50">
+              <div className="space-y-1">
+                <h2 className="text-xl sm:text-2xl font-editorial font-bold text-ink-900">
+                  {t.onboardingTitle}
+                </h2>
+                <p className="text-xs font-semibold text-terracotta-600">
+                  {SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan)?.name[lang]} ·{' '}
+                  {billing === 'monthly' ? t.monthly : t.yearly}
                 </p>
-                <p className="text-xs text-ink-700 leading-relaxed">
-                  {lang === 'mr'
-                    ? `जेव्हा ग्राहक थेट व्हॉट्सॲप किंवा कॉल करतो, तेव्हा त्यांना वेबसाइटचा संदर्भ देऊन ${selectedDiscount}% सूट मिळवण्याची सूचना दिसते. प्रत्येक चौकशी ईमेल व व्हॉट्सॲप दोन्हीकडे जाते.`
-                    : lang === 'hi'
-                      ? `जब ग्राहक सीधे व्हाट्सएप या कॉल करता है, तो उसे वेबसाइट का संदर्भ देकर ${selectedDiscount}% छूट पाने का नोट दिखता है। हर पूछताछ ईमेल और व्हाट्सएप दोनों पर जाती है।`
-                      : `Travelers connecting via direct WhatsApp or Call see a clear note to refer Bhatkanti Express for ${selectedDiscount}% off. Form enquiries deliver simultaneously to your Email & WhatsApp.`}
-                </p>
-                <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-semibold text-sahyadri-900">
-                  <span className="inline-flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5 text-terracotta-600" aria-hidden="true" />
-                    Email
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MessageCircle className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                    WhatsApp
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
-                    Direct Call
-                  </span>
-                </div>
               </div>
-
-              {/* Feature Checklist for Chosen Tier */}
-              <ul className="space-y-3">
-                {PACKAGE_SHOWCASE_FEATURES.map((row, idx) => {
-                  const cell = row[selectedPlan];
-                  return (
-                    <li
-                      key={idx}
-                      className={`flex items-start gap-3 text-xs sm:text-sm ${
-                        cell.included ? 'text-ink-900' : 'text-ink-500'
-                      }`}
-                    >
-                      {cell.included ? (
-                        <Check
-                          className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Lock className="w-4 h-4 text-ink-400 shrink-0 mt-0.5" aria-hidden="true" />
-                      )}
-                      <div>
-                        <p className="font-semibold">{row.label[lang]}</p>
-                        <p className="text-xs text-ink-600">{cell.detail[lang]}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
               <button
                 type="button"
-                onClick={() =>
-                  document.getElementById('business-onboarding-form')?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-terracotta-600 text-white text-xs sm:text-sm font-semibold hover:bg-terracotta-700 transition-colors cursor-pointer"
+                onClick={() => setShowOnboardingModal(false)}
+                aria-label={lang === 'mr' ? 'बंद करा' : lang === 'hi' ? 'बंद करें' : 'Close'}
+                className="w-9 h-9 rounded-full bg-white hover:bg-paper-100 text-ink-700 border border-paper-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
-                <span>
-                  {lang === 'mr'
-                    ? `${selectedPlanObj.name.mr} सह पुढे जा`
-                    : lang === 'hi'
-                      ? `${selectedPlanObj.name.hi} के साथ आगे बढ़ें`
-                      : `Proceed with ${selectedPlanObj.name.en}`}
-                </span>
-                <ArrowRight className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Live Clickable Demo Cards Matching Selected Package */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base sm:text-lg font-editorial font-bold text-ink-900">
-                  {lang === 'mr'
-                    ? `${selectedPlanObj.name.mr} मधील थेट नमुना प्रोफाइल्स (${showcaseDemos.length})`
-                    : lang === 'hi'
-                      ? `${selectedPlanObj.name.hi} के लाइव डेमो प्रोफाइल (${showcaseDemos.length})`
-                      : `Live Demo Profiles for ${selectedPlanObj.name.en} (${showcaseDemos.length})`}
-                </h3>
-                <span className="text-xs font-semibold text-terracotta-600">
-                  {lang === 'mr'
-                    ? 'क्लिक करून प्रत्यक्ष प्रोफाइल पहा'
-                    : lang === 'hi'
-                      ? 'क्लिक कर लाइव प्रोफाइल देखें'
-                      : 'Click any card to open full demo'}
-                </span>
-              </div>
+            <div className="overflow-y-auto px-6 sm:px-8 py-6">
+              {submitted ? (
+                <div className="bg-sahyadri-50 border border-sahyadri-800/15 rounded-xl p-6 text-sm text-sahyadri-900 space-y-4">
+                  <div className="space-y-2">
+                    <p className="font-semibold">{t.onboardingSuccess}</p>
+                    <p className="text-xs text-ink-600">
+                      {businessName} · {city} ({getDistrictLabel(district, lang)}) ·{' '}
+                      {selectedPlan.toUpperCase()} ({billing})
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowOnboardingModal(false)}
+                    className="px-5 py-2.5 bg-sahyadri-800 text-white text-xs font-semibold rounded-lg hover:bg-sahyadri-900 transition-colors cursor-pointer"
+                  >
+                    {lang === 'mr' ? 'बंद करा' : lang === 'hi' ? 'बंद करें' : 'Close'}
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-ink-700">{t.businessNameLabel} *</span>
+                      <input
+                        type="text"
+                        required
+                        value={businessName}
+                        onChange={(e) => setBusinessName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
+                      />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-ink-700">{t.categoryLabel}</span>
+                      <select
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
+                      >
+                        <option value="Hotels & Resorts">Hotels & Resorts</option>
+                        <option value="Homestay">Homestay</option>
+                        <option value="Taxi & Travel Service">Taxi & Travel Service</option>
+                        <option value="Tour Operator">Tour Operator</option>
+                        <option value="Restaurant">Restaurant</option>
+                      </select>
+                    </label>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {showcaseDemos.map((demo) => {
-                  const isStay = demo.domain === 'stay';
-                  return (
-                    <article
-                      key={demo.id}
-                      className="bg-white border border-paper-200 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md hover:border-sahyadri-700/40 transition-all"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-ink-700">
+                        {lang === 'mr' ? 'जिल्हा' : lang === 'hi' ? 'जिला' : 'District'} *
+                      </span>
+                      <select
+                        value={district}
+                        onChange={(e) => setDistrict(e.target.value as DistrictId)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
+                      >
+                        {MAHARASHTRA_DISTRICTS.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.name[lang]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-ink-700">{t.cityLabel} *</span>
+                      <input
+                        type="text"
+                        required
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
+                      />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-ink-700">{t.contactNameLabel} *</span>
+                      <input
+                        type="text"
+                        required
+                        value={contactName}
+                        onChange={(e) => setContactName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
+                      />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-ink-700">{t.contactPhoneLabel} *</span>
+                      <input
+                        type="tel"
+                        required
+                        value={contactPhone}
+                        onChange={(e) => setContactPhone(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-ink-700">{t.notesLabel}</span>
+                    <textarea
+                      rows={3}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
+                    />
+                  </label>
+
+                  <div className="pt-2 flex items-center justify-end gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowOnboardingModal(false)}
+                      className="px-5 py-2.5 text-sm font-medium text-ink-700 hover:text-ink-900 transition-colors cursor-pointer"
                     >
-                      <div>
-                        <div className="relative h-44 overflow-hidden bg-paper-100">
-                          <img
-                            src={demo.coverImage}
-                            alt={demo.name[lang]}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
-                          <div className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-sahyadri-950/85 text-white text-[11px] font-semibold">
-                            {isStay ? (
-                              <Building2 className="w-3 h-3 text-ochre-400" aria-hidden="true" />
-                            ) : (
-                              <Car className="w-3 h-3 text-ochre-400" aria-hidden="true" />
-                            )}
-                            <span>
-                              {isStay
-                                ? lang === 'mr'
-                                  ? 'निवास / रेस्टॉरंट डेमो'
-                                  : lang === 'hi'
-                                    ? 'निवास / रेस्तरां डेमो'
-                                    : 'Stay / Dining Demo'
-                                : lang === 'mr'
-                                  ? 'ट्रॅव्हल / टॅक्सी डेमो'
-                                  : lang === 'hi'
-                                    ? 'ट्रैवल / टैक्सी डेमो'
-                                    : 'Travel / Cab Demo'}
-                            </span>
-                          </div>
-                          <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-terracotta-600 text-white text-[11px] font-bold tabular-nums">
-                            {selectedDiscount}% {lang === 'mr' ? 'रेफरल सूट' : lang === 'hi' ? 'रेफरल छूट' : 'Referral Off'}
-                          </div>
-                          <p className="absolute bottom-2.5 left-3 right-3 text-xs text-white/95 font-medium flex items-center gap-1 truncate">
-                            <MapPin className="w-3.5 h-3.5 text-ochre-400 shrink-0" aria-hidden="true" />
-                            <span className="truncate">
-                              {demo.location[lang]} · {getDistrictLabel(demo.district, lang)}
-                            </span>
-                          </p>
-                        </div>
-
-                        <div className="p-4 space-y-2">
-                          <h4 className="font-editorial text-base font-bold text-ink-900 leading-snug">
-                            {demo.name[lang]}
-                          </h4>
-                          <p className="text-xs text-ink-600 leading-relaxed line-clamp-2">
-                            {demo.shortSummary[lang]}
-                          </p>
-                          <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-ink-600">
-                            {demo.galleryImages && demo.galleryImages.length > 0 && (
-                              <span className="px-2 py-0.5 rounded bg-paper-100 font-medium">
-                                {demo.galleryImages.length}{' '}
-                                {lang === 'mr' ? 'फोटो गॅलरी' : lang === 'hi' ? 'फोटो गैलरी' : 'Gallery Photos'}
-                              </span>
-                            )}
-                            {demo.roomTypes && demo.roomTypes.length > 0 && (
-                              <span className="px-2 py-0.5 rounded bg-paper-100 font-medium">
-                                {demo.roomTypes.length}{' '}
-                                {lang === 'mr' ? 'रूम प्रकार' : lang === 'hi' ? 'रूम प्रकार' : 'Room Types'}
-                              </span>
-                            )}
-                            {demo.availableVehicles && demo.availableVehicles.length > 0 && (
-                              <span className="px-2 py-0.5 rounded bg-paper-100 font-medium">
-                                {demo.availableVehicles.length}{' '}
-                                {lang === 'mr' ? 'वाहने' : lang === 'hi' ? 'वाहन' : 'Vehicles'}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="px-4 pb-4">
-                        {onNavigate && (
-                          <a
-                            href={`/${lang}/businesses/${demo.slug}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              onNavigate(`/businesses/${demo.slug}`);
-                            }}
-                            className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sahyadri-800 text-white text-xs font-semibold hover:bg-sahyadri-900 transition-colors"
-                          >
-                            <span>
-                              {lang === 'mr'
-                                ? 'थेट डेमो प्रोफाइल उघडा'
-                                : lang === 'hi'
-                                  ? 'लाइव डेमो प्रोफाइल खोलें'
-                                  : 'Open Live Demo Profile'}
-                            </span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </a>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                      {lang === 'mr' ? 'रद्द करा' : lang === 'hi' ? 'रद्द करें' : 'Cancel'}
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-6 py-2.5 bg-sahyadri-800 text-white text-sm font-semibold rounded-lg hover:bg-sahyadri-900 transition-colors cursor-pointer"
+                    >
+                      {t.onboardingSubmit}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
-        </section>
+        </div>
+      )}
 
-        {/* Onboarding Interest Form */}
-        <section
-          id="business-onboarding-form"
-          className="max-w-3xl bg-paper-50 border border-paper-200 rounded-2xl p-7 sm:p-9 space-y-6"
+      {/* Live Demo Business Profile Popup (shows only the demo profile detail page) */}
+      {previewBusiness && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={previewBusiness.name[lang]}
+          onClick={() => setPreviewBusiness(null)}
+          className="fixed inset-0 z-[55] bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6"
         >
-          <div className="space-y-1.5">
-            <h2 className="text-2xl font-editorial font-bold text-ink-900">{t.onboardingTitle}</h2>
-            <p className="text-xs font-semibold text-terracotta-600">
-              {SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan)?.name[lang]} ·{' '}
-              {billing === 'monthly' ? t.monthly : t.yearly}
-            </p>
-          </div>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-6xl max-h-[92vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewBusiness(null)}
+              aria-label={lang === 'mr' ? 'बंद करा' : lang === 'hi' ? 'बंद करें' : 'Close'}
+              className="absolute top-3 right-3 z-30 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer shadow-lg"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
 
-          {submitted ? (
-            <div className="bg-white border border-paper-200 rounded-xl p-6 text-sm text-sahyadri-900 space-y-2">
-              <p className="font-semibold">{t.onboardingSuccess}</p>
-              <p className="text-xs text-ink-500">
-                {businessName} · {city} ({getDistrictLabel(district, lang)}) · {selectedPlan.toUpperCase()} ({billing})
-              </p>
+            <div className="overflow-y-auto flex-1">
+              <BusinessDetailPage
+                lang={lang}
+                business={previewBusiness}
+                onNavigate={(subpath) => {
+                  setPreviewBusiness(null);
+                  onNavigate?.(subpath);
+                }}
+                isModalPreview
+              />
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-ink-700">{t.businessNameLabel} *</span>
-                  <input
-                    type="text"
-                    required
-                    value={businessName}
-                    onChange={(e) => setBusinessName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-ink-700">{t.categoryLabel}</span>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
-                  >
-                    <option value="Hotels & Resorts">Hotels & Resorts</option>
-                    <option value="Homestay">Homestay</option>
-                    <option value="Taxi & Travel Service">Taxi & Travel Service</option>
-                    <option value="Tour Operator">Tour Operator</option>
-                    <option value="Restaurant">Restaurant</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-ink-700">
-                    {lang === 'mr' ? 'जिल्हा' : lang === 'hi' ? 'जिला' : 'District'} *
-                  </span>
-                  <select
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value as DistrictId)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
-                  >
-                    {MAHARASHTRA_DISTRICTS.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name[lang]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-ink-700">{t.cityLabel} *</span>
-                  <input
-                    type="text"
-                    required
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-ink-700">{t.contactNameLabel} *</span>
-                  <input
-                    type="text"
-                    required
-                    value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-medium text-ink-700">{t.contactPhoneLabel} *</span>
-                  <input
-                    type="tel"
-                    required
-                    value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
-                  />
-                </label>
-              </div>
-
-              <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-ink-700">{t.notesLabel}</span>
-                <textarea
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg"
-                />
-              </label>
-
-              <button
-                type="submit"
-                className="px-6 py-3 bg-sahyadri-800 text-white text-sm font-semibold rounded-lg hover:bg-sahyadri-900 transition-colors cursor-pointer"
-              >
-                {t.onboardingSubmit}
-              </button>
-            </form>
-          )}
-        </section>
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

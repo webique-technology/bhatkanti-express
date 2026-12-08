@@ -69,6 +69,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     roomTypes: [
       {
         id: 'room-courtyard-deluxe',
+        image: IMAGES.roomDeluxeCourtyard,
         name: { mr: 'कोर्टयार्ड डिलक्स खोली (नमुना)', hi: 'कोर्टयार्ड डीलक्स रूम (नमूना)', en: 'Courtyard Deluxe Room (Sample)' },
         bedType: { mr: '१ किंग साईझ बेड', hi: '१ किंग साइज़ बेड', en: '1 King Size Bed' },
         maxGuests: { mr: '२ प्रौढ + १ लहान मूल', hi: '२ वयस्क + १ बच्चा', en: '2 Adults + 1 Child' },
@@ -83,6 +84,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'room-family-veranda',
+        image: IMAGES.roomFamilySuite,
         name: { mr: 'फॅमिली व्हरांडा सूट (नमुना)', hi: 'फैमिली बरामदा सुइट (नमूना)', en: 'Family Veranda Suite (Sample)' },
         bedType: { mr: '२ डबल बेड', hi: '२ डबल बेड', en: '2 Double Beds' },
         maxGuests: { mr: '४ ते ५ पाहुणे', hi: '४ से ५ अतिथि', en: '4 to 5 Guests' },
@@ -177,6 +179,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     roomTypes: [
       {
         id: 'room-executive-ac',
+        image: IMAGES.roomDeluxeCourtyard,
         name: { mr: 'एक्झिक्युटिव्ह एसी रूम (नमुना)', hi: 'एग्जीक्यूटिव एसी रूम (नमूना)', en: 'Executive AC Room (Sample)' },
         bedType: { mr: '१ क्वीन बेड', hi: '१ क्वीन बेड', en: '1 Queen Bed' },
         maxGuests: { mr: '२ प्रौढ', hi: '२ वयस्क', en: '2 Adults' },
@@ -191,6 +194,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'room-pilgrim-family',
+        image: IMAGES.roomFamilySuite,
         name: { mr: 'कुटुंब ट्रिपल बेड रूम (नमुना)', hi: 'फैमिली ट्रिपल बेड रूम (नमूना)', en: 'Family Triple Bed Room (Sample)' },
         bedType: { mr: '१ डबल + १ सिंगल बेड', hi: '१ डबल + १ सिंगल बेड', en: '1 Double + 1 Single Bed' },
         maxGuests: { mr: '३ ते ४ पाहुणे', hi: '३ से ४ अतिथि', en: '3 to 4 Guests' },
@@ -279,6 +283,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     roomTypes: [
       {
         id: 'room-valley-cottage',
+        image: IMAGES.roomCottageKonkan,
         name: { mr: 'सह्याद्री व्हॅली कॉटेज (नमुना)', hi: 'सह्याद्रि वैली कॉटेज (नमूना)', en: 'Sahyadri Valley Cottage (Sample)' },
         bedType: { mr: '१ किंग बेड + सोफा कम बेड', hi: '१ किंग बेड + सोफा बेड', en: '1 King Bed + Daybed' },
         maxGuests: { mr: '३ पाहुणे', hi: '३ अतिथि', en: 'Up to 3 Guests' },
@@ -293,6 +298,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'room-group-villa',
+        image: IMAGES.roomFamilySuite,
         name: { mr: '२ बीएचके फॅमिली व्हिला (नमुना)', hi: '२ बीएचके फैमिली विला (नमूना)', en: '2 BHK Family Villa (Sample)' },
         bedType: { mr: '२ किंग बेड्स + स्वतंत्र हॉल', hi: '२ किंग बेड + लिविंग हॉल', en: '2 King Beds + Living Hall' },
         maxGuests: { mr: '६ पाहुणे', hi: '६ अतिथि', en: 'Up to 6 Guests' },
@@ -309,7 +315,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     contactDisplay: {
       phonePlaceholder: '+91 98220 10003 (Demo)',
       whatsappNumber: '919822010003',
-      ownerEmail: 'amolkate321@gmail.com',
+      ownerEmail: 'brahmagiri.resort.demo@bhatkantiexpress.in',
       whatsappAvailable: true,
       instagramHandle: '@sample_brahmagiri_resort',
     },
@@ -376,6 +382,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     roomTypes: [
       {
         id: 'room-konkan-standard',
+        image: IMAGES.roomCottageKonkan,
         name: { mr: 'जांभ्या दगडातील कोकणी खोली (नमुना)', hi: 'कोंकणी लेटराइट रूम (नमूना)', en: 'Laterite Garden Room (Sample)' },
         bedType: { mr: '१ डबल बेड', hi: '१ डबल बेड', en: '1 Double Bed' },
         maxGuests: { mr: '२ ते ३ पाहुणे', hi: '२ से ३ अतिथि', en: '2 to 3 Guests' },
@@ -533,6 +540,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     availableVehicles: [
       {
         id: 'veh-sedan-dzire',
+        image: IMAGES.vehicleAcSedan,
         name: { mr: 'सेडान (डिझायर / इटियॉस वर्गवारी — नमुना)', hi: 'सेडान (डिजायर / इटियोस श्रेणी — नमूना)', en: 'AC Sedan (Dzire / Etios Class — Sample)' },
         category: { mr: '४ आसनी सेडान', hi: '४ सीटर सेडान', en: '4-Seater Sedan' },
         seating: { mr: '४ प्रवासी + चालक', hi: '४ यात्री + चालक', en: '4 Passengers + Driver' },
@@ -543,6 +551,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'veh-suv-ertiga-innova',
+        image: IMAGES.vehicleAcSuv,
         name: { mr: 'एसयूव्ही (अर्टिगा / इनोव्हा क्रिस्टा — नमुना)', hi: 'एसयूवी (अर्टिगा / इनोवा क्रिस्टा — नमूना)', en: 'AC SUV (Ertiga / Innova Crysta — Sample)' },
         category: { mr: '६ ते ७ आसनी एसयूव्ही', hi: '६ से ७ सीटर एसयूवी', en: '6–7 Seater SUV' },
         seating: { mr: '६ ते ७ प्रवासी + चालक', hi: '६ से ७ यात्री + चालक', en: '6–7 Passengers + Driver' },
@@ -553,6 +562,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'veh-tempo-17',
+        image: IMAGES.vehicleTempoTraveller,
         name: { mr: 'टेम्पो ट्रॅव्हलर (१३ / १७ आसनी — नमुना)', hi: 'टेम्पो ट्रैवलर (१३ / १७ सीटर — नमूना)', en: 'Tempo Traveller (13 / 17 Seater — Sample)' },
         category: { mr: 'समूह प्रवास वाहन', hi: 'समूह यात्रा वाहन', en: 'Group Coach' },
         seating: { mr: '१३ ते १७ प्रवासी + चालक', hi: '१३ से १७ यात्री + चालक', en: '13–17 Passengers + Driver' },
@@ -633,6 +643,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     availableVehicles: [
       {
         id: 'veh-highway-sedan',
+        image: IMAGES.vehicleAcSedan,
         name: { mr: 'हायवे एसी सेडान (नमुना)', hi: 'हाईवे एसी सेडान (नमूना)', en: 'Highway AC Sedan (Sample)' },
         category: { mr: '४ आसनी सेडान', hi: '४ सीटर सेडान', en: '4-Seater Sedan' },
         seating: { mr: '४ प्रवासी', hi: '४ यात्री', en: '4 Passengers' },
@@ -643,6 +654,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'veh-highway-innova',
+        image: IMAGES.vehicleAcSuv,
         name: { mr: 'इनोव्हा क्रिस्टा / हायक्रॉस (नमुना)', hi: 'इनोवा क्रिस्टा / हाइक्रॉस (नमूना)', en: 'Innova Crysta / Hycross Class (Sample)' },
         category: { mr: '६ ते ७ आसनी प्रीमियम एमपीव्ही', hi: '६ से ७ सीटर प्रीमियम एमपीवी', en: '6–7 Seater Premium MPV' },
         seating: { mr: '६ ते ७ प्रवासी', hi: '६ से ७ यात्री', en: '6–7 Passengers' },
@@ -727,6 +739,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     availableVehicles: [
       {
         id: 'veh-pkg-sedan',
+        image: IMAGES.vehicleAcSedan,
         name: { mr: 'खाजगी एसी सेडान (२–४ प्रवासी)', hi: 'प्राइवेट एसी सेडान (२–४ यात्री)', en: 'Private AC Sedan (2–4 Travelers)' },
         category: { mr: 'सेडान पॅकेज वाहन', hi: 'सेडान पैकेज वाहन', en: 'Private Sedan Option' },
         seating: { mr: '२ ते ४ प्रवासी', hi: '२ से ४ यात्री', en: '2 to 4 Travelers' },
@@ -737,6 +750,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'veh-pkg-innova',
+        image: IMAGES.vehicleAcSuv,
         name: { mr: 'एसी इनोव्हा / अर्टिगा (५–७ प्रवासी)', hi: 'एसी इनोवा / अर्टिगा (५–७ यात्री)', en: 'AC Innova / Ertiga (5–7 Travelers)' },
         category: { mr: 'एसयूव्ही पॅकेज वाहन', hi: 'एसयूवी पैकेज वाहन', en: 'Private SUV Option' },
         seating: { mr: '५ ते ७ प्रवासी', hi: '५ से ७ यात्री', en: '5 to 7 Travelers' },
@@ -747,6 +761,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'veh-pkg-traveller',
+        image: IMAGES.vehicleTempoTraveller,
         name: { mr: 'एसी टेम्पो ट्रॅव्हलर (१२–१७ प्रवासी)', hi: 'एसी टेम्पो ट्रैवलर (१२–१७ यात्री)', en: 'AC Tempo Traveller (12–17 Travelers)' },
         category: { mr: 'समूह सहल वाहन', hi: 'ग्रुप टूर वाहन', en: 'Group Tour Coach' },
         seating: { mr: '१२ ते १७ प्रवासी', hi: '१२ से १७ यात्री', en: '12 to 17 Travelers' },
@@ -827,6 +842,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     availableVehicles: [
       {
         id: 'veh-konkan-suv',
+        image: IMAGES.vehicleAcSuv,
         name: { mr: 'एसी एसयूव्ही (इनोव्हा / अर्टिगा — कोकण घाट)', hi: 'एसी एसयूवी (इनोवा / अर्टिगा — कोंकण घाट)', en: 'AC SUV (Innova / Ertiga — Konkan Ghats)' },
         category: { mr: '६ ते ७ आसनी एसयूव्ही', hi: '६–७ सीटर एसयूवी', en: '6–7 Seater SUV' },
         seating: { mr: '६ ते ७ प्रवासी', hi: '६ से ७ यात्री', en: '6–7 Passengers' },
@@ -837,6 +853,7 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       },
       {
         id: 'veh-konkan-urbania',
+        image: IMAGES.vehicleTempoTraveller,
         name: { mr: 'लक्झरी अर्बानिया / टेम्पो ट्रॅव्हलर (१२–१७ आसनी)', hi: 'लग्जरी अर्बानिया / टेम्पो ट्रैवलर (१२–१७ सीटर)', en: 'Luxury Urbania / Tempo Traveller (12–17 Seater)' },
         category: { mr: 'समूह कोकण सहल वाहन', hi: 'समूह कोंकण टूर कोच', en: 'Group Coastal Coach' },
         seating: { mr: '१२ ते १७ प्रवासी', hi: '१२ से १७ यात्री', en: '12–17 Passengers' },
@@ -935,6 +952,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       { mr: 'उपलब्ध खोल्या / वाहनांची सारणी व फोटो गॅलरी लाइटबॉक्स', hi: 'उपलब्ध कमरे / वाहनों की सूची व फोटो गैलरी लाइटबॉक्स', en: 'Rooms / Vehicles summary table & interactive photo gallery' },
       { mr: 'थेट व्हॉट्सॲप + कॉल संपर्क आणि ३% वेबसाइट रेफरल सूट नोट', hi: 'सीधा व्हाट्सऐप + कॉल संपर्क और ३% वेबसाइट रेफरल छूट नोट', en: 'Direct WhatsApp + Call connect with 3% Referral Discount note' },
       { mr: 'तारीख, प्रवासी व खोली/वाहन निवडीसह ईमेल + व्हॉट्सॲप चौकशी', hi: 'तिथि, यात्री व कमरा/वाहन चयन के साथ ईमेल + व्हाट्सऐप पूछताछ', en: 'Structured enquiry form sent to Email + WhatsApp simultaneously' },
+      { mr: 'दरमहा इंस्टाग्रामवर १ स्टेटस / स्टोरी पोस्ट', hi: 'हर महीने इंस्टाग्राम पर १ स्टेटस / स्टोरी पोस्ट', en: '1 Instagram Status / Story post every month' },
     ],
   },
   {
@@ -952,10 +970,14 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       { mr: 'सविस्तर खोली/वाहन कार्ड्स, चेक-इन, सुविधा, पिकअप व नियम', hi: 'विस्तृत कमरा/वाहन कार्ड, सुविधाएँ, पिकअप व नीतियाँ', en: 'Detailed Room/Vehicle cards, amenities, pickup hubs & policies' },
       { mr: 'इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक्स', hi: 'इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक', en: 'Featured Instagram Reel + Instagram, Facebook & YouTube connect' },
       { mr: '४% वेबसाइट रेफरल सूट नोट व प्रीमियम ईमेल + व्हॉट्सॲप लीड डिलिव्हरी', hi: '४% वेबसाइट रेफरल छूट नोट व प्रीमियम ईमेल + व्हाट्सऐप लीड डिलीवरी', en: '4% Website Referral Discount note + Priority Email & WhatsApp leads' },
+      { mr: 'दरमहा इंस्टाग्रामवर १ स्टेटस / स्टोरी पोस्ट', hi: 'हर महीने इंस्टाग्राम पर १ स्टेटस / स्टोरी पोस्ट', en: '1 Instagram Status / Story post every month' },
+      { mr: 'होमपेजवर ३० दिवसांसाठी १ विशेष ऑफर बॅनर', hi: 'होमपेज पर ३० दिनों के लिए १ विशेष ऑफ़र बैनर', en: '1 Featured Offer Banner on Homepage for 30 days' },
     ],
   },
 ];
 
+// Paste any specific Instagram Reel link (e.g. https://www.instagram.com/reel/SHORTCODE/)
+// into `instagramUrl` below to automatically enable its live official Instagram embed preview.
 export const INSTAGRAM_REELS: InstagramReel[] = [
   {
     id: 'reel-panchavati-dawn',
@@ -966,9 +988,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'पंचवटी, नाशिक', hi: 'पंचवटी, नाशिक', en: 'Panchavati, Nashik' },
     duration: '0:42',
-    thumbnail: IMAGES.bhatkantireel3,
+    thumbnail: IMAGES.panchavatiGhats,
     destinationSlug: 'panchavati-nashik',
-    instagramUrl: 'https://www.instagram.com/reel/DgmQSUMR1c1/?lqvp=emE3bDc4ZXViaHdr',
+    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
     utmCampaign: 'ig_reel_panchavati_dawn',
   },
   {
@@ -980,9 +1002,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'काळाराम मंदिर परिसर, नाशिक', hi: 'पंचवटी, नाशिक', en: 'Kalaram Quarter, Nashik' },
     duration: '0:36',
-    thumbnail: IMAGES.bhatakantireel1,
+    thumbnail: IMAGES.gondeshwarTemple,
     destinationSlug: 'panchavati-nashik',
-    instagramUrl: 'https://www.instagram.com/reel/DgWvW32p8fM/?utm_source=ig_web_copy_link&jplx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
+    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
     utmCampaign: 'ig_reel_panchavati_kalaram',
   },
   {
@@ -994,9 +1016,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'त्र्यंबकेश्वर, नाशिक', hi: 'त्र्यंबकेश्वर, नाशिक', en: 'Trimbakeshwar, Nashik' },
     duration: '0:48',
-    thumbnail: IMAGES.bhatkantireel2,
+    thumbnail: IMAGES.trimbakeshwarBrahmagiri,
     destinationSlug: 'trimbakeshwar-jyotirlinga',
-    instagramUrl: 'https://www.instagram.com/reel/DfkRkULp8pC/?utm_source=ig_web_copy_link&gwpx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
+    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
     utmCampaign: 'ig_reel_trimbakeshwar',
   },
   {
@@ -1010,7 +1032,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:52',
     thumbnail: IMAGES.anjaneriPlateau,
     destinationSlug: 'anjaneri-hills-nashik',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
     utmCampaign: 'ig_reel_anjaneri',
   },
   {
@@ -1022,9 +1044,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'सिन्नर, नाशिक', hi: 'सिन्नर, नाशिक', en: 'Sinnar, Nashik' },
     duration: '0:45',
-    thumbnail: IMAGES.bhatkantireel5,
+    thumbnail: IMAGES.gondeshwarTemple,
     destinationSlug: 'gondeshwar-temple-sinnar',
-    instagramUrl: 'https://www.instagram.com/reel/DfreXG6pH7N/?utm_source=ig_web_copy_link&dmpr=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
+    instagramUrl: 'https://instagram.com/bhatkantiexpress',
     utmCampaign: 'ig_reel_gondeshwar',
   },
   {
@@ -1036,9 +1058,9 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     },
     location: { mr: 'निफाड, नाशिक', hi: 'निफाड, नाशिक', en: 'Niphad, Nashik' },
     duration: '0:39',
-    thumbnail: IMAGES.bhatkantireel4,
+    thumbnail: IMAGES.nandurMadhmeshwar,
     destinationSlug: 'nandur-madhmeshwar-bird-sanctuary',
-    instagramUrl: 'https://www.instagram.com/reel/DfnFyOCvUKA/?utm_source=ig_web_copy_link&avpt=MzRlODBiNWFlZA==',
+    instagramUrl: 'https://www.instagram.com/reel/DgmQSUMR1c1/?lqvp=emE3bDc4ZXViaHdr',
     utmCampaign: 'ig_reel_nandur',
   },
   {

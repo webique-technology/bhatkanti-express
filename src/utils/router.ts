@@ -16,6 +16,7 @@ const RESERVED_ROOT_SEGMENTS = new Set([
   'en',
   'destinations',
   'maharashtra-regions',
+  'simhastha-kumbh-mela-2027',
   'blog',
   'businesses',
   'hotels-resorts',

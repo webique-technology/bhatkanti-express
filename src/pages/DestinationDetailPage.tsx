@@ -24,6 +24,7 @@ import { getReelsForDestination } from '../data/businesses';
 import { DESTINATIONS } from '../data/destinations';
 import { UI } from '../data/i18n';
 import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
+import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import type { Destination, DestinationLayoutType, Language } from '../types/content';
 
 interface DestinationDetailPageProps {

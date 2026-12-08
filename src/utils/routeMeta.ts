@@ -3,6 +3,7 @@ import { DEMO_BUSINESSES } from '../data/businesses';
 import { DESTINATIONS } from '../data/destinations';
 import { LANGUAGE_META, UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
+import { buildKumbhSeoData, KUMBH_ROUTE_SLUG, KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import { MAHARASHTRA_REGIONS_GUIDE } from '../data/maharashtraRegions';
 import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
 import type { BlogArticle, BusinessListing, Destination, Language } from '../types/content';
@@ -45,6 +46,7 @@ export interface PrerenderRouteMeta {
   jsonLd: Record<string, unknown>;
   breadcrumbs: BreadcrumbEntry[];
   businessSlug?: string;
+  isNotFound?: boolean;
 }
 
 export function getAllPrerenderSubpaths(source?: RouteContentSource): string[] {
@@ -53,6 +55,7 @@ export function getAllPrerenderSubpaths(source?: RouteContentSource): string[] {
     '/',
     '/destinations',
     '/maharashtra-regions',
+    KUMBH_SUBPATH,
     '/blog',
     '/businesses',
     '/hotels-resorts',
@@ -185,8 +188,38 @@ export function resolveRouteSeoMeta(
   let heading = t.welcome.title;
   let summary = t.welcome.body1;
   let priority = '1.0';
+  let isNotFound = false;
   let breadcrumbs: BreadcrumbEntry[] = [{ label: t.nav.home, subpath: '/' }];
   const extraSchemas: Record<string, unknown>[] = [];
+
+  const applyNotFoundMeta = () => {
+    isNotFound = true;
+    const notFoundHeading =
+      lang === 'mr'
+        ? 'पान सापडले नाही (404)'
+        : lang === 'hi'
+          ? 'पृष्ठ नहीं मिला (404)'
+          : 'Page Not Found (404)';
+    const notFoundDesc =
+      lang === 'mr'
+        ? 'तुम्ही शोधत असलेले पान सध्या उपलब्ध नाही. महाराष्ट्रातील पर्यटन स्थळे, ब्लॉग आणि व्यवसाय निर्देशिका भटकंती एक्सप्रेसवर पहा.'
+        : lang === 'hi'
+          ? 'आप जिस पृष्ठ को खोज रहे हैं वह उपलब्ध नहीं है। महाराष्ट्र के पर्यटन स्थल, ब्लॉग और व्यवसाय निर्देशिका भटकंती एक्सप्रेस पर देखें।'
+          : 'The requested page could not be found on Bhatkanti Express. Explore Maharashtra destinations, travel blogs, and partner listings.';
+    title = `${notFoundHeading} | ${brand}`;
+    description = notFoundDesc;
+    heading = notFoundHeading;
+    summary = notFoundDesc;
+    priority = '0.1';
+    breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: notFoundHeading }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: notFoundHeading,
+      description: notFoundDesc,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
+  };
 
   let primarySchema: Record<string, unknown> = {
     '@type': 'WebSite',
@@ -218,6 +251,7 @@ export function resolveRouteSeoMeta(
         '@type': 'TouristDestination',
         name: dest.name[lang],
         description: dest.introduction[lang],
+        url: `${cleanOrigin}${fullPath}`,
         image: toAbsoluteUrl(cleanOrigin, dest.coverImage),
         inLanguage: lang,
         geo: {
@@ -230,6 +264,8 @@ export function resolveRouteSeoMeta(
           name: 'Maharashtra, India',
         },
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'category' && segments[1]) {
     const cat = CATEGORIES.find((c) => c.id === segments[1]);
@@ -248,8 +284,11 @@ export function resolveRouteSeoMeta(
         '@type': 'CollectionPage',
         name: cat.name[lang],
         description: cat.shortDesc[lang],
+        url: `${cleanOrigin}${fullPath}`,
         inLanguage: lang,
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'region' && segments[1]) {
     const reg = REGIONS.find((r) => r.id === segments[1]);
@@ -271,8 +310,11 @@ export function resolveRouteSeoMeta(
         '@type': 'CollectionPage',
         name: reg.name[lang],
         description: reg.summary[lang],
+        url: `${cleanOrigin}${fullPath}`,
         inLanguage: lang,
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'blog' && segments[1]) {
     const article = data.blogs.find((a) => a.slug === segments[1]);
@@ -293,11 +335,15 @@ export function resolveRouteSeoMeta(
         '@type': 'BlogPosting',
         headline: article.title[lang],
         description: article.deck[lang],
+        url: `${cleanOrigin}${fullPath}`,
+        mainEntityOfPage: `${cleanOrigin}${fullPath}`,
         image: toAbsoluteUrl(cleanOrigin, article.coverImage),
         datePublished: article.publishedDate,
         inLanguage: lang,
         publisher: { '@type': 'Organization', name: 'Bhatkanti Express' },
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'maharashtra-regions') {
     title =
@@ -335,6 +381,28 @@ export function resolveRouteSeoMeta(
         })),
       },
     };
+  } else if (segments[0] === KUMBH_ROUTE_SLUG) {
+    const kumbhSeo = buildKumbhSeoData(lang, cleanOrigin);
+    title = kumbhSeo.title;
+    description = kumbhSeo.description;
+    heading = kumbhSeo.heading;
+    summary = kumbhSeo.summary;
+    type = 'article';
+    image = kumbhSeo.image;
+    priority = '0.95';
+    breadcrumbs = [
+      { label: t.nav.home, subpath: '/' },
+      {
+        label:
+          lang === 'mr'
+            ? 'सिंहस्थ कुंभ २०२७'
+            : lang === 'hi'
+              ? 'सिंहस्थ कुंभ २०२७'
+              : 'Simhastha Kumbh 2027',
+      },
+    ];
+    primarySchema = kumbhSeo.eventSchema;
+    extraSchemas.push(kumbhSeo.faqSchema);
   } else if (segments[0] === 'destinations') {
     title = `${t.nav.destinations} | ${brand}`;
     description = t.sections.nashikSubtitle;
@@ -342,13 +410,48 @@ export function resolveRouteSeoMeta(
     summary = t.sections.nashikSubtitle;
     priority = '0.9';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.destinations }];
+    primarySchema = {
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: data.destinations.length,
+        itemListElement: data.destinations.map((d, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: d.name[lang],
+          url: `${cleanOrigin}/${lang}/destinations/${d.slug}`,
+        })),
+      },
+    };
   } else if (segments[0] === 'blog') {
     title = `${t.nav.blog} | ${brand}`;
-    description = t.sections.blogsTitle;
+    description =
+      lang === 'mr'
+        ? 'महाराष्ट्रातील किल्ले, मंदिरे, सह्याद्री निसर्ग आणि प्रवास अनुभवांवरील भटकंती एक्सप्रेसचे प्रवास लेख आणि मार्गदर्शिका.'
+        : lang === 'hi'
+          ? 'महाराष्ट्र के किलों, मंदिरों, सह्याद्री प्रकृति और यात्रा अनुभवों पर भटकंती एक्सप्रेस के यात्रा ब्लॉग और मार्गदर्शिकाएं।'
+          : 'Maharashtra heritage essays, fort trails, seasonal travel stories, and practical destination guides from Bhatkanti Express.';
     heading = t.nav.blog;
-    summary = t.sections.blogsTitle;
+    summary = description;
     priority = '0.9';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.blog }];
+    primarySchema = {
+      '@type': 'Blog',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      blogPost: data.blogs.map((a) => ({
+        '@type': 'BlogPosting',
+        headline: a.title[lang],
+        url: `${cleanOrigin}/${lang}/blog/${a.slug}`,
+        datePublished: a.publishedDate,
+      })),
+    };
   } else if (segments[0] === 'hotels-resorts') {
     title =
       lang === 'mr'
@@ -495,6 +598,8 @@ export function resolveRouteSeoMeta(
               },
               inLanguage: lang,
             };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'businesses') {
     title = `${t.nav.directory} | ${brand}`;
@@ -503,6 +608,23 @@ export function resolveRouteSeoMeta(
     summary = t.sections.businessPreviewSubtitle;
     priority = '0.8';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.directory }];
+    primarySchema = {
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: data.businesses.length,
+        itemListElement: data.businesses.map((b, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: b.name[lang],
+          url: `${cleanOrigin}/${b.slug}`,
+        })),
+      },
+    };
   } else if (segments[0] === 'list-your-business') {
     title = `${t.listBusiness.title} | ${brand}`;
     description = t.listBusiness.subtitle;
@@ -514,6 +636,13 @@ export function resolveRouteSeoMeta(
       { label: t.nav.directory, subpath: '/businesses' },
       { label: t.nav.listBusiness },
     ];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'about') {
     title = `${t.nav.about} | ${brand}`;
     description = t.about.intro;
@@ -522,11 +651,18 @@ export function resolveRouteSeoMeta(
     priority = '0.6';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.about }];
     primarySchema = {
-      '@type': 'Organization',
-      name: 'Bhatkanti Express',
-      alternateName: 'भटकंती एक्सप्रेस',
+      '@type': 'AboutPage',
+      name: title,
       description: t.about.intro,
-      areaServed: 'Maharashtra, India',
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      mainEntity: {
+        '@type': 'Organization',
+        name: 'Bhatkanti Express',
+        alternateName: 'भटकंती एक्सप्रेस',
+        description: t.about.intro,
+        areaServed: 'Maharashtra, India',
+      },
     };
   } else if (segments[0] === 'contact') {
     title = `${t.nav.contact} | ${brand}`;
@@ -535,20 +671,51 @@ export function resolveRouteSeoMeta(
     summary = t.contact.subtitle;
     priority = '0.6';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.contact }];
+    primarySchema = {
+      '@type': 'ContactPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'privacy-policy') {
     title = `${t.legal.privacyTitle} | ${brand}`;
-    description = t.legal.privacyTitle;
+    description =
+      lang === 'mr'
+        ? 'भटकंती एक्सप्रेसचे गोपनीयता धोरण, डेटा संरक्षण आणि माहिती वापराबाबतची स्पष्ट भूमिका.'
+        : lang === 'hi'
+          ? 'भटकंती एक्सप्रेस की गोपनीयता नीति और उपयोगकर्ता डेटा संरक्षण संबंधी जानकारी।'
+          : 'Privacy Policy and data handling practices for Bhatkanti Express Maharashtra travel platform.';
     heading = t.legal.privacyTitle;
-    summary = t.legal.privacyTitle;
+    summary = description;
     priority = '0.4';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.legal.privacyTitle }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'terms-disclaimer') {
     title = `${t.legal.termsTitle} | ${brand}`;
-    description = t.legal.termsTitle;
+    description =
+      lang === 'mr'
+        ? 'भटकंती एक्सप्रेस वापरण्याच्या अटी, प्रवास माहिती अस्वीकरण आणि स्वतंत्र निर्देशिका नियम.'
+        : lang === 'hi'
+          ? 'भटकंती एक्सप्रेस के उपयोग की शर्तें, अस्वीकरण और स्वतंत्र निर्देशिका नियम।'
+          : 'Terms of use, travel information disclaimer, and independent directory policies for Bhatkanti Express.';
     heading = t.legal.termsTitle;
-    summary = t.legal.termsTitle;
+    summary = description;
     priority = '0.4';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.legal.termsTitle }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'owner-enquiries') {
     title =
       lang === 'mr'
@@ -561,6 +728,15 @@ export function resolveRouteSeoMeta(
     summary = title;
     priority = '0.3';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: heading }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
+  } else if (segments.length > 0) {
+    applyNotFoundMeta();
   }
 
   const jsonLd: Record<string, unknown> = {
@@ -588,6 +764,7 @@ export function resolveRouteSeoMeta(
     jsonLd,
     breadcrumbs,
     ...(rootBusinessSlug ? { businessSlug: rootBusinessSlug } : {}),
+    ...(isNotFound ? { isNotFound: true } : {}),
   };
 }
 
@@ -610,6 +787,7 @@ export function injectPrerenderedSeo(html: string, meta: PrerenderRouteMeta, ori
     .replace(/<html\s+lang="[^"]*"/i, `<html lang="${langMeta.htmlLang}"`)
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(/<meta\s+name="description"[\s\S]*?\/>/gi, '')
+    .replace(/<meta\s+name="robots"[\s\S]*?\/>/gi, '')
     .replace(/<meta\s+property="og:[^"]+"[\s\S]*?\/>/gi, '')
     .replace(/<meta\s+name="twitter:[^"]+"[\s\S]*?\/>/gi, '')
     .replace(/<link\s+rel="canonical"[\s\S]*?\/>/gi, '')
@@ -619,23 +797,26 @@ export function injectPrerenderedSeo(html: string, meta: PrerenderRouteMeta, ori
       `<script type="application/ld+json" id="bhatkanti-jsonld">${safeJsonLd}</script>`,
     );
 
-  const hreflangLinks = meta.businessSlug
-    ? [
-        `    <link rel="alternate" hreflang="mr" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}`)}" />`,
-        `    <link rel="alternate" hreflang="hi" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}?lang=hi`)}" />`,
-        `    <link rel="alternate" hreflang="en" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}?lang=en`)}" />`,
-        `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}`)}" />`,
-      ]
-    : [
-        ...SUPPORTED_LANGUAGES.map(
-          (code) =>
-            `    <link rel="alternate" hreflang="${code}" href="${escapeHtml(`${cleanOrigin}/${code}${cleanSub}`)}" />`,
-        ),
-        `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/mr${cleanSub}`)}" />`,
-      ];
+  const hreflangLinks = meta.isNotFound
+    ? []
+    : meta.businessSlug
+      ? [
+          `    <link rel="alternate" hreflang="mr" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}`)}" />`,
+          `    <link rel="alternate" hreflang="hi" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}?lang=hi`)}" />`,
+          `    <link rel="alternate" hreflang="en" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}?lang=en`)}" />`,
+          `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}`)}" />`,
+        ]
+      : [
+          ...SUPPORTED_LANGUAGES.map(
+            (code) =>
+              `    <link rel="alternate" hreflang="${code}" href="${escapeHtml(`${cleanOrigin}/${code}${cleanSub}`)}" />`,
+          ),
+          `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/mr${cleanSub}`)}" />`,
+        ];
 
   const headTags = [
     `    <meta name="description" content="${safeDesc}" />`,
+    ...(meta.isNotFound ? ['    <meta name="robots" content="noindex, follow" />'] : []),
     `    <link rel="canonical" href="${safeUrl}" />`,
     ...hreflangLinks,
     `    <meta property="og:type" content="${safeType}" />`,

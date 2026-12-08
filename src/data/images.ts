@@ -35,4 +35,10 @@ export const IMAGES = {
   bhatkantireel3: '/src/assets/images/bhatkanti-reel3.webp',
   bhatkantireel4: '/src/assets/images/bhatkanti-reel4.webp',
   bhatkantireel5: '/src/assets/images/bhatkanti-reel5.webp',
+  roomDeluxeCourtyard: '/src/assets/images/room_deluxe_courtyard_1796751356261.jpg',
+  roomFamilySuite: '/src/assets/images/room_family_suite_1796751330606.jpg',
+  roomCottageKonkan: '/src/assets/images/room_cottage_konkan_1796751335185.jpg',
+  vehicleAcSedan: '/src/assets/images/vehicle_ac_sedan_1796751368270.jpg',
+  vehicleAcSuv: '/src/assets/images/vehicle_ac_suv_1796751360444.jpg',
+  vehicleTempoTraveller: '/src/assets/images/vehicle_tempo_traveller_1796751366955.jpg',
 } as const;

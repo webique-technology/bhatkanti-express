@@ -191,6 +191,7 @@ export type SubscriptionTier = 'basic' | 'standard' | 'premium';
 export interface RoomTypeOption {
   id: string;
   name: LocalizedText;
+  image?: string;
   bedType: LocalizedText;
   maxGuests: LocalizedText;
   acType: LocalizedText;
@@ -203,6 +204,7 @@ export interface RoomTypeOption {
 export interface VehicleOption {
   id: string;
   name: LocalizedText;
+  image?: string;
   category: LocalizedText;
   seating: LocalizedText;
   acType: LocalizedText;
@@ -223,6 +225,7 @@ export interface BusinessListing {
   district: DistrictId;
   location: LocalizedText;
   planTier: SubscriptionTier;
+  logo?: string;
   coverImage: string;
   galleryImages: GalleryPhoto[];
   shortSummary: LocalizedText;
@@ -242,6 +245,11 @@ export interface BusinessListing {
   inclusionsAndTollNote?: LocalizedText;
   /** Shared useful policies */
   policiesNote?: LocalizedText;
+  /** Optional full street address, Google Maps URL, and business video */
+  address?: LocalizedText;
+  googleMapsUrl?: string;
+  videoUrl?: string;
+  videoTitle?: LocalizedText;
   contactDisplay: {
     phonePlaceholder: string;
     whatsappNumber: string;
