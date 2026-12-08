@@ -1,6 +1,6 @@
-import { getBlogBySlug } from '../data/blogs';
+import { BLOG_ARTICLES } from '../data/blogs';
 import { DEMO_BUSINESSES } from '../data/businesses';
-import { getDestinationBySlug } from '../data/destinations';
+import { DESTINATIONS } from '../data/destinations';
 import type { Language } from '../types/content';
 import {
   escapeHtml,
@@ -8,6 +8,7 @@ import {
   parseLangAndSubpath,
   resolveRouteSeoMeta,
   SUPPORTED_LANGUAGES,
+  type RouteContentSource,
 } from './routeMeta';
 
 export type ChangeFreq = 'daily' | 'weekly' | 'monthly' | 'yearly';
@@ -26,6 +27,15 @@ export interface SitemapUrlEntry {
   images: SitemapImageEntry[];
 }
 
+function getSource(source?: RouteContentSource): RouteContentSource {
+  if (source) return source;
+  return {
+    destinations: DESTINATIONS,
+    blogs: BLOG_ARTICLES,
+    businesses: DEMO_BUSINESSES,
+  };
+}
+
 function toAbsImage(origin: string, src: string): string {
   const cleanOrigin = origin.replace(/\/$/, '');
   if (/^https?:\/\//i.test(src)) return src;
@@ -39,10 +49,10 @@ function resolveChangeFreq(subpath: string): ChangeFreq {
   return 'weekly';
 }
 
-function resolveLastMod(subpath: string, fallbackDate: string): string {
+function resolveLastMod(subpath: string, fallbackDate: string, data: RouteContentSource): string {
   const { segments } = parseLangAndSubpath(subpath);
   if (segments[0] === 'blog' && segments[1]) {
-    const article = getBlogBySlug(segments[1]);
+    const article = data.blogs.find((a) => a.slug === segments[1]);
     if (article?.publishedDate) return article.publishedDate;
   }
   return fallbackDate;
@@ -54,6 +64,7 @@ function collectImagesForRoute(
   origin: string,
   primaryImage: string,
   primaryTitle: string,
+  data: RouteContentSource,
 ): SitemapImageEntry[] {
   const seen = new Set<string>();
   const images: SitemapImageEntry[] = [];
@@ -71,14 +82,14 @@ function collectImagesForRoute(
   const { segments } = parseLangAndSubpath(subpath);
 
   if (segments[0] === 'destinations' && segments[1]) {
-    const dest = getDestinationBySlug(segments[1]);
+    const dest = data.destinations.find((d) => d.slug === segments[1]);
     if (dest) {
       for (const photo of dest.galleryImages || []) {
         pushUnique(photo.src, photo.caption[lang] || dest.name[lang]);
       }
     }
   } else if (segments[0] === 'businesses' && segments[1]) {
-    const biz = DEMO_BUSINESSES.find((b) => b.slug === segments[1]);
+    const biz = data.businesses.find((b) => b.slug === segments[1]);
     if (biz) {
       for (const photo of biz.galleryImages || []) {
         pushUnique(photo.src, photo.caption[lang] || biz.name[lang]);
@@ -93,9 +104,11 @@ export function buildSitemapEntries(
   origin: string,
   languages: Language[] = SUPPORTED_LANGUAGES,
   buildDate: string = new Date().toISOString().slice(0, 10),
+  source?: RouteContentSource,
 ): SitemapUrlEntry[] {
+  const data = getSource(source);
   const cleanOrigin = origin.replace(/\/$/, '');
-  const subpaths = getAllPrerenderSubpaths();
+  const subpaths = getAllPrerenderSubpaths(data);
   const entries: SitemapUrlEntry[] = [];
 
   for (const sub of subpaths) {
@@ -112,16 +125,17 @@ export function buildSitemapEntries(
     ];
 
     const changefreq = resolveChangeFreq(normalizedSub);
-    const lastmod = resolveLastMod(normalizedSub, buildDate);
+    const lastmod = resolveLastMod(normalizedSub, buildDate, data);
 
     for (const lang of languages) {
-      const meta = resolveRouteSeoMeta(`/${lang}${normalizedSub}`, cleanOrigin);
+      const meta = resolveRouteSeoMeta(`/${lang}${normalizedSub}`, cleanOrigin, data);
       const images = collectImagesForRoute(
         normalizedSub,
         lang,
         cleanOrigin,
         meta.image,
         meta.heading,
+        data,
       );
 
       entries.push({
@@ -186,8 +200,9 @@ function renderUrlSetXml(entries: SitemapUrlEntry[]): string {
 export function generateUnifiedSitemapXml(
   origin: string,
   buildDate: string = new Date().toISOString().slice(0, 10),
+  source?: RouteContentSource,
 ): string {
-  return renderUrlSetXml(buildSitemapEntries(origin, SUPPORTED_LANGUAGES, buildDate));
+  return renderUrlSetXml(buildSitemapEntries(origin, SUPPORTED_LANGUAGES, buildDate, source));
 }
 
 /**
@@ -197,8 +212,9 @@ export function generateLanguageSitemapXml(
   origin: string,
   lang: Language,
   buildDate: string = new Date().toISOString().slice(0, 10),
+  source?: RouteContentSource,
 ): string {
-  return renderUrlSetXml(buildSitemapEntries(origin, [lang], buildDate));
+  return renderUrlSetXml(buildSitemapEntries(origin, [lang], buildDate, source));
 }
 
 /**

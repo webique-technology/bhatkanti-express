@@ -26,18 +26,21 @@ import {
   Youtube,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { BusinessQrCard } from '../components/BusinessQrCard';
 import { LeadEnquiryForm } from '../components/LeadEnquiryForm';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { ShareBar } from '../components/ShareBar';
 import { INSTAGRAM_REELS, PACKAGE_REFERRAL_DISCOUNT, SUBSCRIPTION_TIER_LABELS } from '../data/businesses';
 import { UI } from '../data/i18n';
 import type { BusinessListing, Language } from '../types/content';
-import { trackWhatsAppClick } from '../utils/analytics';
+import { trackQrListingVisit, trackWhatsAppClick } from '../utils/analytics';
 import {
   buildDirectConnectLinks,
   recordDirectConnectClick,
   subscribeBusinessEnquiryStats,
 } from '../utils/enquiries';
+import { buildBusinessProfilePath } from '../utils/router';
+import { buildBusinessSharePayload } from '../utils/shareMeta';
 import { recordAndSubscribeBusinessVisits } from '../utils/visitors';
 
 interface BusinessDetailPageProps {
@@ -157,6 +160,11 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
   const [copiedRef, setCopiedRef] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<string>('');
   const [selectedVehicle, setSelectedVehicle] = useState<string>('');
+
+  // Track QR-code UTM landings cleanly in Google Analytics
+  useEffect(() => {
+    trackQrListingVisit(business.slug, business.name[lang], lang);
+  }, [business.slug, business.name, lang]);
   const [liveVisitCount, setLiveVisitCount] = useState<number | null>(null);
   const [liveLeadCount, setLiveLeadCount] = useState<number | null>(null);
   const [animatedVisitCount, setAnimatedVisitCount] = useState<number>(0);
@@ -224,7 +232,8 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
     return () => window.cancelAnimationFrame(rafId);
   }, [liveVisitCount]);
 
-  const currentPath = `/${lang}/businesses/${business.slug}`;
+  const currentPath = buildBusinessProfilePath(lang, business.slug);
+  const sharePath = `/${business.slug}`;
   const isRestaurant = business.subCategory === 'restaurant';
   const isStay = business.domain === 'stay';
   const isTravel = business.domain === 'travel';
@@ -237,6 +246,7 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
   const planLabel = SUBSCRIPTION_TIER_LABELS[planTier][lang];
   const discountPercent = PACKAGE_REFERRAL_DISCOUNT[planTier];
   const directLinks = buildDirectConnectLinks(business, lang);
+  const sharePayload = buildBusinessSharePayload(business, lang);
 
   const PlanIcon = planTier === 'premium' ? Crown : planTier === 'standard' ? Award : Layers;
 
@@ -352,22 +362,10 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
           <div className="lg:col-span-8 space-y-10">
             {/* Full Overview & Services (All Packages: Basic, Standard, Premium) */}
             <section className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-paper-200">
+              <div className="pb-4 border-b border-paper-200">
                 <h2 className="text-2xl sm:text-3xl font-editorial font-bold text-ink-900">
                   {C.overviewTitle}
                 </h2>
-                <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${
-                    planTier === 'premium'
-                      ? 'text-terracotta-700'
-                      : planTier === 'standard'
-                        ? 'text-sahyadri-800'
-                        : 'text-ink-600'
-                  }`}
-                >
-                  <PlanIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{planLabel}</span>
-                </span>
               </div>
 
               <p className="text-base text-ink-700 leading-[1.85]">{business.description[lang]}</p>
@@ -715,15 +713,10 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
             {/* FEATURED INSTAGRAM REEL SHOWCASE (Premium Advanced Feature Only) */}
             {hasAdvanced && featuredReel && (
               <section className="pt-8 border-t border-paper-200 space-y-5">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-terracotta-600 flex items-center gap-1.5">
-                      <Instagram className="w-4 h-4" />
-                      <span>{C.reelKicker}</span>
-                    </p>
-                    <h2 className="text-2xl font-editorial font-bold text-ink-900">{C.reelTitle}</h2>
-                  </div>
-                </div>
+                <h2 className="text-2xl font-editorial font-bold text-ink-900 flex items-center gap-2">
+                  <Instagram className="w-5 h-5 text-terracotta-600" aria-hidden="true" />
+                  <span>{C.reelTitle}</span>
+                </h2>
 
                 <a
                   href={featuredReel.instagramUrl}
@@ -794,9 +787,7 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                 <div className="space-y-1">
                   <p className="text-xs sm:text-sm font-bold text-terracotta-800 flex items-center gap-1.5">
                     <Gift className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
-                    <span>
-                      {C.referralNoteTitle} ({discountPercent}% OFF · {planLabel})
-                    </span>
+                    <span>{C.referralNoteTitle}</span>
                   </p>
                   <p className="text-xs sm:text-sm text-ink-700 leading-relaxed">
                     {C.referralNoteBody(discountPercent)}
@@ -871,17 +862,9 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
 
               {activeConnectChannel && (
                 <div className="rounded-2xl bg-sahyadri-50 border border-sahyadri-800/20 p-5 space-y-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-terracotta-700">
-                      {C.referralNoteTitle} · {discountPercent}% OFF
-                    </p>
-                    <p className="text-sm text-sahyadri-950 font-medium leading-relaxed">
-                      {C.referralNoteBody(discountPercent)}
-                    </p>
-                    <p className="text-xs text-ink-600 pt-1">
-                      {business.contactDisplay.phonePlaceholder} · {business.contactDisplay.ownerEmail}
-                    </p>
-                  </div>
+                  <p className="text-xs sm:text-sm text-ink-700 font-medium">
+                    {business.contactDisplay.phonePlaceholder} · {business.contactDisplay.ownerEmail}
+                  </p>
 
                   <div className="flex flex-wrap items-center gap-3">
                     {activeConnectChannel === 'whatsapp' ? (
@@ -929,7 +912,26 @@ export function BusinessDetailPage({ lang, business, onNavigate }: BusinessDetai
                 </div>
               )}
 
-              <ShareBar lang={lang} title={business.name[lang]} path={currentPath} />
+              <ShareBar
+                lang={lang}
+                title={business.name[lang]}
+                path={sharePath}
+                description={business.shortSummary[lang]}
+                coverImage={business.coverImage}
+                location={business.location[lang]}
+                discountPercent={discountPercent}
+                bookNowLabel={sharePayload.bookNowLabel}
+                discountBadge={sharePayload.discountBadge}
+                buildCustomShareText={sharePayload.buildShareMessage}
+                onBookNowClick={scrollToEnquiry}
+                showPreviewCard
+              />
+
+              <BusinessQrCard
+                lang={lang}
+                business={business}
+                discountPercent={discountPercent}
+              />
             </section>
           </div>
 

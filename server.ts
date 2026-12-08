@@ -1,7 +1,7 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,7 +14,37 @@ interface SsgManifest {
   routes: string[];
 }
 
+interface LiveDatasetShape {
+  version: string;
+  hasLiveOverrides: boolean;
+  destinations: unknown[];
+  blogs: unknown[];
+  businesses: unknown[];
+}
+
+interface ServerRuntimeModule {
+  loadLiveContentFromDisk: (contentDir: string) => LiveDatasetShape;
+  renderLiveSeoHtml: (
+    baseHtml: string,
+    reqPath: string,
+    origin: string,
+    contentDir: string,
+  ) => { html: string; dataset: LiveDatasetShape };
+  renderLiveUnifiedSitemap: (origin: string, contentDir: string) => string;
+  renderLiveLanguageSitemap: (origin: string, lang: 'mr' | 'hi' | 'en', contentDir: string) => string;
+  renderLiveSitemapIndex: (origin: string) => string;
+  renderLiveRobotsTxt: (origin: string) => string;
+}
+
 const SITEMAP_LANG_ROUTES = new Set(['mr', 'hi', 'en']);
+
+function resolveContentDir(): string {
+  const configured = process.env.CONTENT_DIR?.trim();
+  if (configured) {
+    return path.resolve(__dirname, configured);
+  }
+  return path.resolve(__dirname, 'content-data');
+}
 
 function resolveOrigin(req: express.Request): string {
   const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
@@ -53,6 +83,7 @@ async function startServer() {
 
   const PORT = Number(process.env.PORT) || 3000;
   const isProduction = process.env.NODE_ENV === 'production';
+  const contentDir = resolveContentDir();
 
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
@@ -61,13 +92,31 @@ async function startServer() {
       appType: 'custom',
     });
 
+    const loadDevRuntime = async (): Promise<ServerRuntimeModule> => {
+      return (await vite.ssrLoadModule('/src/seo/serverRuntime.ts')) as unknown as ServerRuntimeModule;
+    };
+
+    // Read-only live merged content API for client sync
+    app.get('/api/content', async (_req, res, next) => {
+      try {
+        const runtime = await loadDevRuntime();
+        const dataset = runtime.loadLiveContentFromDisk(contentDir);
+        res.status(200).set({ 'Cache-Control': 'no-cache' }).json(dataset);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     // Dynamic XML sitemaps (unified, index, per-language) & robots.txt in development
     app.get('/sitemap.xml', async (req, res, next) => {
       try {
         const origin = resolveOrigin(req);
-        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
-        const xml = (mod.generateUnifiedSitemapXml as (origin: string) => string)(origin);
-        res.status(200).set({ 'Content-Type': 'application/xml; charset=utf-8' }).end(xml);
+        const runtime = await loadDevRuntime();
+        const xml = runtime.renderLiveUnifiedSitemap(origin, contentDir);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
+          .end(xml);
       } catch (err) {
         next(err);
       }
@@ -76,9 +125,12 @@ async function startServer() {
     app.get('/sitemap-index.xml', async (req, res, next) => {
       try {
         const origin = resolveOrigin(req);
-        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
-        const xml = (mod.generateSitemapIndexXml as (origin: string) => string)(origin);
-        res.status(200).set({ 'Content-Type': 'application/xml; charset=utf-8' }).end(xml);
+        const runtime = await loadDevRuntime();
+        const xml = runtime.renderLiveSitemapIndex(origin);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
+          .end(xml);
       } catch (err) {
         next(err);
       }
@@ -89,12 +141,12 @@ async function startServer() {
       if (!SITEMAP_LANG_ROUTES.has(lang)) return next();
       try {
         const origin = resolveOrigin(req);
-        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
-        const xml = (mod.generateLanguageSitemapXml as (origin: string, l: string) => string)(
-          origin,
-          lang,
-        );
-        res.status(200).set({ 'Content-Type': 'application/xml; charset=utf-8' }).end(xml);
+        const runtime = await loadDevRuntime();
+        const xml = runtime.renderLiveLanguageSitemap(origin, lang as 'mr' | 'hi' | 'en', contentDir);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
+          .end(xml);
       } catch (err) {
         next(err);
       }
@@ -103,9 +155,12 @@ async function startServer() {
     app.get('/robots.txt', async (req, res, next) => {
       try {
         const origin = resolveOrigin(req);
-        const mod = await vite.ssrLoadModule('/src/seo/sitemap.ts');
-        const txt = (mod.generateRobotsTxt as (origin: string) => string)(origin);
-        res.status(200).set({ 'Content-Type': 'text/plain; charset=utf-8' }).end(txt);
+        const runtime = await loadDevRuntime();
+        const txt = runtime.renderLiveRobotsTxt(origin);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' })
+          .end(txt);
       } catch (err) {
         next(err);
       }
@@ -123,16 +178,11 @@ async function startServer() {
         html = await vite.transformIndexHtml(url, html);
 
         try {
-          const routeMetaMod = await vite.ssrLoadModule('/src/seo/routeMeta.ts');
-          const meta = (routeMetaMod.resolveRouteSeoMeta as (p: string, o: string) => unknown)(
-            req.path,
-            origin,
-          );
-          html = (
-            routeMetaMod.injectPrerenderedSeo as (h: string, m: unknown, o: string) => string
-          )(html, meta, origin);
-        } catch {
-          // Serve base transformed HTML if SSR module load fails
+          const runtime = await loadDevRuntime();
+          const rendered = runtime.renderLiveSeoHtml(html, req.originalUrl, origin, contentDir);
+          html = rendered.html;
+        } catch (seoErr) {
+          console.warn('[server] Dev SSR SEO render failed:', seoErr);
         }
 
         res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
@@ -145,6 +195,7 @@ async function startServer() {
     const distDir = path.resolve(__dirname, 'dist');
     const distHtmlPath = path.join(distDir, 'index.html');
     const manifestPath = path.join(distDir, 'ssg-manifest.json');
+    const runtimeBundlePath = path.join(distDir, 'server-runtime.mjs');
 
     const baseHtml = fs.existsSync(distHtmlPath) ? fs.readFileSync(distHtmlPath, 'utf-8') : '';
     let buildOrigin = 'https://bhatkantiexpress.in';
@@ -158,6 +209,15 @@ async function startServer() {
       }
     }
 
+    let prodRuntime: ServerRuntimeModule | null = null;
+    if (fs.existsSync(runtimeBundlePath)) {
+      try {
+        prodRuntime = (await import(pathToFileURL(runtimeBundlePath).href)) as ServerRuntimeModule;
+      } catch (err) {
+        console.warn('[server] Could not load dist/server-runtime.mjs; falling back to static SSG:', err);
+      }
+    }
+
     const serveStaticXmlWithOrigin = (filename: string, req: express.Request, res: express.Response) => {
       const filePath = path.join(distDir, filename);
       if (!fs.existsSync(filePath)) {
@@ -168,37 +228,110 @@ async function startServer() {
       const xml = fs.readFileSync(filePath, 'utf-8');
       res
         .status(200)
-        .set({ 'Content-Type': 'application/xml; charset=utf-8' })
+        .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
         .end(rewriteOrigin(xml, buildOrigin, origin));
     };
 
-    app.get('/sitemap.xml', (req, res) => serveStaticXmlWithOrigin('sitemap.xml', req, res));
-    app.get('/sitemap-index.xml', (req, res) =>
-      serveStaticXmlWithOrigin('sitemap-index.xml', req, res),
-    );
+    // Read-only live merged content API for Hostinger production
+    app.get('/api/content', (_req, res) => {
+      if (!prodRuntime) {
+        res.status(503).json({ error: 'Live content runtime unavailable' });
+        return;
+      }
+      const dataset = prodRuntime.loadLiveContentFromDisk(contentDir);
+      res.status(200).set({ 'Cache-Control': 'no-cache' }).json(dataset);
+    });
+
+    // Dynamic XML sitemaps reflecting live uploaded JSON files without rebuilding
+    app.get('/sitemap.xml', (req, res) => {
+      if (prodRuntime) {
+        const origin = resolveOrigin(req);
+        const xml = prodRuntime.renderLiveUnifiedSitemap(origin, contentDir);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
+          .end(xml);
+        return;
+      }
+      serveStaticXmlWithOrigin('sitemap.xml', req, res);
+    });
+
+    app.get('/sitemap-index.xml', (req, res) => {
+      if (prodRuntime) {
+        const origin = resolveOrigin(req);
+        const xml = prodRuntime.renderLiveSitemapIndex(origin);
+        res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
+          .end(xml);
+        return;
+      }
+      serveStaticXmlWithOrigin('sitemap-index.xml', req, res);
+    });
+
     app.get('/sitemap-:lang.xml', (req, res, next) => {
-      if (!SITEMAP_LANG_ROUTES.has(req.params.lang)) return next();
-      serveStaticXmlWithOrigin(`sitemap-${req.params.lang}.xml`, req, res);
+      const lang = req.params.lang;
+      if (!SITEMAP_LANG_ROUTES.has(lang)) return next();
+      if (prodRuntime) {
+        const origin = resolveOrigin(req);
+        const xml = prodRuntime.renderLiveLanguageSitemap(
+          origin,
+          lang as 'mr' | 'hi' | 'en',
+          contentDir,
+        );
+        res
+          .status(200)
+          .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
+          .end(xml);
+        return;
+      }
+      serveStaticXmlWithOrigin(`sitemap-${lang}.xml`, req, res);
     });
 
     app.get('/robots.txt', (req, res) => {
       const origin = resolveOrigin(req);
+      const txt = prodRuntime
+        ? prodRuntime.renderLiveRobotsTxt(origin)
+        : `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-index.xml\n`;
       res
         .status(200)
-        .set({ 'Content-Type': 'text/plain; charset=utf-8' })
-        .end(
-          `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-index.xml\n`,
-        );
+        .set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' })
+        .end(txt);
     });
 
-    // Serve static JS/CSS/image assets directly without intercepting directory index.html
-    app.use(express.static(distDir, { index: false }));
+    // Serve static JS/CSS/image assets directly without intercepting or redirecting directory routes
+    app.use(express.static(distDir, { index: false, redirect: false }));
 
-    // Serve exact prerendered SSG HTML file per route, rewriting build origin to live request origin
+    // Explicitly serve prerendered HTML (including root-level /<business-slug>/index.html for default Marathi),
+    // while dynamically rendering Hindi/English (?lang=hi|en), live JSON overrides, and newly uploaded JSON URLs.
     app.use((req, res, next) => {
       if (req.method !== 'GET') return next();
       const origin = resolveOrigin(req);
       const prerenderedFile = resolveSafePrerenderedFile(distDir, req.path);
+      const queryLang = typeof req.query.lang === 'string' ? req.query.lang : '';
+      const needsDynamicLang = queryLang === 'hi' || queryLang === 'en';
+
+      if (prodRuntime) {
+        try {
+          const dataset = prodRuntime.loadLiveContentFromDisk(contentDir);
+          if (dataset.hasLiveOverrides || needsDynamicLang || !prerenderedFile) {
+            const { html } = prodRuntime.renderLiveSeoHtml(
+              baseHtml,
+              req.originalUrl,
+              origin,
+              contentDir,
+            );
+            res
+              .status(200)
+              .set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
+              .end(html);
+            return;
+          }
+        } catch (seoErr) {
+          console.warn('[server] Production live SEO render failed:', seoErr);
+        }
+      }
+
       const rawHtml = prerenderedFile ? fs.readFileSync(prerenderedFile, 'utf-8') : baseHtml;
       const html = rewriteOrigin(rawHtml, buildOrigin, origin);
       res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);

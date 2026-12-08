@@ -1,12 +1,28 @@
-import { BLOG_ARTICLES, getBlogBySlug } from '../data/blogs';
+import { BLOG_ARTICLES } from '../data/blogs';
 import { DEMO_BUSINESSES } from '../data/businesses';
-import { DESTINATIONS, getDestinationBySlug } from '../data/destinations';
+import { DESTINATIONS } from '../data/destinations';
 import { LANGUAGE_META, UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
 import { MAHARASHTRA_REGIONS_GUIDE } from '../data/maharashtraRegions';
 import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
-import type { Language } from '../types/content';
+import type { BlogArticle, BusinessListing, Destination, Language } from '../types/content';
 import { buildBusinessSharePayload } from '../utils/shareMeta';
+
+export interface RouteContentSource {
+  destinations: Destination[];
+  blogs: BlogArticle[];
+  businesses: BusinessListing[];
+  version?: string;
+}
+
+function resolveContentSource(source?: RouteContentSource): RouteContentSource {
+  if (source) return source;
+  return {
+    destinations: DESTINATIONS,
+    blogs: BLOG_ARTICLES,
+    businesses: DEMO_BUSINESSES,
+  };
+}
 
 export const SUPPORTED_LANGUAGES: Language[] = ['mr', 'hi', 'en'];
 
@@ -18,7 +34,7 @@ export interface BreadcrumbEntry {
 export interface PrerenderRouteMeta {
   lang: Language;
   subpath: string; // "/" or "/destinations/panchavati-nashik"
-  fullPath: string; // "/mr/" or "/mr/destinations/panchavati-nashik"
+  fullPath: string; // "/mr/" or "/<business-slug>"
   title: string;
   description: string;
   type: 'website' | 'article';
@@ -28,9 +44,12 @@ export interface PrerenderRouteMeta {
   priority: string;
   jsonLd: Record<string, unknown>;
   breadcrumbs: BreadcrumbEntry[];
+  businessSlug?: string;
+  isNotFound?: boolean;
 }
 
-export function getAllPrerenderSubpaths(): string[] {
+export function getAllPrerenderSubpaths(source?: RouteContentSource): string[] {
+  const data = resolveContentSource(source);
   const staticPaths = [
     '/',
     '/destinations',
@@ -49,9 +68,9 @@ export function getAllPrerenderSubpaths(): string[] {
 
   const categoryPaths = CATEGORIES.map((c) => `/category/${c.id}`);
   const regionPaths = REGIONS.map((r) => `/region/${r.id}`);
-  const destinationPaths = DESTINATIONS.map((d) => `/destinations/${d.slug}`);
-  const blogPaths = BLOG_ARTICLES.map((a) => `/blog/${a.slug}`);
-  const businessPaths = DEMO_BUSINESSES.map((b) => `/businesses/${b.slug}`);
+  const destinationPaths = data.destinations.map((d) => `/destinations/${d.slug}`);
+  const blogPaths = data.blogs.map((a) => `/blog/${a.slug}`);
+  const businessPaths = data.businesses.map((b) => `/businesses/${b.slug}`);
 
   return [
     ...staticPaths,
@@ -83,11 +102,20 @@ function buildBreadcrumbGraph(
   lang: Language,
   origin: string,
   currentSubpath: string,
+  currentFullPathOverride?: string,
 ): Record<string, unknown> {
   const cleanOrigin = origin.replace(/\/$/, '');
   return {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, idx) => {
+      if (item.subpath === undefined && currentFullPathOverride) {
+        return {
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.label,
+          item: `${cleanOrigin}${currentFullPathOverride}`,
+        };
+      }
       const targetSub = item.subpath !== undefined ? item.subpath : currentSubpath;
       const itemPath = targetSub === '/' ? `/${lang}/` : `/${lang}${targetSub}`;
       return {
@@ -101,7 +129,8 @@ function buildBreadcrumbGraph(
 }
 
 export function parseLangAndSubpath(pathname: string): { lang: Language; subpath: string; segments: string[] } {
-  const clean = pathname.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  const [rawPath, rawQuery = ''] = pathname.split('#')[0].split('?');
+  const clean = rawPath.replace(/\/+$/, '') || '/';
   const parts = clean.split('/').filter(Boolean);
   let lang: Language = 'mr';
   let segments = parts;
@@ -109,18 +138,46 @@ export function parseLangAndSubpath(pathname: string): { lang: Language; subpath
   if (parts[0] === 'mr' || parts[0] === 'hi' || parts[0] === 'en') {
     lang = parts[0];
     segments = parts.slice(1);
+  } else if (rawQuery) {
+    const queryLang = new URLSearchParams(rawQuery).get('lang');
+    if (queryLang === 'mr' || queryLang === 'hi' || queryLang === 'en') {
+      lang = queryLang;
+    }
   }
 
   const subpath = segments.length === 0 ? '/' : `/${segments.join('/')}`;
   return { lang, subpath, segments };
 }
 
-export function resolveRouteSeoMeta(pathname: string, origin: string): PrerenderRouteMeta {
+export function resolveRouteSeoMeta(
+  pathname: string,
+  origin: string,
+  source?: RouteContentSource,
+): PrerenderRouteMeta {
+  const data = resolveContentSource(source);
   const cleanOrigin = origin.replace(/\/$/, '');
-  const { lang, subpath, segments } = parseLangAndSubpath(pathname);
+  const parsed = parseLangAndSubpath(pathname);
+  const lang = parsed.lang;
+  let subpath = parsed.subpath;
+  let segments = parsed.segments;
+  let rootBusinessSlug: string | undefined;
+
+  // Detect clean root-level business profile URL: /<business-slug> (with optional ?lang=hi|en)
+  if (segments.length === 1) {
+    const rootBiz = data.businesses.find((b) => b.slug === segments[0]);
+    if (rootBiz) {
+      rootBusinessSlug = rootBiz.slug;
+      subpath = `/businesses/${rootBiz.slug}`;
+      segments = ['businesses', rootBiz.slug];
+    }
+  }
+
   const t = UI[lang];
   const brand = t.brandName;
-  const fullPath = subpath === '/' ? `/${lang}/` : `/${lang}${subpath}`;
+  let fullPath = subpath === '/' ? `/${lang}/` : `/${lang}${subpath}`;
+  if (rootBusinessSlug) {
+    fullPath = lang === 'mr' ? `/${rootBusinessSlug}` : `/${rootBusinessSlug}?lang=${lang}`;
+  }
 
   let title = `${brand} – ${t.welcome.kicker}`;
   let description = t.welcome.body1;
@@ -129,8 +186,38 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
   let heading = t.welcome.title;
   let summary = t.welcome.body1;
   let priority = '1.0';
+  let isNotFound = false;
   let breadcrumbs: BreadcrumbEntry[] = [{ label: t.nav.home, subpath: '/' }];
   const extraSchemas: Record<string, unknown>[] = [];
+
+  const applyNotFoundMeta = () => {
+    isNotFound = true;
+    const notFoundHeading =
+      lang === 'mr'
+        ? 'पान सापडले नाही (404)'
+        : lang === 'hi'
+          ? 'पृष्ठ नहीं मिला (404)'
+          : 'Page Not Found (404)';
+    const notFoundDesc =
+      lang === 'mr'
+        ? 'तुम्ही शोधत असलेले पान सध्या उपलब्ध नाही. महाराष्ट्रातील पर्यटन स्थळे, ब्लॉग आणि व्यवसाय निर्देशिका भटकंती एक्सप्रेसवर पहा.'
+        : lang === 'hi'
+          ? 'आप जिस पृष्ठ को खोज रहे हैं वह उपलब्ध नहीं है। महाराष्ट्र के पर्यटन स्थल, ब्लॉग और व्यवसाय निर्देशिका भटकंती एक्सप्रेस पर देखें।'
+          : 'The requested page could not be found on Bhatkanti Express. Explore Maharashtra destinations, travel blogs, and partner listings.';
+    title = `${notFoundHeading} | ${brand}`;
+    description = notFoundDesc;
+    heading = notFoundHeading;
+    summary = notFoundDesc;
+    priority = '0.1';
+    breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: notFoundHeading }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: notFoundHeading,
+      description: notFoundDesc,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
+  };
 
   let primarySchema: Record<string, unknown> = {
     '@type': 'WebSite',
@@ -142,7 +229,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
   };
 
   if (segments[0] === 'destinations' && segments[1]) {
-    const dest = getDestinationBySlug(segments[1]);
+    const dest = data.destinations.find((d) => d.slug === segments[1]);
     if (dest) {
       const reg = REGIONS.find((r) => r.id === dest.region);
       title = `${dest.name[lang]} | ${brand}`;
@@ -162,6 +249,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
         '@type': 'TouristDestination',
         name: dest.name[lang],
         description: dest.introduction[lang],
+        url: `${cleanOrigin}${fullPath}`,
         image: toAbsoluteUrl(cleanOrigin, dest.coverImage),
         inLanguage: lang,
         geo: {
@@ -174,6 +262,8 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
           name: 'Maharashtra, India',
         },
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'category' && segments[1]) {
     const cat = CATEGORIES.find((c) => c.id === segments[1]);
@@ -192,8 +282,11 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
         '@type': 'CollectionPage',
         name: cat.name[lang],
         description: cat.shortDesc[lang],
+        url: `${cleanOrigin}${fullPath}`,
         inLanguage: lang,
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'region' && segments[1]) {
     const reg = REGIONS.find((r) => r.id === segments[1]);
@@ -215,11 +308,14 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
         '@type': 'CollectionPage',
         name: reg.name[lang],
         description: reg.summary[lang],
+        url: `${cleanOrigin}${fullPath}`,
         inLanguage: lang,
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'blog' && segments[1]) {
-    const article = getBlogBySlug(segments[1]);
+    const article = data.blogs.find((a) => a.slug === segments[1]);
     if (article) {
       title = `${article.title[lang]} | ${brand}`;
       description = article.deck[lang];
@@ -237,11 +333,15 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
         '@type': 'BlogPosting',
         headline: article.title[lang],
         description: article.deck[lang],
+        url: `${cleanOrigin}${fullPath}`,
+        mainEntityOfPage: `${cleanOrigin}${fullPath}`,
         image: toAbsoluteUrl(cleanOrigin, article.coverImage),
         datePublished: article.publishedDate,
         inLanguage: lang,
         publisher: { '@type': 'Organization', name: 'Bhatkanti Express' },
       };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'maharashtra-regions') {
     title =
@@ -286,13 +386,48 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     summary = t.sections.nashikSubtitle;
     priority = '0.9';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.destinations }];
+    primarySchema = {
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: data.destinations.length,
+        itemListElement: data.destinations.map((d, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: d.name[lang],
+          url: `${cleanOrigin}/${lang}/destinations/${d.slug}`,
+        })),
+      },
+    };
   } else if (segments[0] === 'blog') {
     title = `${t.nav.blog} | ${brand}`;
-    description = t.sections.blogsTitle;
+    description =
+      lang === 'mr'
+        ? 'महाराष्ट्रातील किल्ले, मंदिरे, सह्याद्री निसर्ग आणि प्रवास अनुभवांवरील भटकंती एक्सप्रेसचे प्रवास लेख आणि मार्गदर्शिका.'
+        : lang === 'hi'
+          ? 'महाराष्ट्र के किलों, मंदिरों, सह्याद्री प्रकृति और यात्रा अनुभवों पर भटकंती एक्सप्रेस के यात्रा ब्लॉग और मार्गदर्शिकाएं।'
+          : 'Maharashtra heritage essays, fort trails, seasonal travel stories, and practical destination guides from Bhatkanti Express.';
     heading = t.nav.blog;
-    summary = t.sections.blogsTitle;
+    summary = description;
     priority = '0.9';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.blog }];
+    primarySchema = {
+      '@type': 'Blog',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      blogPost: data.blogs.map((a) => ({
+        '@type': 'BlogPosting',
+        headline: a.title[lang],
+        url: `${cleanOrigin}/${lang}/blog/${a.slug}`,
+        datePublished: a.publishedDate,
+      })),
+    };
   } else if (segments[0] === 'hotels-resorts') {
     title =
       lang === 'mr'
@@ -309,7 +444,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     heading = title.split(' | ')[0];
     summary = description;
     priority = '0.85';
-    const stayItems = DEMO_BUSINESSES.filter((b) => b.domain === 'stay');
+    const stayItems = data.businesses.filter((b) => b.domain === 'stay');
     breadcrumbs = [
       { label: t.nav.home, subpath: '/' },
       { label: t.nav.directory, subpath: '/businesses' },
@@ -348,7 +483,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     heading = title.split(' | ')[0];
     summary = description;
     priority = '0.85';
-    const travelItems = DEMO_BUSINESSES.filter((b) => b.domain === 'travel');
+    const travelItems = data.businesses.filter((b) => b.domain === 'travel');
     breadcrumbs = [
       { label: t.nav.home, subpath: '/' },
       { label: t.nav.directory, subpath: '/businesses' },
@@ -371,8 +506,10 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
       },
     };
   } else if (segments[0] === 'businesses' && segments[1]) {
-    const biz = DEMO_BUSINESSES.find((b) => b.slug === segments[1]);
+    const biz = data.businesses.find((b) => b.slug === segments[1]);
     if (biz) {
+      rootBusinessSlug = biz.slug;
+      fullPath = lang === 'mr' ? `/${biz.slug}` : `/${biz.slug}?lang=${lang}`;
       const isStayBiz = biz.domain === 'stay';
       const isRestBiz = biz.subCategory === 'restaurant';
       const shareMeta = buildBusinessSharePayload(biz, lang);
@@ -396,6 +533,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
             '@type': 'Restaurant',
             name: biz.name[lang],
             description: biz.description[lang],
+            url: `${cleanOrigin}${fullPath}`,
             image: toAbsoluteUrl(cleanOrigin, biz.coverImage),
             servesCuisine: 'Maharashtrian',
             address: {
@@ -411,6 +549,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
               '@type': 'LodgingBusiness',
               name: biz.name[lang],
               description: biz.description[lang],
+              url: `${cleanOrigin}${fullPath}`,
               image: toAbsoluteUrl(cleanOrigin, biz.coverImage),
               address: {
                 '@type': 'PostalAddress',
@@ -424,6 +563,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
               '@type': 'TravelAgency',
               name: biz.name[lang],
               description: biz.description[lang],
+              url: `${cleanOrigin}${fullPath}`,
               image: toAbsoluteUrl(cleanOrigin, biz.coverImage),
               areaServed: 'Maharashtra, India',
               address: {
@@ -434,6 +574,8 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
               },
               inLanguage: lang,
             };
+    } else {
+      applyNotFoundMeta();
     }
   } else if (segments[0] === 'businesses') {
     title = `${t.nav.directory} | ${brand}`;
@@ -442,6 +584,23 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     summary = t.sections.businessPreviewSubtitle;
     priority = '0.8';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.directory }];
+    primarySchema = {
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: data.businesses.length,
+        itemListElement: data.businesses.map((b, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: b.name[lang],
+          url: `${cleanOrigin}/${b.slug}`,
+        })),
+      },
+    };
   } else if (segments[0] === 'list-your-business') {
     title = `${t.listBusiness.title} | ${brand}`;
     description = t.listBusiness.subtitle;
@@ -453,6 +612,13 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
       { label: t.nav.directory, subpath: '/businesses' },
       { label: t.nav.listBusiness },
     ];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'about') {
     title = `${t.nav.about} | ${brand}`;
     description = t.about.intro;
@@ -461,11 +627,18 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     priority = '0.6';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.about }];
     primarySchema = {
-      '@type': 'Organization',
-      name: 'Bhatkanti Express',
-      alternateName: 'भटकंती एक्सप्रेस',
+      '@type': 'AboutPage',
+      name: title,
       description: t.about.intro,
-      areaServed: 'Maharashtra, India',
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+      mainEntity: {
+        '@type': 'Organization',
+        name: 'Bhatkanti Express',
+        alternateName: 'भटकंती एक्सप्रेस',
+        description: t.about.intro,
+        areaServed: 'Maharashtra, India',
+      },
     };
   } else if (segments[0] === 'contact') {
     title = `${t.nav.contact} | ${brand}`;
@@ -474,20 +647,51 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     summary = t.contact.subtitle;
     priority = '0.6';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.contact }];
+    primarySchema = {
+      '@type': 'ContactPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'privacy-policy') {
     title = `${t.legal.privacyTitle} | ${brand}`;
-    description = t.legal.privacyTitle;
+    description =
+      lang === 'mr'
+        ? 'भटकंती एक्सप्रेसचे गोपनीयता धोरण, डेटा संरक्षण आणि माहिती वापराबाबतची स्पष्ट भूमिका.'
+        : lang === 'hi'
+          ? 'भटकंती एक्सप्रेस की गोपनीयता नीति और उपयोगकर्ता डेटा संरक्षण संबंधी जानकारी।'
+          : 'Privacy Policy and data handling practices for Bhatkanti Express Maharashtra travel platform.';
     heading = t.legal.privacyTitle;
-    summary = t.legal.privacyTitle;
+    summary = description;
     priority = '0.4';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.legal.privacyTitle }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'terms-disclaimer') {
     title = `${t.legal.termsTitle} | ${brand}`;
-    description = t.legal.termsTitle;
+    description =
+      lang === 'mr'
+        ? 'भटकंती एक्सप्रेस वापरण्याच्या अटी, प्रवास माहिती अस्वीकरण आणि स्वतंत्र निर्देशिका नियम.'
+        : lang === 'hi'
+          ? 'भटकंती एक्सप्रेस के उपयोग की शर्तें, अस्वीकरण और स्वतंत्र निर्देशिका नियम।'
+          : 'Terms of use, travel information disclaimer, and independent directory policies for Bhatkanti Express.';
     heading = t.legal.termsTitle;
-    summary = t.legal.termsTitle;
+    summary = description;
     priority = '0.4';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.legal.termsTitle }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'owner-enquiries') {
     title =
       lang === 'mr'
@@ -500,6 +704,15 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     summary = title;
     priority = '0.3';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: heading }];
+    primarySchema = {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
+  } else if (segments.length > 0) {
+    applyNotFoundMeta();
   }
 
   const jsonLd: Record<string, unknown> = {
@@ -508,7 +721,7 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
       primarySchema,
       ...extraSchemas,
       ...(breadcrumbs.length > 1
-        ? [buildBreadcrumbGraph(breadcrumbs, lang, cleanOrigin, subpath)]
+        ? [buildBreadcrumbGraph(breadcrumbs, lang, cleanOrigin, subpath, rootBusinessSlug ? fullPath : undefined)]
         : []),
     ],
   };
@@ -526,6 +739,8 @@ export function resolveRouteSeoMeta(pathname: string, origin: string): Prerender
     priority,
     jsonLd,
     breadcrumbs,
+    ...(rootBusinessSlug ? { businessSlug: rootBusinessSlug } : {}),
+    ...(isNotFound ? { isNotFound: true } : {}),
   };
 }
 
@@ -548,6 +763,7 @@ export function injectPrerenderedSeo(html: string, meta: PrerenderRouteMeta, ori
     .replace(/<html\s+lang="[^"]*"/i, `<html lang="${langMeta.htmlLang}"`)
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(/<meta\s+name="description"[\s\S]*?\/>/gi, '')
+    .replace(/<meta\s+name="robots"[\s\S]*?\/>/gi, '')
     .replace(/<meta\s+property="og:[^"]+"[\s\S]*?\/>/gi, '')
     .replace(/<meta\s+name="twitter:[^"]+"[\s\S]*?\/>/gi, '')
     .replace(/<link\s+rel="canonical"[\s\S]*?\/>/gi, '')
@@ -557,16 +773,26 @@ export function injectPrerenderedSeo(html: string, meta: PrerenderRouteMeta, ori
       `<script type="application/ld+json" id="bhatkanti-jsonld">${safeJsonLd}</script>`,
     );
 
-  const hreflangLinks = SUPPORTED_LANGUAGES.map(
-    (code) =>
-      `    <link rel="alternate" hreflang="${code}" href="${escapeHtml(`${cleanOrigin}/${code}${cleanSub}`)}" />`,
-  );
-  hreflangLinks.push(
-    `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/mr${cleanSub}`)}" />`,
-  );
+  const hreflangLinks = meta.isNotFound
+    ? []
+    : meta.businessSlug
+      ? [
+          `    <link rel="alternate" hreflang="mr" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}`)}" />`,
+          `    <link rel="alternate" hreflang="hi" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}?lang=hi`)}" />`,
+          `    <link rel="alternate" hreflang="en" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}?lang=en`)}" />`,
+          `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/${meta.businessSlug}`)}" />`,
+        ]
+      : [
+          ...SUPPORTED_LANGUAGES.map(
+            (code) =>
+              `    <link rel="alternate" hreflang="${code}" href="${escapeHtml(`${cleanOrigin}/${code}${cleanSub}`)}" />`,
+          ),
+          `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/mr${cleanSub}`)}" />`,
+        ];
 
   const headTags = [
     `    <meta name="description" content="${safeDesc}" />`,
+    ...(meta.isNotFound ? ['    <meta name="robots" content="noindex, follow" />'] : []),
     `    <link rel="canonical" href="${safeUrl}" />`,
     ...hreflangLinks,
     `    <meta property="og:type" content="${safeType}" />`,
@@ -595,15 +821,40 @@ export function injectPrerenderedSeo(html: string, meta: PrerenderRouteMeta, ori
   return output;
 }
 
-export function buildSitemapXml(origin: string): string {
+/**
+ * Safely embeds merged live JSON content into the SSR HTML document so the React
+ * client hydrates updated or newly added routes synchronously before first paint.
+ */
+export function injectInlineContentData(html: string, source: RouteContentSource): string {
+  const safeJson = JSON.stringify({
+    version: source.version || 'live',
+    destinations: source.destinations,
+    blogs: source.blogs,
+    businesses: source.businesses,
+  })
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+  const scriptTag = `<script id="__BHATKANTI_DATA__" type="application/json">${safeJson}</script>`;
+
+  if (/<script\s+id="__BHATKANTI_DATA__"[^>]*>[\s\S]*?<\/script>/i.test(html)) {
+    return html.replace(/<script\s+id="__BHATKANTI_DATA__"[^>]*>[\s\S]*?<\/script>/i, scriptTag);
+  }
+  return html.replace('</body>', `    ${scriptTag}\n  </body>`);
+}
+
+export function buildSitemapXml(origin: string, source?: RouteContentSource): string {
   const cleanOrigin = origin.replace(/\/$/, '');
-  const subpaths = getAllPrerenderSubpaths();
+  const subpaths = getAllPrerenderSubpaths(source);
   const entries: string[] = [];
 
   for (const sub of subpaths) {
     const normalizedSub = sub === '/' ? '/' : sub;
     for (const lang of SUPPORTED_LANGUAGES) {
-      const meta = resolveRouteSeoMeta(`/${lang}${normalizedSub}`, cleanOrigin);
+      const meta = resolveRouteSeoMeta(`/${lang}${normalizedSub}`, cleanOrigin, source);
       const loc = `${cleanOrigin}${meta.fullPath}`;
       const alternates = SUPPORTED_LANGUAGES.map(
         (code) =>

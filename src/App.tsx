@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { buildBreadcrumbJsonLd, type BreadcrumbItem } from './components/Breadcrumbs';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { LanguageSuggestionBar } from './components/LanguageSuggestionBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { getBlogBySlug } from './data/blogs';
+import { BLOG_ARTICLES, getBlogBySlug } from './data/blogs';
 import { DEMO_BUSINESSES } from './data/businesses';
-import { getDestinationBySlug } from './data/destinations';
+import { DESTINATIONS, getDestinationBySlug } from './data/destinations';
 import { UI } from './data/i18n';
 import { IMAGES } from './data/images';
 import { CATEGORIES, REGIONS } from './data/regionsAndCategories';
@@ -34,17 +35,22 @@ import {
   trackLanguageSwitch,
   trackPageView,
 } from './utils/analytics';
-import { buildPath, parsePathname, type ParsedRoute } from './utils/router';
+import { getSavedLanguagePreference, saveLanguagePreference } from './utils/languagePreference';
+import { buildBusinessProfilePath, buildPath, parsePathname, type ParsedRoute } from './utils/router';
 import { applySEO } from './utils/seo';
 import { buildBusinessSharePayload } from './utils/shareMeta';
 
 export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() => {
     const parsed = parsePathname(window.location.pathname, window.location.search);
-    // Normalize bare root "/" to default Marathi "/mr/"
+    // Normalize bare root "/" to saved manual preference or default Marathi "/mr/"
+    // Never auto-redirect based on browser language.
     if (window.location.pathname === '/' || window.location.pathname === '') {
-      const target = buildPath('mr', '/', window.location.search.replace(/^\?/, ''));
+      const targetLang = getSavedLanguagePreference() || 'mr';
+      const searchStr = window.location.search.replace(/^\?/, '');
+      const target = buildPath(targetLang, '/', searchStr);
       window.history.replaceState(null, '', target);
+      return parsePathname(`/${targetLang}/`, window.location.search);
     }
     return parsed;
   });
@@ -64,10 +70,8 @@ export default function App() {
       const [rawPath, rawQuery] = subpathWithOptionalQuery.split('?');
       const url = buildPath(targetLang, rawPath || '/', rawQuery);
       window.history.pushState(null, '', url);
-      const nextRoute = parsePathname(
-        rawPath ? `/${targetLang}${rawPath === '/' ? '/' : rawPath}` : `/${targetLang}/`,
-        rawQuery ? `?${rawQuery}` : '',
-      );
+      const [nextPathname, nextSearch] = url.split('?');
+      const nextRoute = parsePathname(nextPathname || '/', nextSearch ? `?${nextSearch}` : '');
       setRoute(nextRoute);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -76,17 +80,16 @@ export default function App() {
 
   const switchLanguage = useCallback(
     (nextLang: Language) => {
+      saveLanguagePreference(nextLang);
       if (nextLang === route.lang) return;
       trackLanguageSwitch(route.lang, nextLang, route.subpath);
-      const queryStr = route.query.toString();
+      const cleanParams = new URLSearchParams(route.query.toString());
+      cleanParams.delete('lang');
+      const queryStr = cleanParams.toString();
       const targetUrl = buildPath(nextLang, route.subpath, queryStr || undefined);
       window.history.pushState(null, '', targetUrl);
-      setRoute(
-        parsePathname(
-          `/${nextLang}${route.subpath === '/' ? '/' : route.subpath}`,
-          queryStr ? `?${queryStr}` : '',
-        ),
-      );
+      const [nextPathname, nextSearch] = targetUrl.split('?');
+      setRoute(parsePathname(nextPathname || '/', nextSearch ? `?${nextSearch}` : ''));
     },
     [route],
   );
@@ -104,7 +107,11 @@ export default function App() {
     let image: string = IMAGES.sahyadriFort;
 
     let breadcrumbItems: BreadcrumbItem[] = [{ label: t.nav.home, subpath: '/' }];
+    let canonicalPathOverride: string | undefined;
+    let alternateUrls: Record<Language | 'x-default', string> | undefined;
+    let isNotFound = false;
     const extraSchemas: Record<string, unknown>[] = [];
+    const currentUrl = `${origin}/${lang}${subpath === '/' ? '/' : subpath}`;
     let primarySchema: Record<string, unknown> = {
       '@type': 'WebSite',
       name: 'Bhatkanti Express',
@@ -114,7 +121,34 @@ export default function App() {
       url: `${origin}/${lang}/`,
     };
 
-    if (segments[0] === 'destinations' && segments[1]) {
+    const applyNotFound = () => {
+      isNotFound = true;
+      title =
+        lang === 'mr'
+          ? `पृष्ठ सापडले नाही | ${brand}`
+          : lang === 'hi'
+            ? `पृष्ठ नहीं मिला | ${brand}`
+            : `Page Not Found | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'तुम्ही शोधत असलेले पृष्ठ भटकंती एक्सप्रेसवर उपलब्ध नाही. कृपया महाराष्ट्र पर्यटन स्थळे, ब्लॉग किंवा व्यवसाय निर्देशिका पहा.'
+          : lang === 'hi'
+            ? 'आप जिस पृष्ठ को खोज रहे हैं वह भटकंती एक्सप्रेस पर उपलब्ध नहीं है। कृपया महाराष्ट्र पर्यटन स्थल, ब्लॉग या व्यवसाय निर्देशिका देखें।'
+            : 'The requested page could not be found on Bhatkanti Express. Explore Maharashtra destinations, travel blogs, or the business directory.';
+      type = 'website';
+      breadcrumbItems = [{ label: t.nav.home, subpath: '/' }];
+      primarySchema = {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        inLanguage: lang,
+        url: currentUrl,
+      };
+    };
+
+    if (segments.length === 0) {
+      // Home keeps WebSite schema
+    } else if (segments[0] === 'destinations' && segments[1]) {
       const dest = getDestinationBySlug(segments[1]);
       if (dest) {
         const reg = REGIONS.find((r) => r.id === dest.region);
@@ -132,6 +166,7 @@ export default function App() {
           '@type': 'TouristDestination',
           name: dest.name[lang],
           description: dest.introduction[lang],
+          url: currentUrl,
           inLanguage: lang,
           geo: {
             '@type': 'GeoCoordinates',
@@ -144,6 +179,8 @@ export default function App() {
           },
         };
         trackDestinationView(dest.slug, dest.region, lang);
+      } else {
+        applyNotFound();
       }
     } else if (segments[0] === 'category' && segments[1]) {
       const cat = CATEGORIES.find((c) => c.id === segments[1]);
@@ -159,8 +196,11 @@ export default function App() {
           '@type': 'CollectionPage',
           name: cat.name[lang],
           description: cat.shortDesc[lang],
+          url: currentUrl,
           inLanguage: lang,
         };
+      } else {
+        applyNotFound();
       }
     } else if (segments[0] === 'region' && segments[1]) {
       const reg = REGIONS.find((r) => r.id === segments[1]);
@@ -179,8 +219,11 @@ export default function App() {
           '@type': 'CollectionPage',
           name: reg.name[lang],
           description: reg.summary[lang],
+          url: currentUrl,
           inLanguage: lang,
         };
+      } else {
+        applyNotFound();
       }
     } else if (segments[0] === 'blog' && segments[1]) {
       const article = getBlogBySlug(segments[1]);
@@ -199,10 +242,14 @@ export default function App() {
           headline: article.title[lang],
           description: article.deck[lang],
           datePublished: article.publishedDate,
+          url: currentUrl,
+          mainEntityOfPage: currentUrl,
           inLanguage: lang,
           publisher: { '@type': 'Organization', name: 'Bhatkanti Express' },
         };
         trackBlogView(article.slug, lang);
+      } else {
+        applyNotFound();
       }
     } else if (segments[0] === 'maharashtra-regions') {
       title =
@@ -227,6 +274,7 @@ export default function App() {
         '@type': 'CollectionPage',
         name: title,
         description,
+        url: currentUrl,
         inLanguage: lang,
         mainEntity: {
           '@type': 'ItemList',
@@ -243,9 +291,46 @@ export default function App() {
       title = `${t.nav.destinations} | ${brand}`;
       description = t.sections.nashikSubtitle;
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.destinations }];
+      primarySchema = {
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: DESTINATIONS.length,
+          itemListElement: DESTINATIONS.map((dest, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: dest.name[lang],
+            url: `${origin}/${lang}/destinations/${dest.slug}`,
+          })),
+        },
+      };
     } else if (segments[0] === 'blog') {
       title = `${t.nav.blog} | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'महाराष्ट्रातील किल्ले, समुद्रकिनारे, धार्मिक प्रवास, निसर्ग आणि प्रवास नियोजनावरील निवडक मराठी प्रवास लेख.'
+          : lang === 'hi'
+            ? 'महाराष्ट्र के किलों, समुद्र तटों, तीर्थ यात्रा, प्रकृति और यात्रा नियोजन पर चुनिंदा प्रवास लेख।'
+            : 'Curated Maharashtra travel guides, heritage essays, fort routes, and regional trip-planning articles.';
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.blog }];
+      primarySchema = {
+        '@type': 'Blog',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+        blogPost: BLOG_ARTICLES.map((art) => ({
+          '@type': 'BlogPosting',
+          headline: art.title[lang],
+          url: `${origin}/${lang}/blog/${art.slug}`,
+          datePublished: art.publishedDate,
+          inLanguage: lang,
+        })),
+      };
     } else if (segments[0] === 'hotels-resorts') {
       title =
         lang === 'mr'
@@ -277,7 +362,7 @@ export default function App() {
             '@type': 'ListItem',
             position: idx + 1,
             name: b.name[lang],
-            url: `${origin}/${lang}/businesses/${b.slug}`,
+            url: `${origin}${buildBusinessProfilePath(lang, b.slug)}`,
           })),
         },
       };
@@ -321,7 +406,7 @@ export default function App() {
             '@type': 'ListItem',
             position: idx + 1,
             name: b.name[lang],
-            url: `${origin}/${lang}/businesses/${b.slug}`,
+            url: `${origin}${buildBusinessProfilePath(lang, b.slug)}`,
           })),
         },
       };
@@ -339,6 +424,14 @@ export default function App() {
         const isStayBiz = biz.domain === 'stay';
         const isRestBiz = biz.subCategory === 'restaurant';
         const shareMeta = buildBusinessSharePayload(biz, lang);
+        const directProfilePath = buildBusinessProfilePath(lang, biz.slug);
+        canonicalPathOverride = directProfilePath;
+        alternateUrls = {
+          mr: `${origin}/${biz.slug}`,
+          hi: `${origin}/${biz.slug}?lang=hi`,
+          en: `${origin}/${biz.slug}?lang=en`,
+          'x-default': `${origin}/${biz.slug}`,
+        };
         title = shareMeta.ogTitle;
         description = shareMeta.ogDescription;
         image = biz.coverImage;
@@ -356,6 +449,7 @@ export default function App() {
               '@type': 'Restaurant',
               name: biz.name[lang],
               description: biz.description[lang],
+              url: `${origin}${directProfilePath}`,
               servesCuisine: 'Maharashtrian',
               address: { '@type': 'PostalAddress', addressLocality: biz.location[lang], addressRegion: 'Maharashtra', addressCountry: 'IN' },
               inLanguage: lang,
@@ -365,6 +459,7 @@ export default function App() {
                 '@type': 'LodgingBusiness',
                 name: biz.name[lang],
                 description: biz.description[lang],
+                url: `${origin}${directProfilePath}`,
                 address: { '@type': 'PostalAddress', addressLocality: biz.location[lang], addressRegion: 'Maharashtra', addressCountry: 'IN' },
                 amenityFeature: (biz.propertyAmenities || []).map((am) => ({
                   '@type': 'LocationFeatureSpecification',
@@ -377,6 +472,7 @@ export default function App() {
                 '@type': 'TravelAgency',
                 name: biz.name[lang],
                 description: biz.description[lang],
+                url: `${origin}${directProfilePath}`,
                 areaServed: 'Maharashtra, India',
                 address: { '@type': 'PostalAddress', addressLocality: biz.location[lang], addressRegion: 'Maharashtra', addressCountry: 'IN' },
                 makesOffer: (biz.availableVehicles || []).map((v) => ({
@@ -385,11 +481,30 @@ export default function App() {
                 })),
                 inLanguage: lang,
               };
+      } else {
+        applyNotFound();
       }
     } else if (segments[0] === 'businesses') {
       title = `${t.nav.directory} | ${brand}`;
       description = t.sections.businessPreviewSubtitle;
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.directory }];
+      primarySchema = {
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: DEMO_BUSINESSES.length,
+          itemListElement: DEMO_BUSINESSES.map((b, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: b.name[lang],
+            url: `${origin}${buildBusinessProfilePath(lang, b.slug)}`,
+          })),
+        },
+      };
     } else if (segments[0] === 'list-your-business') {
       title = `${t.listBusiness.title} | ${brand}`;
       description = t.listBusiness.subtitle;
@@ -398,27 +513,74 @@ export default function App() {
         { label: t.nav.directory, subpath: '/businesses' },
         { label: t.nav.listBusiness },
       ];
+      primarySchema = {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+      };
     } else if (segments[0] === 'about') {
       title = `${t.nav.about} | ${brand}`;
       description = t.about.intro;
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.about }];
       primarySchema = {
-        '@type': 'Organization',
-        name: 'Bhatkanti Express',
-        alternateName: 'भटकंती एक्सप्रेस',
-        description: t.about.intro,
-        areaServed: 'Maharashtra, India',
+        '@type': 'AboutPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+        mainEntity: {
+          '@type': 'Organization',
+          name: 'Bhatkanti Express',
+          alternateName: 'भटकंती एक्सप्रेस',
+          description: t.about.intro,
+          areaServed: 'Maharashtra, India',
+        },
       };
     } else if (segments[0] === 'contact') {
       title = `${t.nav.contact} | ${brand}`;
       description = t.contact.subtitle;
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.contact }];
+      primarySchema = {
+        '@type': 'ContactPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+      };
     } else if (segments[0] === 'privacy-policy') {
       title = `${t.legal.privacyTitle} | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'भटकंती एक्सप्रेसचे गोपनीयता धोरण, माहिती संरक्षण आणि वापरकर्ता डेटा हाताळणीचे नियम.'
+          : lang === 'hi'
+            ? 'भटकंती एक्सप्रेस की गोपनीयता नीति, जानकारी सुरक्षा और उपयोगकर्ता डेटा नियम।'
+            : 'Privacy policy and user data practices for Bhatkanti Express.';
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.legal.privacyTitle }];
+      primarySchema = {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+      };
     } else if (segments[0] === 'terms-disclaimer') {
       title = `${t.legal.termsTitle} | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'भटकंती एक्सप्रेसच्या वापराच्या अटी, पर्यटन माहिती अस्वीकरण आणि व्यवसाय निर्देशिका मार्गदर्शक तत्त्वे.'
+          : lang === 'hi'
+            ? 'भटकंती एक्सप्रेस के उपयोग की शर्तें, पर्यटन जानकारी अस्वीकरण और निर्देशिका दिशानिर्देश।'
+            : 'Terms of use, travel information disclaimer, and directory guidelines for Bhatkanti Express.';
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.legal.termsTitle }];
+      primarySchema = {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+      };
     } else if (segments[0] === 'owner-enquiries') {
       title =
         lang === 'mr'
@@ -426,6 +588,12 @@ export default function App() {
           : lang === 'hi'
             ? `व्यवसाय-वार पूछताछ व लीड ट्रैकर | ${brand}`
             : `Per-Business Enquiry & Lead Tracker | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'भटकंती एक्सप्रेसवरील नोंदणीकृत व्यवसायांसाठी थेट चौकशी आणि लीड ट्रॅकर.'
+          : lang === 'hi'
+            ? 'भटकंती एक्सप्रेस पर सूचीबद्ध व्यवसायों के लिए सीधी पूछताछ और लीड ट्रैकर।'
+            : 'Direct enquiry and lead tracker for businesses listed on Bhatkanti Express.';
       breadcrumbItems = [
         { label: t.nav.home, subpath: '/' },
         {
@@ -437,6 +605,26 @@ export default function App() {
                 : 'Enquiry Tracker',
         },
       ];
+      primarySchema = {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+      };
+    } else {
+      applyNotFound();
+    }
+
+    const breadcrumbGraph =
+      breadcrumbItems.length > 1
+        ? buildBreadcrumbJsonLd(breadcrumbItems, lang, origin, subpath)
+        : null;
+    if (breadcrumbGraph && canonicalPathOverride) {
+      const list = breadcrumbGraph.itemListElement as Array<{ item: string }>;
+      if (Array.isArray(list) && list.length > 0) {
+        list[list.length - 1].item = `${origin}${canonicalPathOverride}`;
+      }
     }
 
     const jsonLd: Record<string, unknown> = {
@@ -444,9 +632,7 @@ export default function App() {
       '@graph': [
         primarySchema,
         ...extraSchemas,
-        ...(breadcrumbItems.length > 1
-          ? [buildBreadcrumbJsonLd(breadcrumbItems, lang, origin, subpath)]
-          : []),
+        ...(breadcrumbGraph ? [breadcrumbGraph] : []),
       ],
     };
 
@@ -458,8 +644,16 @@ export default function App() {
       type,
       image,
       jsonLd,
+      canonicalPathOverride,
+      alternateUrls,
+      robots: isNotFound ? 'noindex, follow' : undefined,
+      omitHreflang: isNotFound,
     });
-    trackPageView(`/${lang}${subpath === '/' ? '/' : subpath}`, lang, title);
+    trackPageView(
+      canonicalPathOverride || `/${lang}${subpath === '/' ? '/' : subpath}`,
+      lang,
+      title,
+    );
   }, [lang, subpath, segments, t]);
 
   const renderPage = () => {
@@ -608,6 +802,7 @@ export default function App() {
       />
       <main className="flex-1">{renderPage()}</main>
       <Footer lang={lang} onNavigate={navigate} isHome={segments.length === 0} />
+      <LanguageSuggestionBar lang={lang} onSwitchLanguage={switchLanguage} />
       <MobileBottomNav lang={lang} activeSubpath={subpath} onNavigate={navigate} />
     </div>
   );

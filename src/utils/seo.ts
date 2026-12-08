@@ -9,6 +9,10 @@ export interface SEOConfig {
   type?: 'website' | 'article';
   image?: string;
   jsonLd?: Record<string, unknown>;
+  canonicalPathOverride?: string;
+  alternateUrls?: Record<Language | 'x-default', string>;
+  robots?: string;
+  omitHreflang?: boolean;
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -19,6 +23,10 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
     document.head.appendChild(el);
   }
   el.setAttribute('content', content);
+}
+
+function removeMeta(attr: 'name' | 'property', key: string) {
+  document.querySelector(`meta[${attr}="${key}"]`)?.remove();
 }
 
 function upsertLink(rel: string, href: string, hreflang?: string) {
@@ -43,13 +51,18 @@ export function applySEO(config: SEOConfig) {
     : config.routePathWithoutLang
       ? `/${config.routePathWithoutLang}`
       : '';
-  const canonicalPath = `/${config.lang}${cleanSubpath || '/'}`;
+  const canonicalPath = config.canonicalPathOverride || `/${config.lang}${cleanSubpath || '/'}`;
   const canonicalUrl = `${origin}${canonicalPath}`;
 
   document.documentElement.lang = LANGUAGE_META[config.lang].htmlLang;
   document.title = config.title;
 
   upsertMeta('name', 'description', config.description);
+  if (config.robots) {
+    upsertMeta('name', 'robots', config.robots);
+  } else {
+    removeMeta('name', 'robots');
+  }
   upsertMeta('property', 'og:site_name', 'Bhatkanti Express');
   upsertMeta('property', 'og:title', config.title);
   upsertMeta('property', 'og:description', config.description);
@@ -70,10 +83,18 @@ export function applySEO(config: SEOConfig) {
   }
 
   upsertLink('canonical', canonicalUrl);
-  (['mr', 'hi', 'en'] as Language[]).forEach((code) => {
-    upsertLink('alternate', `${origin}/${code}${cleanSubpath || '/'}`, code);
-  });
-  upsertLink('alternate', `${origin}/mr${cleanSubpath || '/'}`, 'x-default');
+  if (config.omitHreflang) {
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+  } else if (config.alternateUrls) {
+    (['mr', 'hi', 'en', 'x-default'] as const).forEach((code) => {
+      upsertLink('alternate', config.alternateUrls![code], code);
+    });
+  } else {
+    (['mr', 'hi', 'en'] as Language[]).forEach((code) => {
+      upsertLink('alternate', `${origin}/${code}${cleanSubpath || '/'}`, code);
+    });
+    upsertLink('alternate', `${origin}/mr${cleanSubpath || '/'}`, 'x-default');
+  }
 
   const ldScript = document.getElementById('bhatkanti-jsonld');
   if (ldScript && config.jsonLd) {

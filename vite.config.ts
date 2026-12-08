@@ -1,8 +1,10 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import {buildSync as esbuildSync} from 'esbuild';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {DEMO_BUSINESSES} from './src/data/businesses';
 import {
   getAllPrerenderSubpaths,
   injectPrerenderedSeo,
@@ -23,13 +25,15 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Build-time SSG Prerenderer & Automatic XML Sitemap Generator:
+      // Build-time SSG Prerenderer, Automatic XML Sitemap Generator & Production Live-JSON Runtime:
       // 1. Copies src/assets into dist/src/assets
       // 2. Generates individual prerendered HTML files with full SEO metadata,
       //    OpenGraph/Twitter cards, canonical/hreflang links, and JSON-LD for
       //    every important route across Marathi (mr), Hindi (hi), and English (en)
       // 3. Automatically generates dist/sitemap.xml, dist/sitemap-index.xml,
       //    dist/sitemap-{mr,hi,en}.xml (with hreflang + image tags) & dist/robots.txt
+      // 4. Bundles dist/server-runtime.mjs so Hostinger Node.js production can read
+      //    live JSON files and render dynamic SEO HTML & sitemaps without rebuilding
       {
         name: 'ssg-prerender-and-sitemap',
         apply: 'build',
@@ -79,6 +83,17 @@ export default defineConfig(() => {
             }
           }
 
+          // Prerender direct root-level Business Profile HTML files (/<business-slug>/index.html)
+          // in default Marathi so View Source and static hosts serve business-specific SEO & JSON-LD before JS loads.
+          for (const biz of DEMO_BUSINESSES) {
+            const rootBizPath = `/${biz.slug}`;
+            const meta = resolveRouteSeoMeta(rootBizPath, buildOrigin);
+            const prerenderedHtml = injectPrerenderedSeo(baseTemplate, meta, buildOrigin);
+            const outDir = path.join(distDir, biz.slug);
+            fs.mkdirSync(outDir, {recursive: true});
+            fs.writeFileSync(path.join(outDir, 'index.html'), prerenderedHtml, 'utf-8');
+          }
+
           // Prerender root dist/index.html with default Marathi Home SEO metadata
           const rootHomeMeta = resolveRouteSeoMeta('/mr/', buildOrigin);
           fs.writeFileSync(
@@ -114,6 +129,18 @@ export default defineConfig(() => {
             generateRobotsTxt(buildOrigin),
             'utf-8',
           );
+
+          // 4. Bundle standalone Node.js runtime for live Hostinger JSON content & dynamic SEO/sitemaps
+          esbuildSync({
+            entryPoints: [path.resolve(__dirname, 'src/seo/serverRuntime.ts')],
+            outfile: path.join(distDir, 'server-runtime.mjs'),
+            bundle: true,
+            format: 'esm',
+            platform: 'node',
+            target: 'node20',
+            logLevel: 'silent',
+          });
+
           fs.writeFileSync(
             path.join(distDir, 'ssg-manifest.json'),
             JSON.stringify({
