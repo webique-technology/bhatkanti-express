@@ -27,7 +27,8 @@ const QR_COPY = {
     close: 'बंद करा',
     sidebarHeading: 'प्रोफाइल QR कोड',
     downloadQr: 'QR डाउनलोड करा',
-    printFooter: (pct: number) => `स्कॅन करा व ${pct}% विशेष सूट मिळवा`,
+    printFooter: (pct: number) =>
+      pct > 0 ? `स्कॅन करा · ${pct}% ऐच्छिक सूट* (व्यवसाय पुष्टीनुसार)` : 'स्कॅन करा आणि थेट चौकशी करा',
   },
   hi: {
     heading: 'प्रोफाइल शेयर करें और QR कोड डाउनलोड करें',
@@ -42,7 +43,8 @@ const QR_COPY = {
     close: 'बंद करें',
     sidebarHeading: 'प्रोफाइल QR कोड',
     downloadQr: 'QR डाउनलोड करें',
-    printFooter: (pct: number) => `स्कैन करें और ${pct}% विशेष छूट पाएं`,
+    printFooter: (pct: number) =>
+      pct > 0 ? `स्कैन करें · ${pct}% वैकल्पिक छूट* (व्यवसाय पुष्टि अधीन)` : 'स्कैन करें और सीधी पूछताछ करें',
   },
   en: {
     heading: 'Share Profile & Download QR',
@@ -57,7 +59,10 @@ const QR_COPY = {
     close: 'Close',
     sidebarHeading: 'Profile QR Code',
     downloadQr: 'Download QR',
-    printFooter: (pct: number) => `Scan for Direct Enquiry & ${pct}% Discount`,
+    printFooter: (pct: number) =>
+      pct > 0
+        ? `Scan to Enquire · ${pct}% Optional Offer* (Owner Confirmed)`
+        : 'Scan for Direct Enquiry on Bhatkanti Express',
   },
 };
 

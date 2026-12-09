@@ -159,8 +159,8 @@ export default function App() {
       const dest = getDestinationBySlug(segments[1]);
       if (dest) {
         const reg = REGIONS.find((r) => r.id === dest.region);
-        title = `${dest.name[lang]} | ${brand}`;
-        description = dest.tagline[lang];
+        title = dest.seoTitle?.[lang] || `${dest.name[lang]} | ${brand}`;
+        description = dest.seoDescription?.[lang] || dest.tagline[lang];
         type = 'article';
         image = dest.coverImage;
         breadcrumbItems = [
@@ -192,8 +192,23 @@ export default function App() {
     } else if (segments[0] === 'category' && segments[1]) {
       const cat = CATEGORIES.find((c) => c.id === segments[1]);
       if (cat) {
-        title = `${cat.name[lang]} – Maharashtra | ${brand}`;
-        description = cat.shortDesc[lang];
+        if (cat.id === 'nashik-famous-spots') {
+          title =
+            lang === 'mr'
+              ? `नाशिकची प्रसिद्ध ठिकाणे – १९ प्रमुख पर्यटन व धार्मिक स्थळे | ${brand}`
+              : lang === 'hi'
+                ? `नाशिक के प्रसिद्ध स्थल – १९ प्रमुख पर्यटन व धार्मिक स्थान | ${brand}`
+                : `Nashik Famous Spots – 19 Famous Places in Nashik & Travel Guide | ${brand}`;
+          description =
+            lang === 'mr'
+              ? 'नाशिकमधील १९ प्रसिद्ध पर्यटन स्थळे: रामकुंड, पंचवटी, तपोवन श्रीराम सृष्टी, काळाराम मंदिर, पांडवलेणी, जैन लेणी, बटरफ्लाय गार्डन, सुला वाईन्स, मुक्तिधाम, सोमेश्वर व गंगापूर धरण – भटकंती एक्सप्रेस.'
+              : lang === 'hi'
+                ? 'नाशिक के १९ प्रसिद्ध पर्यटन स्थल: रामकुंड, पंचवटी, तपोवन श्रीराम सृष्टि, कालाराम मंदिर, पांडवलेणी, जैन लेणी, बटरफ्लाई गार्डन, सुला वाइन्स, मुक्तिधाम, सोमेश्वर और गंगापुर बांध – भटकंती एक्सप्रेस।'
+                : 'Complete Nashik travel guide to 19 famous places in Nashik: Ramkund, Panchavati, Tapovan Shri Ram Srushti, Kalaram Mandir, Pandavleni Caves, Jain Leni, Butterfly Garden, Sula Vineyards, Muktidham, Someshwar & Gangapur Dam.';
+        } else {
+          title = `${cat.name[lang]} – Maharashtra | ${brand}`;
+          description = cat.shortDesc[lang];
+        }
         image = resolveCategoryOgImage(cat.id, DESTINATIONS);
         breadcrumbItems = [
           { label: t.nav.home, subpath: '/' },

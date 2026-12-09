@@ -28,7 +28,12 @@ import { BusinessQrCard } from '../components/BusinessQrCard';
 import { LeadEnquiryForm } from '../components/LeadEnquiryForm';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { ShareBar } from '../components/ShareBar';
-import { INSTAGRAM_REELS, PACKAGE_REFERRAL_DISCOUNT, SUBSCRIPTION_TIER_LABELS } from '../data/businesses';
+import {
+  INSTAGRAM_REELS,
+  SUBSCRIPTION_TIER_LABELS,
+  getBusinessDiscountPercent,
+  getDiscountScopeLabel,
+} from '../data/businesses';
 import { UI } from '../data/i18n';
 import type { BusinessListing, Language } from '../types/content';
 import { trackQrListingVisit, trackWhatsAppClick } from '../utils/analytics';
@@ -76,8 +81,8 @@ const COPY = {
     enquiriesLabel: 'चौकश्या पाठवल्या',
     contactNowLabel: 'थेट कॉल करा',
     whatsappLabel: 'व्हॉट्सॲप',
-    discountOfferLine: (pct: number) =>
-      `भटकंती एक्सप्रेस संदर्भ देऊन संपर्क साधा आणि ${pct}% विशेष सूट मिळवा.`,
+    discountOfferLine: (pct: number, scope: string) =>
+      `भटकंती एक्सप्रेसद्वारे संपर्कावर ${scope} ${pct}% ऐच्छिक सूट (व्यवसाय पुष्टीनुसार लागू).`,
   },
   hi: {
     overviewTitle: 'संपूर्ण विवरण',
@@ -106,8 +111,8 @@ const COPY = {
     enquiriesLabel: 'पूछताछ भेजी गई',
     contactNowLabel: 'सीधे कॉल करें',
     whatsappLabel: 'व्हाट्सऐप',
-    discountOfferLine: (pct: number) =>
-      `भटकंती एक्सप्रेस का संदर्भ देकर संपर्क करें और ${pct}% विशेष छूट पाएं।`,
+    discountOfferLine: (pct: number, scope: string) =>
+      `भटकंती एक्सप्रेस के माध्यम से संपर्क पर ${scope} ${pct}% वैकल्पिक छूट (व्यवसाय पुष्टि के अधीन)।`,
   },
   en: {
     overviewTitle: 'Complete Details',
@@ -136,8 +141,8 @@ const COPY = {
     enquiriesLabel: 'Enquiries Sent',
     contactNowLabel: 'Call Now',
     whatsappLabel: 'WhatsApp',
-    discountOfferLine: (pct: number) =>
-      `Mention Bhatkanti Express when contacting to get ${pct}% special discount.`,
+    discountOfferLine: (pct: number, scope: string) =>
+      `Optional ${pct}% discount on ${scope} via Bhatkanti Express (subject to business confirmation).`,
   },
 };
 
@@ -256,7 +261,8 @@ export function BusinessDetailPage({
   const hasMedium = planTier === 'standard' || planTier === 'premium';
   const hasAdvanced = planTier === 'premium';
   const planLabel = SUBSCRIPTION_TIER_LABELS[planTier][lang];
-  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[planTier];
+  const discountPercent = getBusinessDiscountPercent(business);
+  const discountScope = getDiscountScopeLabel(business, lang);
   const directLinks = buildDirectConnectLinks(business, lang);
   const sharePayload = buildBusinessSharePayload(business, lang);
 
@@ -868,10 +874,15 @@ export function BusinessDetailPage({
 
             {/* CONTACT & SOCIAL MEDIA CONNECTIVITY (Direct Actions — No Popups) */}
             <section className="pt-8 border-t border-paper-200 space-y-4">
-              <p className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-terracotta-50 border border-terracotta-600/20 text-xs sm:text-sm font-semibold text-terracotta-800 max-w-full">
-                <Gift className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
-                <span className="truncate">{C.discountOfferLine(discountPercent)}</span>
-              </p>
+              {discountPercent > 0 && (
+                <p
+                  title={C.discountOfferLine(discountPercent, discountScope)}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-terracotta-50 border border-terracotta-600/20 text-xs sm:text-sm font-semibold text-terracotta-800 max-w-full"
+                >
+                  <Gift className="w-4 h-4 text-terracotta-600 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{C.discountOfferLine(discountPercent, discountScope)}</span>
+                </p>
+              )}
 
               <h2 className="text-xl sm:text-2xl font-editorial font-bold text-ink-900">
                 {hasAdvanced

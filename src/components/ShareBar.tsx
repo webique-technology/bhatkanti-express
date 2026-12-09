@@ -25,7 +25,7 @@ const SHARE_COPY = {
     shareAppBtn: 'इतर ॲपवर शेअर करा',
     xShare: 'X / Twitter',
     bookNow: 'आता बुक करा / चौकशी',
-    offerFallback: (pct: number) => `भटकंती एक्सप्रेस विशेष सूट: ${pct}% OFF`,
+    offerFallback: (pct: number) => `भटकंती एक्सप्रेसवर ${pct}% ऐच्छिक सूट*`,
     copyRichLabel: 'शेअर संदेश व लिंक कॉपी करा',
   },
   hi: {
@@ -33,7 +33,7 @@ const SHARE_COPY = {
     shareAppBtn: 'अन्य ऐप पर शेयर करें',
     xShare: 'X / Twitter',
     bookNow: 'अभी बुक करें / पूछताछ',
-    offerFallback: (pct: number) => `भटकंती एक्सप्रेस विशेष छूट: ${pct}% OFF`,
+    offerFallback: (pct: number) => `भटकंती एक्सप्रेस पर ${pct}% वैकल्पिक छूट*`,
     copyRichLabel: 'शेयर संदेश व लिंक कॉपी करें',
   },
   en: {
@@ -41,7 +41,7 @@ const SHARE_COPY = {
     shareAppBtn: 'Share via App',
     xShare: 'X / Twitter',
     bookNow: 'Book Now / Enquiry',
-    offerFallback: (pct: number) => `Bhatkanti Express Discount Offer: ${pct}% OFF`,
+    offerFallback: (pct: number) => `Optional ${pct}% Bhatkanti Express Offer*`,
     copyRichLabel: 'Copy Share Post & Link',
   },
 };
@@ -129,7 +129,74 @@ export function ShareBar({
   return (
     <div className="space-y-4 pt-4 border-t border-paper-200">
       {/* Live Visual Preview of What Appears When Shared on WhatsApp / Social Apps */}
-      
+      {showPreviewCard && coverImage && (
+        <div className="rounded-2xl border border-paper-200 bg-paper-50 p-3.5 sm:p-4 space-y-2.5 max-w-xl">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-500 flex items-center gap-1.5">
+            <Share2 className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
+            <span>{sc.previewKicker}</span>
+          </p>
+
+          <div className="rounded-xl overflow-hidden bg-white border border-paper-200 shadow-xs">
+            <div className="relative aspect-[16/9] bg-sahyadri-950 overflow-hidden">
+              <img
+                src={coverImage}
+                alt={title}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+              {resolvedDiscountBadge && (
+                <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta-600 text-white text-[11px] font-bold shadow-md">
+                  <Gift className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{resolvedDiscountBadge}</span>
+                </span>
+              )}
+              {location && (
+                <p className="absolute bottom-2.5 left-3 right-3 text-xs font-medium text-white/95 flex items-center gap-1 truncate">
+                  <MapPin className="w-3.5 h-3.5 text-ochre-400 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{location}</span>
+                </p>
+              )}
+            </div>
+
+            <div className="p-3.5 sm:p-4 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-sahyadri-800">
+                bhatkantiexpress · {lang.toUpperCase()}
+              </p>
+              <h3 className="font-editorial text-base sm:text-lg font-bold text-ink-900 leading-snug">
+                {title}
+              </h3>
+              {description && (
+                <p className="text-xs text-ink-600 leading-relaxed line-clamp-2">{description}</p>
+              )}
+
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-paper-200">
+                {resolvedDiscountBadge && (
+                  <span className="text-[11px] font-bold text-terracotta-700">
+                    {resolvedDiscountBadge}
+                  </span>
+                )}
+                {onBookNowClick ? (
+                  <button
+                    type="button"
+                    onClick={onBookNowClick}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sahyadri-800 text-white text-xs font-bold hover:bg-sahyadri-900 transition-colors cursor-pointer"
+                  >
+                    <span>{resolvedBookNow}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-sahyadri-800">
+                    <span>{resolvedBookNow}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Share Action Buttons */}
       <div className="flex flex-wrap items-center gap-2.5">

@@ -10,7 +10,7 @@ export const REGIONS: RegionInfo[] = [
       hi: 'गोदावरी का उद्गम, प्राचीन हेमाडपंथी मंदिर, सह्याद्रि पर्वत और रामसर आर्द्रभूमि का संगम।',
       en: 'Origin of the Godavari river, Hemadpanthi temples, Sahyadri peaks, and Maharashtra’s first Ramsar wetland.',
     },
-    highlightCount: 8,
+    highlightCount: 25,
   },
   {
     id: 'konkan',
@@ -81,6 +81,19 @@ export const REGIONS: RegionInfo[] = [
 ];
 
 export const CATEGORIES: CategoryInfo[] = [
+  {
+    id: 'nashik-famous-spots',
+    name: {
+      mr: 'नाशिकची प्रसिद्ध ठिकाणे',
+      hi: 'नाशिक के प्रसिद्ध स्थल',
+      en: 'Nashik Famous Spots',
+    },
+    shortDesc: {
+      mr: 'रामकुंड, पंचवटी, तपोवन श्रीराम सृष्टी, पांडवलेणी, जैन लेणी, बटरफ्लाय गार्डन, सुला वाईन्स व गंगापूर धरण यांसारखी नाशिकची प्रमुख पर्यटन स्थळे',
+      hi: 'रामकुंड, पंचवटी, तपोवन श्रीराम सृष्टि, पांडवलेणी, जैन लेणी, बटरफ्लाई गार्डन, सुला वाइन्स व गंगापुर बांध सहित नाशिक के प्रसिद्ध पर्यटन स्थल',
+      en: 'Famous Places in Nashik — Ramkund, Panchavati, Tapovan Shri Ram Srushti, Pandavleni, Jain Leni, Butterfly Garden, Sula Vineyards & Gangapur Dam',
+    },
+  },
   {
     id: 'forts-history',
     name: { mr: 'किल्ले आणि मराठा इतिहास', hi: 'किले और मराठा इतिहास', en: 'Forts & Maratha History' },

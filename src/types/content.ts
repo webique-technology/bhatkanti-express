@@ -68,6 +68,7 @@ export interface DistrictInfo {
 }
 
 export type CategoryId =
+  | 'nashik-famous-spots'
   | 'forts-history'
   | 'temples-heritage'
   | 'sahyadri-nature'
@@ -130,6 +131,9 @@ export interface Destination {
   introduction: LocalizedText;
   locationNote: LocalizedText;
   historyAndSignificance?: LocalizedText;
+  kumbhMelaSignificance?: LocalizedText;
+  seoTitle?: LocalizedText;
+  seoDescription?: LocalizedText;
   attractionsAndArchitecture: LocalizedText[];
   howToReach: {
     road: LocalizedText;
@@ -225,6 +229,8 @@ export interface BusinessListing {
   district: DistrictId;
   location: LocalizedText;
   planTier: SubscriptionTier;
+  /** Optional opt-in/opt-out for the plan-linked customer referral discount (defaults to opted-in unless explicitly false). */
+  offersReferralDiscount?: boolean;
   logo?: string;
   specialOffer?: LocalizedText;
   coverImage: string;

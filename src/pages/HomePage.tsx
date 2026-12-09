@@ -38,7 +38,7 @@ import {
   SUBSCRIPTION_TIER_LABELS,
   SUBSCRIPTION_TIER_RANK,
 } from '../data/businesses';
-import { DESTINATIONS } from '../data/destinations';
+import { DESTINATIONS, NASHIK_FAMOUS_SPOT_SLUGS } from '../data/destinations';
 import { UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
 import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
@@ -75,7 +75,7 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     slug: 'first-20-business-free-offer',
     isOfferSlide: true,
-    image: IMAGES.businessbhatkanti,
+    image: IMAGES.anjaneriPlateau,
     coords: 'FIRST 20 ONLY · 0% COMMISSION',
     kicker: {
       mr: 'मर्यादित लॉन्च ऑफर · घाई करा',
@@ -97,11 +97,11 @@ const HERO_SLIDES: HeroSlide[] = [
       hi: 'टूर्स-ट्रैवल्स, होटल, रिसॉर्ट्स, होमस्टे और कैब मालिकों के लिए सुनहरा अवसर — ०% कमीशन पर सीधे ग्राहक पूछताछ पाएं।',
       en: 'Exclusive launch offer for Tours & Travels, Hotels, Resorts, Homestays & Cab owners — get direct customer leads with 0% commission.',
     },
-    // termsNote: {
-    //   mr: '*अटी व शर्ती लागू · फक्त पहिल्या २० व्यवसाय मालकांसाठी वैध',
-    //   hi: '*नियम एवं शर्तें लागू · केवल पहले २० व्यवसाय मालिकों के लिए मान्य',
-    //   en: '*Terms & Conditions Apply · Valid exclusively for the first 20 business owners',
-    // },
+    termsNote: {
+      mr: '*अटी व शर्ती लागू · फक्त पहिल्या २० व्यवसाय मालकांसाठी वैध',
+      hi: '*नियम एवं शर्तें लागू · केवल पहले २० व्यवसाय मालिकों के लिए मान्य',
+      en: '*Terms & Conditions Apply · Valid exclusively for the first 20 business owners',
+    },
     primaryCtaPath: '/list-your-business',
     primaryCtaLabel: {
       mr: 'मोफत लिस्टिंग मिळवा',
@@ -365,6 +365,7 @@ const WHY_LIST_BENEFITS = [
 ];
 
 const CATEGORY_BACKDROP: Record<string, string> = {
+  'nashik-famous-spots': IMAGES.panchavatiGhats,
   'forts-history': IMAGES.sahyadriFort,
   'temples-heritage': IMAGES.gondeshwarTemple,
   'sahyadri-nature': IMAGES.anjaneriPlateau,
@@ -454,8 +455,34 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
   }, [adPaused]);
 
   const currentSlide = HERO_SLIDES[slideIndex];
-  const accordionDestinations = DESTINATIONS.filter((d) => d.featured).slice(0, 5);
-  const nearNashikPlaces = DESTINATIONS.filter((d) => d.nearNashik);
+  const nashikDistrictPriority = [
+    'trimbakeshwar-jyotirlinga',
+    'myanmar-gate-igatpuri',
+    'anjaneri-hills-nashik',
+    'gondeshwar-temple-sinnar',
+    'saptashrungi',
+    'nandur-madhmeshwar-bird-sanctuary',
+    'upper-vaitarna',
+  ];
+  const nashikDistrictOutsideCity = DESTINATIONS.filter(
+    (d) => d.district.en.trim().toLowerCase() === 'nashik' && !d.categories.includes('nashik-famous-spots'),
+  ).sort((a, b) => {
+    const rankOf = (slug: string) => {
+      const idx = nashikDistrictPriority.findIndex((key) => slug.includes(key));
+      return idx === -1 ? 999 : idx;
+    };
+    const featuredDiff = Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+    if (featuredDiff !== 0) return featuredDiff;
+    return rankOf(a.slug) - rankOf(b.slug);
+  });
+  const accordionDestinations = nashikDistrictOutsideCity.filter((d) => d.featured).length >= 5
+    ? nashikDistrictOutsideCity.filter((d) => d.featured).slice(0, 7)
+    : nashikDistrictOutsideCity.slice(0, 7);
+  const nearNashikPlaces = DESTINATIONS.filter((d) => d.categories.includes('nashik-famous-spots')).sort((a, b) => {
+    const ia = NASHIK_FAMOUS_SPOT_SLUGS.indexOf(a.slug);
+    const ib = NASHIK_FAMOUS_SPOT_SLUGS.indexOf(b.slug);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
 
   const recentThreeBlogs = [...BLOG_ARTICLES]
     .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
@@ -481,7 +508,6 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
     e.preventDefault();
     onNavigate(subpath);
   };
-
 
   return (
     <div className="overflow-x-clip bg-white">
@@ -586,8 +612,8 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                       <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-1.5" />
                     </a>
                     <a
-                      href={`/${lang}${currentSlide.secondaryCtaPath || '/explore'}`}
-                      onClick={go(currentSlide.secondaryCtaPath || '/explore')}
+                      href={`/${lang}${currentSlide.secondaryCtaPath || '/maharashtra-regions'}`}
+                      onClick={go(currentSlide.secondaryCtaPath || '/maharashtra-regions')}
                       className="group inline-flex items-center gap-2 px-5 sm:px-7 py-3.5 sm:py-4 bg-white/12 text-white border border-white/35 text-sm sm:text-base font-semibold rounded-full hover:bg-white hover:text-sahyadri-950 backdrop-blur-md transition-all"
                     >
                       {!currentSlide.isOfferSlide && (
@@ -696,7 +722,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
           2. CLEAN WELCOME SECTION + 3-FRAME SHOWCASE (NUMBERS REMOVED)
       ====================================================================== */}
       <section id="welcome-bhatkanti" className="relative bg-white py-14 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 md:space-y-12">
           <div className="max-w-4xl mx-auto text-center space-y-4">
             <div className="inline-flex items-center gap-3 text-xs font-semibold text-terracotta-600 tracking-wider">
               <span className="w-7 h-0.5 bg-terracotta-600" aria-hidden="true" />
@@ -760,7 +786,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
               className="md:col-span-4 group relative aspect-[4/5] rounded-t-[130px] rounded-b-lg overflow-hidden shadow-md card-hover-lift block"
             >
               <img
-                src={IMAGES.anjanerihills}
+                src={IMAGES.anjaneriPlateau}
                 alt={lang === 'en' ? 'Anjaneri Sahyadri Trail' : 'अंजनेरी पर्वत'}
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -871,8 +897,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       <SectionWave fillClass="fill-sahyadri-900" bgClass="bg-paper-50" variant="swell" flipY />
 
       {/* =====================================================================
-          3B. CLEAN E-COMMERCE OFFER BANNER SLIDER
-              (2 BANNERS PER ROW — ONLY OFFER TITLE & LINK BUTTON)
+          3B. FEATURED OFFERS BANNER SLIDER (80% ACTIVE + 20% VISIBLE NEXT PEEK)
       ====================================================================== */}
       <section
         aria-label="Featured Offers"
@@ -1084,13 +1109,16 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       <section className="bg-white py-16 lg:py-22">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
+            <div className="max-w-2xl space-y-2">
               <p className="text-xs font-semibold text-terracotta-600 tracking-wider">
                 {t.sections.featuredDestinationsKicker}
               </p>
               <h2 className="text-3xl sm:text-4xl font-semibold text-ink-900">
                 {t.sections.featuredDestinationsTitle}
               </h2>
+              <p className="text-sm sm:text-base text-ink-700">
+                {t.sections.featuredDestinationsSubtitle}
+              </p>
             </div>
             <a
               href={`/${lang}/destinations`}
@@ -1213,7 +1241,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       {/* =====================================================================
           5. BUSINESS CATEGORIES SECTION (ICON + CATEGORY NAME — REPLACES MAP)
       ====================================================================== */}
-     
+      <SectionWave fillClass="fill-terracotta-50" bgClass="bg-white" variant="swell" flipX />
       <section className="bg-terracotta-50 bg-topo-light py-14 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center max-w-3xl mx-auto space-y-2.5">
@@ -1428,12 +1456,13 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
-      <SectionWave fillClass="fill-sahyadri-950" bgClass="bg-white" variant="curve" flipY />
+      <SectionWave fillClass="fill-sahyadri-950" bgClass="bg-sahyadri-50" variant="curve" flipY />
 
       {/* =====================================================================
-          6. POPULAR PLACES NEAR NASHIK — SWEEPING HORIZONTAL ROAD-TRIP CAROUSEL
+          6. POPULAR PLACES NEAR NASHIK — 1-ROW STAGGERED PORTRAIT SLIDER
+             (4 VISIBLE IN 1 ROW ON DESKTOP + SMOOTH SLIDER ON MOBILE & TABLET)
       ====================================================================== */}
-      <section className=" bg-topo-light py-14 lg:py-20">
+      <section className="bg-sahyadri-50 bg-topo-light py-14 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
@@ -1444,8 +1473,8 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
 
             <div className="flex items-center gap-3 shrink-0">
               <a
-                href={`/${lang}/destinations?nearNashik=true`}
-                onClick={go('/destinations?nearNashik=true')}
+                href={`/${lang}/category/nashik-famous-spots`}
+                onClick={go('/category/nashik-famous-spots')}
                 className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sahyadri-800 hover:text-terracotta-600 transition-colors"
               >
                 <span>{t.sections.viewAllDestinations}</span>
@@ -1517,7 +1546,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       {/* =====================================================================
           7. DEEP MONSOON TEAL WAVED SECTION — RECENT 3 TRAVEL BLOG CARDS
       ====================================================================== */}
-      <SectionWave fillClass="fill-monsoon-950" bgClass="bg-white" variant="double" />
+      <SectionWave fillClass="fill-monsoon-950" bgClass="bg-sahyadri-50" variant="double" />
       <section className="bg-monsoon-950 bg-topo-dark text-white py-14 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1584,8 +1613,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
-      <SectionWave fillClass="fill-monsoon-950" bgClass="bg-sahyadri-50" variant="ridge" flipY />
-
+      <SectionWave fillClass="fill-monsoon-950" bgClass="bg-white" variant="ridge" flipY />
 
       {/* =====================================================================
           9. CREATIVE 2-TAB BUSINESS SECTION
@@ -1984,7 +2012,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                 </button>
               </div>
               <a
-                href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
+                href="https://instagram.com/bhatkantiexpress"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 px-5 py-2.5 bg-sahyadri-800 text-white text-xs sm:text-sm font-semibold rounded-full hover:bg-sahyadri-700 transition-colors whitespace-nowrap"

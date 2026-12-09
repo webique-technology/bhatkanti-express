@@ -142,6 +142,21 @@ function normalizeDestination(raw: Record<string, unknown>, existing?: Destinati
       : existing?.historyAndSignificance
         ? { historyAndSignificance: existing.historyAndSignificance }
         : {}),
+    ...(raw.kumbhMelaSignificance !== undefined
+      ? { kumbhMelaSignificance: normalizeLocalized(raw.kumbhMelaSignificance, existing?.kumbhMelaSignificance) }
+      : existing?.kumbhMelaSignificance
+        ? { kumbhMelaSignificance: existing.kumbhMelaSignificance }
+        : {}),
+    ...(raw.seoTitle !== undefined
+      ? { seoTitle: normalizeLocalized(raw.seoTitle, existing?.seoTitle) }
+      : existing?.seoTitle
+        ? { seoTitle: existing.seoTitle }
+        : {}),
+    ...(raw.seoDescription !== undefined
+      ? { seoDescription: normalizeLocalized(raw.seoDescription, existing?.seoDescription) }
+      : existing?.seoDescription
+        ? { seoDescription: existing.seoDescription }
+        : {}),
     attractionsAndArchitecture:
       raw.attractionsAndArchitecture !== undefined
         ? normalizeLocalizedArray(raw.attractionsAndArchitecture, existing?.attractionsAndArchitecture || [])
@@ -248,6 +263,11 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
       raw.planTier === 'basic' || raw.planTier === 'standard' || raw.planTier === 'premium'
         ? raw.planTier
         : existing?.planTier || 'standard',
+    ...(typeof raw.offersReferralDiscount === 'boolean'
+      ? { offersReferralDiscount: raw.offersReferralDiscount }
+      : existing?.offersReferralDiscount !== undefined
+        ? { offersReferralDiscount: existing.offersReferralDiscount }
+        : {}),
     ...(typeof raw.logo === 'string' && sanitizeAssetUrl(raw.logo, '')
       ? { logo: sanitizeAssetUrl(raw.logo, '') }
       : existing?.logo

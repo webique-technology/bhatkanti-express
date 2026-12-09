@@ -26,9 +26,9 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SectionWave } from '../components/SectionWaves';
 import {
   DEMO_BUSINESSES,
-  PACKAGE_REFERRAL_DISCOUNT,
   SUBSCRIPTION_TIER_LABELS,
   WEBSITE_OWNER_EMAIL,
+  getBusinessDiscountPercent,
 } from '../data/businesses';
 import { UI } from '../data/i18n';
 import { getDistrictLabel } from '../data/maharashtraRegions';
@@ -446,7 +446,7 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
                     callClicks: 0,
                     totalLeads: 0,
                   };
-                  const disc = PACKAGE_REFERRAL_DISCOUNT[biz.planTier];
+                  const disc = getBusinessDiscountPercent(biz);
                   return (
                     <tr key={biz.id} className="hover:bg-paper-50/70 transition-colors">
                       <td className="py-3.5 px-4">
@@ -458,9 +458,11 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sahyadri-900">
                           <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
-                          <span className="px-1.5 py-0.5 rounded bg-terracotta-50 text-terracotta-700 font-bold tabular-nums">
-                            {disc}%
-                          </span>
+                          {disc > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-terracotta-50 text-terracotta-700 font-bold tabular-nums">
+                              {disc}%*
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-right tabular-nums text-ink-700">
@@ -589,7 +591,8 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
                       <td className="py-3.5 px-4">
                         <p className="font-semibold text-ink-900">{lead.businessName}</p>
                         <p className="text-xs text-terracotta-700 font-semibold">
-                          {SUBSCRIPTION_TIER_LABELS[lead.planTier][lang]} · {lead.discountPercent}% Off
+                          {SUBSCRIPTION_TIER_LABELS[lead.planTier][lang]}
+                          {lead.discountPercent > 0 ? ` · ${lead.discountPercent}% Optional*` : ''}
                         </p>
                       </td>
                       <td className="py-3.5 px-4 space-y-0.5">

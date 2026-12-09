@@ -4,6 +4,7 @@ import {
   Check,
   Eye,
   Gift,
+  Info,
   Percent,
   X,
 } from 'lucide-react';
@@ -40,6 +41,9 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [notes, setNotes] = useState('');
+  const [offerDiscount, setOfferDiscount] = useState(false);
+
+  const selectedPlanDiscount = PACKAGE_REFERRAL_DISCOUNT[selectedPlan];
 
   useEffect(() => {
     if (!previewBusiness && !showOnboardingModal) return;
@@ -285,10 +289,10 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                       <Percent className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         {lang === 'mr'
-                          ? `ग्राहक वेबसाइट रेफरल सूट: ${tierDiscount}%`
+                          ? `ऐच्छिक ग्राहक सूट: ${tierDiscount}% (सहमतीनुसार)`
                           : lang === 'hi'
-                            ? `ग्राहक वेबसाइट रेफरल छूट: ${tierDiscount}%`
-                            : `Customer Website Referral Discount: ${tierDiscount}%`}
+                            ? `वैकल्पिक ग्राहक छूट: ${tierDiscount}% (सहमति अनुसार)`
+                            : `Optional Customer Discount: ${tierDiscount}% (If Opted In)`}
                       </span>
                     </div>
 
@@ -363,6 +367,73 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
               );
             })}
           </div>
+          {/* Customer Discount Offer Conditions */}
+          <div className="rounded-2xl bg-paper-50 border border-paper-200 p-6 sm:p-7 space-y-4">
+            <div className="flex items-start gap-3">
+              <span className="w-8 h-8 rounded-lg bg-terracotta-50 border border-terracotta-200 text-terracotta-700 flex items-center justify-center shrink-0 mt-0.5">
+                <Info className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <h3 className="text-base sm:text-lg font-editorial font-bold text-ink-900">
+                  {lang === 'mr'
+                    ? 'ग्राहक सूट ऑफरच्या अटी व मार्गदर्शक तत्त्वे (बेसिक २% · स्टँडर्ड ३% · प्रीमियम ४%)'
+                    : lang === 'hi'
+                      ? 'ग्राहक छूट ऑफ़र की शर्तें एवं दिशानिर्देश (बेसिक २% · स्टैंडर्ड ३% · प्रीमियम ४%)'
+                      : 'Customer Discount Offer Conditions (Basic 2% · Standard 3% · Premium 4%)'}
+                </h3>
+                <p className="text-xs sm:text-sm text-ink-600 leading-relaxed">
+                  {lang === 'mr'
+                    ? 'भटकंती एक्सप्रेसवरून अधिक ग्राहक आकर्षित करण्यासाठी व थेट चौकश्या वाढवण्यासाठी ही पॅकेज-आधारित सूट सुविधा दिली आहे.'
+                    : lang === 'hi'
+                      ? 'भटकंती एक्सप्रेस के माध्यम से अधिक ग्राहक आकर्षित करने और सीधी पूछताछ बढ़ाने के लिए यह पैकेज-आधारित छूट विकल्प दिया गया है।'
+                      : 'Plan-linked customer discounts are designed to attract travelers and encourage direct enquiries through Bhatkanti Express.'}
+                </p>
+              </div>
+            </div>
+
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-ink-700 leading-relaxed">
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {lang === 'mr'
+                    ? 'पात्र प्रवास व्यवसाय: हॉटेल्स, रिसॉर्ट्स, होमस्टे, रेस्टॉरंट्स, कॅफे, कार/टॅक्सी रेंटल, टूर ऑपरेटर्स, ॲडव्हेंचर ॲक्टिव्हिटी आणि कॅम्पिंग सेवा.'
+                    : lang === 'hi'
+                      ? 'पात्र यात्रा व्यवसाय: होटल, रिसॉर्ट्स, होमस्टे, रेस्टोरेंट, कैफ़े, कार/टैक्सी रेंटल, टूर ऑपरेटर, एडवेंचर एक्टिविटी और कैंपिंग प्रदाता।'
+                      : 'Eligible travel businesses: Hotels, Resorts, Homestays, Restaurants, Cafes, Car/Taxi Rentals, Tour Operators, Adventure Activities, and Camping providers.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {lang === 'mr'
+                    ? 'श्रेणीनुसार लागू: ही सूट व्यवसाय श्रेणीनुसार संबंधित बुकिंग, बिल, वाहन भाडे, टूर पॅकेज किंवा ॲक्टिव्हिटी बुकिंगवर लागू होते.'
+                    : lang === 'hi'
+                      ? 'श्रेणी अनुसार लागू: यह छूट व्यवसाय श्रेणी के अनुसार संबंधित बुकिंग, बिल, किराए, टूर पैकेज या एक्टिविटी बुकिंग पर लागू होती है।'
+                      : 'Category-based applicability: Applies to the relevant stay booking, dining bill, rental charge, tour package, or activity booking depending on the business category.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {lang === 'mr'
+                    ? 'सूट सहभाग पूर्णपणे ऐच्छिक: ज्या व्यवसायांना सूट देणे शक्य नसेल त्यांच्यावर कोणतीही सक्ती नाही. सहमतीशिवाय कोणतीही सूट हमी म्हणून दाखवली जात नाही.'
+                    : lang === 'hi'
+                      ? 'छूट में भागीदारी पूरी तरह वैकल्पिक: यदि कोई व्यवसाय छूट नहीं दे सकता तो उस पर कोई बाध्यता नहीं है। व्यवसाय की सहमति के बिना कोई भी छूट गारंटी के रूप में नहीं दिखाई जाती।'
+                      : 'Optional participation: Offering a discount is completely optional and never forced. No discount is guaranteed unless the business has agreed to provide it.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {lang === 'mr'
+                    ? 'व्यवसाय मालकाची पुष्टी आवश्यक: ग्राहक भटकंती एक्सप्रेसद्वारे संपर्क किंवा चौकशी करतो आणि व्यवसाय मालक बुकिंग किंवा देयक पुष्टीवेळी पात्रता मंजूर करतो तेव्हाच सूट लागू होते.'
+                    : lang === 'hi'
+                      ? 'व्यवसाय स्वामी की पुष्टि आवश्यक: छूट केवल तभी लागू होती है जब ग्राहक भटकंती एक्सप्रेस के माध्यम से संपर्क/पूछताछ करे और व्यवसाय स्वामी बुकिंग या भुगतान पुष्टि के समय पात्रता की पुष्टि व स्वीकृति दे।'
+                      : 'Owner approval & eligibility: Applicable only when customers contact or enquire through Bhatkanti Express and the business owner confirms eligibility and approves the discount during booking or payment confirmation.'}
+                </span>
+              </li>
+            </ul>
+          </div>
         </section>
 
       </div>
@@ -407,7 +478,18 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                     <p className="font-semibold">{t.onboardingSuccess}</p>
                     <p className="text-xs text-ink-600">
                       {businessName} · {city} ({getDistrictLabel(district, lang)}) ·{' '}
-                      {selectedPlan.toUpperCase()} ({billing})
+                      {selectedPlan.toUpperCase()} ({billing}) ·{' '}
+                      {offerDiscount
+                        ? lang === 'mr'
+                          ? `${selectedPlanDiscount}% ऐच्छिक ग्राहक सूट सहभागी`
+                          : lang === 'hi'
+                            ? `${selectedPlanDiscount}% वैकल्पिक ग्राहक छूट में सहभागी`
+                            : `Opted into ${selectedPlanDiscount}% optional customer discount`
+                        : lang === 'mr'
+                          ? 'सूट पर्याय निवडलेला नाही'
+                          : lang === 'hi'
+                            ? 'छूट विकल्प नहीं चुना गया'
+                            : 'No customer discount opted in'}
                     </p>
                   </div>
                   <button
@@ -440,9 +522,11 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                       >
                         <option value="Hotels & Resorts">Hotels & Resorts</option>
                         <option value="Homestay">Homestay</option>
-                        <option value="Taxi & Travel Service">Taxi & Travel Service</option>
-                        <option value="Tour Operator">Tour Operator</option>
                         <option value="Restaurant">Restaurant</option>
+                        <option value="Cafe">Cafe</option>
+                        <option value="Taxi & Travel Service">Car / Taxi Rental & Travel Service</option>
+                        <option value="Tour Operator">Tour Operator</option>
+                        <option value="Adventure Activities & Camping">Adventure Activities & Camping</option>
                       </select>
                     </label>
                   </div>
@@ -504,6 +588,31 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                       onChange={(e) => setNotes(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
                     />
+                  </label>
+
+                  <label className="flex items-start gap-3 p-3.5 rounded-xl bg-paper-50 border border-paper-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={offerDiscount}
+                      onChange={(e) => setOfferDiscount(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-paper-300 text-sahyadri-800 focus:ring-sahyadri-700 shrink-0"
+                    />
+                    <span className="text-xs text-ink-700 leading-relaxed">
+                      <strong className="font-semibold text-ink-900">
+                        {lang === 'mr'
+                          ? `ऐच्छिक ${selectedPlanDiscount}% ग्राहक सूट ऑफरमध्ये सहभागी व्हा (ऐच्छिक)`
+                          : lang === 'hi'
+                            ? `वैकल्पिक ${selectedPlanDiscount}% ग्राहक छूट ऑफ़र में शामिल हों (वैकल्पिक)`
+                            : `Participate in the optional ${selectedPlanDiscount}% customer discount offer (Optional)`}
+                      </strong>
+                      <span className="block text-[11px] text-ink-600 mt-0.5">
+                        {lang === 'mr'
+                          ? 'केवळ भटकंती एक्सप्रेसद्वारे आलेल्या चौकशीवर व आमच्या बुकिंग/देयक पुष्टीनुसार संबंधित बुकिंग, बिल, भाडे किंवा पॅकेजवर लागू. सहभाग ऐच्छिक आहे.'
+                          : lang === 'hi'
+                            ? 'केवल भटकंती एक्सप्रेस से आई पूछताछ और हमारी बुकिंग/भुगतान पुष्टि के समय संबंधित बुकिंग, बिल, किराए या पैकेज पर लागू। भागीदारी वैकल्पिक है।'
+                            : 'Applies to relevant bookings, bills, rentals, tour packages, or activities only when customers enquire via Bhatkanti Express and confirmed by us during booking or payment.'}
+                      </span>
+                    </span>
                   </label>
 
                   <div className="pt-2 flex items-center justify-end gap-3">

@@ -44,6 +44,7 @@ const EXTRA_LABELS = {
   mr: {
     timingsFeesHeading: 'भेटीची वेळ आणि प्रवेश माहिती',
     visitorTipsHeading: 'प्रवाशांसाठी व्यावहारिक टिप्स',
+    kumbhSignificanceHeading: 'सिंहस्थ कुंभमेळ्यातील महत्त्व',
     quickPlan: 'प्रवास नियोजन सहाय्य',
     staysNearby: 'या विभागातील नमुना निवास पर्याय',
     travelNearby: 'स्थानिक प्रवास सेवा (नमुना)',
@@ -59,6 +60,7 @@ const EXTRA_LABELS = {
   hi: {
     timingsFeesHeading: 'समय और प्रवेश जानकारी',
     visitorTipsHeading: 'यात्रियों के लिए व्यावहारिक सुझाव',
+    kumbhSignificanceHeading: 'सिंहस्थ कुंभ मेले के दौरान महत्व',
     quickPlan: 'यात्रा नियोजन सहायता',
     staysNearby: 'इस क्षेत्र में नमूना निवास विकल्प',
     travelNearby: 'स्थानीय यात्रा सेवाएँ (नमूना)',
@@ -74,6 +76,7 @@ const EXTRA_LABELS = {
   en: {
     timingsFeesHeading: 'Timings & Entry Guidance',
     visitorTipsHeading: 'Practical Visitor Tips',
+    kumbhSignificanceHeading: 'Significance During Simhastha Kumbh Mela',
     quickPlan: 'Independent Directory Links',
     staysNearby: 'Sample Stays in This Region',
     travelNearby: 'Sample Regional Travel Services',
@@ -464,6 +467,18 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
                 </p>
                 <p className="text-base text-ink-700 leading-[1.85]">
                   {destination.historyAndSignificance[lang]}
+                </p>
+              </div>
+            )}
+
+            {/* Dedicated Section: Significance During Simhastha Kumbh Mela */}
+            {destination.kumbhMelaSignificance && (
+              <div className="pt-6 border-t border-paper-200 space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600">
+                  {extra.kumbhSignificanceHeading}
+                </h3>
+                <p className="text-base text-ink-700 leading-[1.85]">
+                  {destination.kumbhMelaSignificance[lang]}
                 </p>
               </div>
             )}

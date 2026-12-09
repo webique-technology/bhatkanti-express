@@ -13,8 +13,9 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import {
-  PACKAGE_REFERRAL_DISCOUNT,
   SUBSCRIPTION_TIER_LABELS,
+  getBusinessDiscountPercent,
+  getDiscountScopeLabel,
 } from '../data/businesses';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type { BusinessListing, Language, SubscriptionTier } from '../types/content';
@@ -141,7 +142,7 @@ export async function recordBusinessEnquiryInFirestore(
 
   if (!isValidId(enquiryId, 64) || !isValidId(business.slug, 128)) return;
 
-  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+  const discountPercent = getBusinessDiscountPercent(business);
 
   // 1. Increment non-PII aggregate counter per business
   await incrementEnquiryStatCounter(business.slug, 'formEnquiries');
@@ -322,7 +323,8 @@ export function buildEnquiryDispatchLinks(params: {
   const { business, lang, leadId, customerName, customerPhone, customerEmail, detailsLines, message, sourcePage } =
     params;
 
-  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+  const discountPercent = getBusinessDiscountPercent(business);
+  const scopeEn = getDiscountScopeLabel(business, 'en');
   const tierLabel = SUBSCRIPTION_TIER_LABELS[business.planTier][lang];
   const bizName = business.name[lang];
 
@@ -330,7 +332,9 @@ export function buildEnquiryDispatchLinks(params: {
     `Namaste ${bizName},`,
     `New Website Enquiry via *Bhatkanti Express*`,
     `Reference ID: ${leadId}`,
-    `Package Tier: ${tierLabel} (${discountPercent}% Bhatkanti Express Website Referral Discount)`,
+    discountPercent > 0
+      ? `Package Tier: ${tierLabel} (Optional ${discountPercent}% Bhatkanti Express Referral Discount — subject to business confirmation)`
+      : `Package Tier: ${tierLabel}`,
     `--------------------------------`,
     `Customer Name: ${customerName}`,
     `Phone / WhatsApp: ${customerPhone}`,
@@ -338,7 +342,9 @@ export function buildEnquiryDispatchLinks(params: {
     ...detailsLines,
     ...(message ? [`Notes: ${message}`] : []),
     `--------------------------------`,
-    `Website Referral Note: Customer referred via Bhatkanti Express (${sourcePage}) — eligible for ${discountPercent}% referral discount.`,
+    discountPercent > 0
+      ? `Website Referral Note: Customer enquired via Bhatkanti Express (${sourcePage}) — requesting applicable ${discountPercent}% discount on ${scopeEn} (subject to business owner confirmation during booking/payment).`
+      : `Website Referral Note: Customer enquired via Bhatkanti Express (${sourcePage}).`,
   ];
 
   const plainTextMessage = lines.join('\n');
@@ -347,7 +353,9 @@ export function buildEnquiryDispatchLinks(params: {
   const whatsappUrl = `https://wa.me/${cleanWa}?text=${encodedText}`;
 
   const subject = encodeURIComponent(
-    `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName} (${discountPercent}% Website Referral)`,
+    discountPercent > 0
+      ? `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName} (${discountPercent}% Optional Referral)`
+      : `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName}`,
   );
   const body = encodeURIComponent(plainTextMessage);
   const ownerEmail = business.contactDisplay.ownerEmail;
@@ -396,7 +404,7 @@ export async function sendDirectBusinessOwnerEmail(params: {
   const ownerEmail = business.contactDisplay.ownerEmail?.trim();
   if (!ownerEmail) return { sent: false };
 
-  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+  const discountPercent = getBusinessDiscountPercent(business);
   const tierLabel = SUBSCRIPTION_TIER_LABELS[business.planTier][lang];
   const bizName = business.name[lang];
 
@@ -414,13 +422,19 @@ export async function sendDirectBusinessOwnerEmail(params: {
         },
         signal: controller.signal,
         body: JSON.stringify({
-          _subject: `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName} (${discountPercent}% Referral)`,
+          _subject:
+            discountPercent > 0
+              ? `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName} (${discountPercent}% Optional Referral)`
+              : `[Bhatkanti Express Enquiry #${leadId}] ${bizName} - ${customerName}`,
           _template: 'table',
           _captcha: 'false',
           ...(customerEmail ? { _replyto: customerEmail } : {}),
           'Reference ID': leadId,
           Business: bizName,
-          'Package Tier': `${tierLabel} (${discountPercent}% Website Referral Discount)`,
+          'Package Tier':
+            discountPercent > 0
+              ? `${tierLabel} (Optional ${discountPercent}% Referral Discount — owner confirmed)`
+              : tierLabel,
           'Customer Name': customerName,
           'Phone / WhatsApp': customerPhone,
           'Customer Email': customerEmail || 'Not provided',
@@ -438,24 +452,34 @@ export async function sendDirectBusinessOwnerEmail(params: {
 }
 
 /**
- * Builds direct WhatsApp & Tel links with the mandatory Website Referral Discount message.
+ * Builds direct WhatsApp & Tel links with optional Bhatkanti Express referral discount inquiry wording.
  */
 export function buildDirectConnectLinks(business: BusinessListing, lang: Language) {
-  const discountPercent = PACKAGE_REFERRAL_DISCOUNT[business.planTier];
+  const discountPercent = getBusinessDiscountPercent(business);
+  const scope = getDiscountScopeLabel(business, lang);
   const bizName = business.name[lang];
   const cleanWa = business.contactDisplay.whatsappNumber.replace(/[^0-9]/g, '');
 
   const waText =
-    lang === 'mr'
-      ? `नमस्कार ${bizName}, मला तुमचा व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइटवर सापडला. कृपया माहिती द्या आणि वेबसाइट रेफरल अंतर्गत ${discountPercent}% विशेष सूट लागू करा.`
-      : lang === 'hi'
-        ? `नमस्ते ${bizName}, मुझे आपका व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइट पर मिला। कृपया जानकारी दें और वेबसाइट रेफरल के तहत ${discountPercent}% विशेष छूट का लाभ दें।`
-        : `Hello ${bizName}, I found your listing on *Bhatkanti Express* website. Please share details and apply the ${discountPercent}% Bhatkanti Express website referral discount.`;
+    discountPercent > 0
+      ? lang === 'mr'
+        ? `नमस्कार ${bizName}, मला तुमचा व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइटवर सापडला. कृपया माहिती द्या आणि पात्र असल्यास ${scope} ${discountPercent}% ऐच्छिक रेफरल सूट लागू आहे का ते कळवा.`
+        : lang === 'hi'
+          ? `नमस्ते ${bizName}, मुझे आपका व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइट पर मिला। कृपया जानकारी दें और पात्र होने पर ${scope} ${discountPercent}% वैकल्पिक रेफरल छूट की पुष्टि करें।`
+          : `Hello ${bizName}, I found your listing on *Bhatkanti Express* website. Please share details and confirm if the optional ${discountPercent}% Bhatkanti Express referral discount on ${scope} is applicable.`
+      : lang === 'mr'
+        ? `नमस्कार ${bizName}, मला तुमचा व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइटवर सापडला. कृपया उपलब्धता व अधिक माहिती द्या.`
+        : lang === 'hi'
+          ? `नमस्ते ${bizName}, मुझे आपका व्यवसाय *भटकंती एक्सप्रेस (Bhatkanti Express)* वेबसाइट पर मिला। कृपया उपलब्धता और अधिक जानकारी दें।`
+          : `Hello ${bizName}, I found your listing on *Bhatkanti Express* website. Please share availability and details.`;
 
   return {
     discountPercent,
     whatsappUrl: `https://wa.me/${cleanWa}?text=${encodeURIComponent(waText)}`,
     telUrl: `tel:+${cleanWa}`,
-    referralCodeText: `Bhatkanti Express (${discountPercent}% Off)`,
+    referralCodeText:
+      discountPercent > 0
+        ? `Bhatkanti Express (${discountPercent}% Optional Offer*)`
+        : 'Bhatkanti Express Direct Enquiry',
   };
 }

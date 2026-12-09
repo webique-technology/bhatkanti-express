@@ -92,11 +92,97 @@ export function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-function toAbsoluteUrl(origin: string, assetPath: string): string {
+export function toAbsoluteAssetUrl(origin: string, assetPath?: string): string {
   const cleanOrigin = origin.replace(/\/$/, '');
-  if (!assetPath) return `${cleanOrigin}${IMAGES.sahyadriFort}`;
-  if (/^https?:\/\//i.test(assetPath)) return assetPath;
-  return `${cleanOrigin}${assetPath.startsWith('/') ? assetPath : `/${assetPath}`}`;
+  const trimmed = typeof assetPath === 'string' ? assetPath.trim() : '';
+  if (!trimmed || /^(javascript|vbscript|data):/i.test(trimmed)) {
+    return `${cleanOrigin}${IMAGES.sahyadriFort}`;
+  }
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `${cleanOrigin}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
+}
+
+function toAbsoluteUrl(origin: string, assetPath: string): string {
+  return toAbsoluteAssetUrl(origin, assetPath);
+}
+
+export function inferOgImageMimeType(url: string): string {
+  const cleanPath = url.split(/[?#]/)[0].toLowerCase();
+  if (cleanPath.endsWith('.png')) return 'image/png';
+  if (cleanPath.endsWith('.webp')) return 'image/webp';
+  if (cleanPath.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
+}
+
+export function resolveCategoryOgImage(categoryId: string, destinations: Destination[]): string {
+  const matched = destinations.find((d) => d.categories.includes(categoryId as Destination['categories'][number]));
+  if (matched?.coverImage) return matched.coverImage;
+  switch (categoryId) {
+    case 'nashik-famous-spots':
+      return IMAGES.panchavatiGhats;
+    case 'temples-heritage':
+      return IMAGES.gondeshwarTemple;
+    case 'sahyadri-nature':
+      return IMAGES.anjaneriPlateau;
+    case 'waterfalls':
+      return IMAGES.sahyadriWaterfall;
+    case 'konkan-beaches':
+      return IMAGES.konkanCoast;
+    case 'caves-architecture':
+      return IMAGES.pandavleniCaves;
+    case 'wildlife':
+      return IMAGES.nandurMadhmeshwar;
+    case 'lakes-dams':
+      return IMAGES.myanmarGate;
+    case 'weekend-getaways':
+      return IMAGES.trimbakeshwarBrahmagiri;
+    default:
+      return IMAGES.sahyadriFort;
+  }
+}
+
+export function resolveRegionOgImage(regionId: string, destinations: Destination[]): string {
+  const matched = destinations.find((d) => d.region === regionId);
+  if (matched?.coverImage) return matched.coverImage;
+  switch (regionId) {
+    case 'konkan':
+      return IMAGES.konkanCoast;
+    case 'north-maharashtra':
+      return IMAGES.panchavatiGhats;
+    case 'western-maharashtra':
+      return IMAGES.sahyadriWaterfall;
+    case 'marathwada':
+      return IMAGES.gondeshwarTemple;
+    case 'vidarbha':
+      return IMAGES.nandurMadhmeshwar;
+    case 'mumbai-region':
+      return IMAGES.myanmarGate;
+    default:
+      return IMAGES.sahyadriFort;
+  }
+}
+
+export function resolveStaticRouteOgImage(routeSegment?: string): string {
+  switch (routeSegment) {
+    case 'destinations':
+      return IMAGES.anjaneriPlateau;
+    case 'blog':
+      return IMAGES.panchavatiGhats;
+    case 'hotels-resorts':
+      return IMAGES.roomDeluxeCourtyard;
+    case 'travel-services':
+      return IMAGES.vehicleAcSuv;
+    case 'tour-packages':
+      return IMAGES.vehicleTempoTraveller;
+    case 'businesses':
+      return IMAGES.roomFamilySuite;
+    case 'list-your-business':
+      return IMAGES.roomCottageKonkan;
+    case 'maharashtra-regions':
+      return IMAGES.sahyadriFort;
+    default:
+      return IMAGES.sahyadriFort;
+  }
 }
 
 function buildBreadcrumbGraph(
@@ -234,8 +320,8 @@ export function resolveRouteSeoMeta(
     const dest = data.destinations.find((d) => d.slug === segments[1]);
     if (dest) {
       const reg = REGIONS.find((r) => r.id === dest.region);
-      title = `${dest.name[lang]} | ${brand}`;
-      description = dest.tagline[lang];
+      title = dest.seoTitle?.[lang] || `${dest.name[lang]} | ${brand}`;
+      description = dest.seoDescription?.[lang] || dest.tagline[lang];
       heading = dest.name[lang];
       summary = dest.introduction[lang];
       type = 'article';
@@ -270,10 +356,26 @@ export function resolveRouteSeoMeta(
   } else if (segments[0] === 'category' && segments[1]) {
     const cat = CATEGORIES.find((c) => c.id === segments[1]);
     if (cat) {
-      title = `${cat.name[lang]} – Maharashtra | ${brand}`;
-      description = cat.shortDesc[lang];
+      if (cat.id === 'nashik-famous-spots') {
+        title =
+          lang === 'mr'
+            ? `नाशिकची प्रसिद्ध ठिकाणे – १९ प्रमुख पर्यटन व धार्मिक स्थळे | ${brand}`
+            : lang === 'hi'
+              ? `नाशिक के प्रसिद्ध स्थल – १९ प्रमुख पर्यटन व धार्मिक स्थान | ${brand}`
+              : `Nashik Famous Spots – 19 Famous Places in Nashik & Travel Guide | ${brand}`;
+        description =
+          lang === 'mr'
+            ? 'नाशिकमधील १९ प्रसिद्ध पर्यटन स्थळे: रामकुंड, पंचवटी, तपोवन श्रीराम सृष्टी, काळाराम मंदिर, पांडवलेणी, जैन लेणी, बटरफ्लाय गार्डन, सुला वाईन्स, मुक्तिधाम, सोमेश्वर व गंगापूर धरण – भटकंती एक्सप्रेस.'
+            : lang === 'hi'
+              ? 'नाशिक के १९ प्रसिद्ध पर्यटन स्थल: रामकुंड, पंचवटी, तपोवन श्रीराम सृष्टि, कालाराम मंदिर, पांडवलेणी, जैन लेणी, बटरफ्लाई गार्डन, सुला वाइन्स, मुक्तिधाम, सोमेश्वर और गंगापुर बांध – भटकंती एक्सप्रेस।'
+              : 'Complete Nashik travel guide to 19 famous places in Nashik: Ramkund, Panchavati, Tapovan Shri Ram Srushti, Kalaram Mandir, Pandavleni Caves, Jain Leni, Butterfly Garden, Sula Vineyards, Muktidham, Someshwar & Gangapur Dam.';
+      } else {
+        title = `${cat.name[lang]} – Maharashtra | ${brand}`;
+        description = cat.shortDesc[lang];
+      }
       heading = cat.name[lang];
-      summary = cat.shortDesc[lang];
+      summary = description;
+      image = resolveCategoryOgImage(cat.id, data.destinations);
       priority = '0.85';
       breadcrumbs = [
         { label: t.nav.home, subpath: '/' },
@@ -297,6 +399,7 @@ export function resolveRouteSeoMeta(
       description = reg.summary[lang];
       heading = reg.name[lang];
       summary = reg.summary[lang];
+      image = resolveRegionOgImage(reg.id, data.destinations);
       priority = '0.85';
       breadcrumbs = [
         { label: t.nav.home, subpath: '/' },
@@ -408,6 +511,7 @@ export function resolveRouteSeoMeta(
     description = t.sections.nashikSubtitle;
     heading = t.nav.destinations;
     summary = t.sections.nashikSubtitle;
+    image = resolveStaticRouteOgImage('destinations');
     priority = '0.9';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.destinations }];
     primarySchema = {
@@ -437,6 +541,7 @@ export function resolveRouteSeoMeta(
           : 'Maharashtra heritage essays, fort trails, seasonal travel stories, and practical destination guides from Bhatkanti Express.';
     heading = t.nav.blog;
     summary = description;
+    image = resolveStaticRouteOgImage('blog');
     priority = '0.9';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.blog }];
     primarySchema = {
@@ -467,6 +572,7 @@ export function resolveRouteSeoMeta(
           : 'Discover independent hotels, Sahyadri resorts, coastal homestays, and Maharashtrian restaurants across Nashik, Igatpuri & Konkan with room details and 0% commission enquiries.';
     heading = title.split(' | ')[0];
     summary = description;
+    image = resolveStaticRouteOgImage('hotels-resorts');
     priority = '0.85';
     const stayItems = data.businesses.filter((b) => b.domain === 'stay');
     breadcrumbs = [
@@ -506,6 +612,7 @@ export function resolveRouteSeoMeta(
           : 'Compare independent Maharashtra cab operators, AC Sedans, Innova SUVs, Tempo Travellers, and heritage tour packages with direct enquiries and zero booking commissions.';
     heading = title.split(' | ')[0];
     summary = description;
+    image = resolveStaticRouteOgImage(segments[0]);
     priority = '0.85';
     const travelItems = data.businesses.filter((b) => b.domain === 'travel');
     breadcrumbs = [
@@ -606,6 +713,7 @@ export function resolveRouteSeoMeta(
     description = t.sections.businessPreviewSubtitle;
     heading = t.nav.directory;
     summary = t.sections.businessPreviewSubtitle;
+    image = resolveStaticRouteOgImage('businesses');
     priority = '0.8';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.directory }];
     primarySchema = {
@@ -630,6 +738,7 @@ export function resolveRouteSeoMeta(
     description = t.listBusiness.subtitle;
     heading = t.listBusiness.title;
     summary = t.listBusiness.subtitle;
+    image = resolveStaticRouteOgImage('list-your-business');
     priority = '0.8';
     breadcrumbs = [
       { label: t.nav.home, subpath: '/' },
@@ -814,6 +923,11 @@ export function injectPrerenderedSeo(html: string, meta: PrerenderRouteMeta, ori
           `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/mr${cleanSub}`)}" />`,
         ];
 
+  const alternateLocales = SUPPORTED_LANGUAGES.filter((code) => code !== meta.lang).map(
+    (code) => `    <meta property="og:locale:alternate" content="${LANGUAGE_META[code].locale}" />`,
+  );
+  const imageMimeType = inferOgImageMimeType(meta.image);
+
   const headTags = [
     `    <meta name="description" content="${safeDesc}" />`,
     ...(meta.isNotFound ? ['    <meta name="robots" content="noindex, follow" />'] : []),
@@ -822,11 +936,15 @@ export function injectPrerenderedSeo(html: string, meta: PrerenderRouteMeta, ori
     `    <meta property="og:type" content="${safeType}" />`,
     `    <meta property="og:site_name" content="Bhatkanti Express" />`,
     `    <meta property="og:locale" content="${langMeta.locale}" />`,
+    ...alternateLocales,
     `    <meta property="og:url" content="${safeUrl}" />`,
     `    <meta property="og:title" content="${safeTitle}" />`,
     `    <meta property="og:description" content="${safeDesc}" />`,
     `    <meta property="og:image" content="${safeImg}" />`,
     `    <meta property="og:image:secure_url" content="${safeImg}" />`,
+    `    <meta property="og:image:type" content="${imageMimeType}" />`,
+    `    <meta property="og:image:width" content="1200" />`,
+    `    <meta property="og:image:height" content="630" />`,
     `    <meta property="og:image:alt" content="${safeTitle}" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${safeTitle}" />`,

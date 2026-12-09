@@ -74,6 +74,15 @@ export function PlatformHeritageSeal({ lang, className = 'w-28 h-28' }: { lang: 
 
 export function CategoryIcon({ id, className = 'w-6 h-6' }: { id: CategoryId; className?: string }) {
   switch (id) {
+    case 'nashik-famous-spots':
+      return (
+        <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
+          <path d="M14 4L16.5 8.5H11.5L14 4Z" stroke="#B04324" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M9 14L11.5 8.5H16.5L19 14H9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M6.5 19.5V14H21.5V19.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M4 22.5C6.5 21.2 9 23.4 11.5 22.5C14 21.2 16.5 23.4 19 22.5C21.5 21.2 23 22 24.5 22.5" stroke="#B04324" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
     case 'forts-history':
       return (
         <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">

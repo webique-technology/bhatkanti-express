@@ -891,6 +891,39 @@ export const PACKAGE_REFERRAL_DISCOUNT: Record<'basic' | 'standard' | 'premium',
   premium: 4,
 };
 
+/**
+ * Returns the plan-linked optional customer referral discount percentage for a business.
+ * Participation is optional: if `offersReferralDiscount` is explicitly `false`, returns `0`.
+ */
+export function getBusinessDiscountPercent(business: Pick<BusinessListing, 'planTier' | 'offersReferralDiscount'>): number {
+  if (business.offersReferralDiscount === false) return 0;
+  return PACKAGE_REFERRAL_DISCOUNT[business.planTier] ?? 0;
+}
+
+/**
+ * Returns a localized description of what the optional referral discount applies to
+ * depending on the eligible travel business category.
+ */
+export function getDiscountScopeLabel(
+  business: Pick<BusinessListing, 'domain' | 'category' | 'subCategory'>,
+  lang: 'mr' | 'hi' | 'en',
+): string {
+  if (business.subCategory === 'restaurant' || business.category === 'restaurants') {
+    return lang === 'mr' ? 'जेवण बिलावर' : lang === 'hi' ? 'बिल पर' : 'dining bill';
+  }
+  if (
+    business.subCategory === 'coastal-package' ||
+    business.subCategory === 'heritage-package' ||
+    business.category === 'tour-packages'
+  ) {
+    return lang === 'mr' ? 'टूर पॅकेजवर' : lang === 'hi' ? 'टूर पैकेज पर' : 'tour package';
+  }
+  if (business.domain === 'travel' || business.category === 'taxi-travel-services') {
+    return lang === 'mr' ? 'वाहन भाड्यावर' : lang === 'hi' ? 'वाहन किराए पर' : 'rental charge';
+  }
+  return lang === 'mr' ? 'निवास बुकिंगवर' : lang === 'hi' ? 'स्टे बुकिंग पर' : 'stay booking';
+}
+
 export const SUBSCRIPTION_TIER_RANK: Record<'premium' | 'standard' | 'basic', number> = {
   premium: 3,
   standard: 2,
@@ -932,7 +965,11 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     features: [
       { mr: 'मुख्य फोटो, माहिती आणि सेवा यादी', hi: 'कवर फोटो, विवरण और सेवाओं की सूची', en: 'Cover photo, overview & services list' },
       { mr: 'थेट कॉल बटण, ईमेल + व्हॉट्सॲप चौकशी सबमिशन', hi: 'सीधा कॉल बटन, ईमेल + व्हाट्सऐप पूछताछ सबमिशन', en: 'Direct Call + Dual Email & WhatsApp enquiry submission' },
-      { mr: 'वेबसाइट रेफरलवर प्रवाशांसाठी २% विशेष सूट नोट', hi: 'वेबसाइट रेफरल पर यात्रियों के लिए २% विशेष छूट नोट', en: '2% Website Referral Discount note for travelers' },
+      {
+        mr: 'ग्राहकांसाठी २% ऐच्छिक रेफरल सूट सुविधा (व्यवसाय संमती व पुष्टीनुसार)',
+        hi: 'ग्राहकों के लिए २% वैकल्पिक रेफरल छूट विकल्प (व्यवसाय सहमति व पुष्टि के अधीन)',
+        en: 'Optional 2% customer referral discount offer (subject to business approval)',
+      },
       { mr: 'प्रोफाइल व्हिजिटर व चौकशी ट्रॅकिंग · ०% कमिशन', hi: 'प्रोफाइल विज़िटर व पूछताछ ट्रैकिंग · ०% कमीशन', en: 'Live visitor & enquiry tracking · 0% commission' },
     ],
   },
@@ -950,7 +987,11 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     features: [
       { mr: 'बेसिक पॅकेजमधील सर्व सुविधा', hi: 'बेसिक पैकेज की सभी सुविधाएँ', en: 'Everything in Basic Package' },
       { mr: 'उपलब्ध खोल्या / वाहनांची सारणी व फोटो गॅलरी लाइटबॉक्स', hi: 'उपलब्ध कमरे / वाहनों की सूची व फोटो गैलरी लाइटबॉक्स', en: 'Rooms / Vehicles summary table & interactive photo gallery' },
-      { mr: 'थेट व्हॉट्सॲप + कॉल संपर्क आणि ३% वेबसाइट रेफरल सूट नोट', hi: 'सीधा व्हाट्सऐप + कॉल संपर्क और ३% वेबसाइट रेफरल छूट नोट', en: 'Direct WhatsApp + Call connect with 3% Referral Discount note' },
+      {
+        mr: 'थेट व्हॉट्सॲप + कॉल संपर्क आणि ३% ऐच्छिक ग्राहक सूट सुविधा (व्यवसाय पुष्टीनुसार)',
+        hi: 'सीधा व्हाट्सऐप + कॉल संपर्क और ३% वैकल्पिक ग्राहक छूट विकल्प (व्यवसाय पुष्टि के अधीन)',
+        en: 'Direct WhatsApp + Call connect with optional 3% customer discount offer (owner-confirmed)',
+      },
       { mr: 'तारीख, प्रवासी व खोली/वाहन निवडीसह ईमेल + व्हॉट्सॲप चौकशी', hi: 'तिथि, यात्री व कमरा/वाहन चयन के साथ ईमेल + व्हाट्सऐप पूछताछ', en: 'Structured enquiry form sent to Email + WhatsApp simultaneously' },
       { mr: 'दरमहा इंस्टाग्रामवर १ स्टेटस / स्टोरी पोस्ट', hi: 'हर महीने इंस्टाग्राम पर १ स्टेटस / स्टोरी पोस्ट', en: '1 Instagram Status / Story post every month' },
     ],
@@ -969,7 +1010,11 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       { mr: 'स्टँडर्ड (मीडियम) मधील सर्व सुविधा + प्राधान्य क्रमवारी', hi: 'स्टैंडर्ड (मीडियम) की सभी सुविधाएँ + प्राथमिकता क्रम', en: 'Everything in Medium + priority listing placement' },
       { mr: 'सविस्तर खोली/वाहन कार्ड्स, चेक-इन, सुविधा, पिकअप व नियम', hi: 'विस्तृत कमरा/वाहन कार्ड, सुविधाएँ, पिकअप व नीतियाँ', en: 'Detailed Room/Vehicle cards, amenities, pickup hubs & policies' },
       { mr: 'इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक्स', hi: 'इंस्टाग्राम रील + Instagram, Facebook, YouTube लिंक', en: 'Featured Instagram Reel + Instagram, Facebook & YouTube connect' },
-      { mr: '४% वेबसाइट रेफरल सूट नोट व प्रीमियम ईमेल + व्हॉट्सॲप लीड डिलिव्हरी', hi: '४% वेबसाइट रेफरल छूट नोट व प्रीमियम ईमेल + व्हाट्सऐप लीड डिलीवरी', en: '4% Website Referral Discount note + Priority Email & WhatsApp leads' },
+      {
+        mr: '४% ऐच्छिक ग्राहक रेफरल सूट सुविधा (व्यवसाय पुष्टीनुसार) व प्राधान्य ईमेल + व्हॉट्सॲप लीड्स',
+        hi: '४% वैकल्पिक ग्राहक रेफरल छूट विकल्प (व्यवसाय पुष्टि के अधीन) व प्राथमिकता ईमेल + व्हाट्सऐप लीड्स',
+        en: 'Optional 4% customer referral discount offer (owner-confirmed) + Priority Email & WhatsApp leads',
+      },
       { mr: 'दरमहा इंस्टाग्रामवर १ स्टेटस / स्टोरी पोस्ट', hi: 'हर महीने इंस्टाग्राम पर १ स्टेटस / स्टोरी पोस्ट', en: '1 Instagram Status / Story post every month' },
       { mr: 'होमपेजवर ३० दिवसांसाठी १ विशेष ऑफर बॅनर', hi: 'होमपेज पर ३० दिनों के लिए १ विशेष ऑफ़र बैनर', en: '1 Featured Offer Banner on Homepage for 30 days' },
     ],

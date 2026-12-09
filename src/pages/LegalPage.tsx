@@ -71,6 +71,10 @@ const TERMS_SECTIONS: Record<Language, { heading: string; body: string }[]> = {
       heading: '४. नमुना नोंदी (Demo Listings)',
       body: 'सध्या निर्देशिका विभागात दाखवलेले सर्व व्यवसाय व टूर पॅकेजेस स्पष्टपणे “नमुना नोंद (Demo Preview)” म्हणून नमूद केले आहेत. कोणताही काल्पनिक व्यवसाय खरा म्हणून सादर केलेला नाही.',
     },
+    {
+      heading: '५. ऐच्छिक ग्राहक रेफरल सूट अटी (बेसिक २% · स्टँडर्ड ३% · प्रीमियम ४%)',
+      body: 'भटकंती एक्सप्रेसवरील सदस्यत्व पॅकेजशी संबंधित ग्राहक सूट (बेसिक २%, स्टँडर्ड ३%, प्रीमियम ४%) ही पात्र प्रवास व्यवसायांसाठी (हॉटेल्स, रिसॉर्ट्स, होमस्टे, रेस्टॉरंट्स, कॅफे, कार/टॅक्सी रेंटल, टूर ऑपरेटर्स, ॲडव्हेंचर ॲक्टिव्हिटी व कॅम्पिंग) पूर्णपणे ऐच्छिक आहे. ही सूट श्रेणीनुसार संबंधित बुकिंग, बिल, भाडे, टूर पॅकेज किंवा ॲक्टिव्हिटी बुकिंगवर केवळ तेव्हाच लागू होते जेव्हा ग्राहक भटकंती एक्सप्रेसद्वारे संपर्क किंवा चौकशी करतो आणि संबंधित व्यवसाय मालक बुकिंग किंवा देयक पुष्टीवेळी तिची पात्रता मंजूर करतो. व्यवसायाच्या सहमतीशिवाय कोणतीही सूट हमी मानली जाणार नाही.',
+    },
   ],
   hi: [
     {
@@ -89,6 +93,10 @@ const TERMS_SECTIONS: Record<Language, { heading: string; body: string }[]> = {
       heading: '४. नमूना प्रविष्टियाँ (Demo Listings)',
       body: 'निर्देशिका में वर्तमान में प्रदर्शित सभी होटल, पैकेज और सेवाएं स्पष्ट रूप से नमूना प्रविष्टि (Demo Preview) के रूप में चिह्नित हैं।',
     },
+    {
+      heading: '५. वैकल्पिक ग्राहक रेफरल छूट शर्तें (बेसिक २% · स्टैंडर्ड ३% · प्रीमियम ४%)',
+      body: 'भटकंती एक्सप्रेस की सदस्यता योजनाओं से जुड़ी ग्राहक छूट (बेसिक २%, स्टैंडर्ड ३%, प्रीमियम ४%) पात्र यात्रा व्यवसायों (होटल, रिसॉर्ट्स, होमस्टे, रेस्टोरेंट, कैफ़े, कार/टैक्सी रेंटल, टूर ऑपरेटर, एडवेंचर एक्टिविटी एवं कैंपिंग प्रदाता) के लिए पूरी तरह वैकल्पिक है। यह छूट श्रेणी के अनुसार संबंधित बुकिंग, बिल, किराए, टूर पैकेज या एक्टिविटी बुकिंग पर केवल तभी लागू होती है जब ग्राहक भटकंती एक्सप्रेस के माध्यम से संपर्क/पूछताछ करता है और व्यवसाय स्वामी बुकिंग या भुगतान पुष्टि के समय पात्रता की पुष्टि व स्वीकृति देता है। व्यवसाय की सहमति के बिना कोई भी छूट गारंटीकृत नहीं है।',
+    },
   ],
   en: [
     {
@@ -106,6 +114,10 @@ const TERMS_SECTIONS: Record<Language, { heading: string; body: string }[]> = {
     {
       heading: '4. Demo / Sample Listings Disclosure',
       body: 'All businesses and packages currently displayed in the preview directory are clearly labeled as Demo / Sample Listings illustrating the upcoming subscription directory structure and do not represent real commercial entities.',
+    },
+    {
+      heading: '5. Optional Customer Referral Discount Terms (Basic 2% · Standard 3% · Premium 4%)',
+      body: 'Plan-linked customer discounts (Basic 2%, Standard 3%, Premium 4%) are strictly optional for eligible travel-related businesses—including Hotels, Resorts, Homestays, Restaurants, Cafes, Car/Taxi Rentals, Tour Operators, Adventure Activities, and Camping providers—and are never forced. Depending on the business category, the discount applies to the relevant stay booking, dining bill, rental charge, tour package, or activity booking only when the customer contacts or enquires through Bhatkanti Express and the business owner confirms eligibility and approves the discount during booking or payment confirmation. No discount is guaranteed unless agreed to by the business.',
     },
   ],
 };

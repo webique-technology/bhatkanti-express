@@ -42,6 +42,7 @@ export interface UIStrings {
     categoriesTitle: string;
     featuredDestinationsKicker: string;
     featuredDestinationsTitle: string;
+    featuredDestinationsSubtitle: string;
     viewAllDestinations: string;
     regionsKicker: string;
     regionsTitle: string;
@@ -253,14 +254,16 @@ export const UI: Record<Language, UIStrings> = {
       categoriesKicker: 'प्रकारानुसार शोध',
       categoriesTitle: 'महाराष्ट्राची विविध रूपे',
       featuredDestinationsKicker: 'निवडक स्थळे',
-      featuredDestinationsTitle: 'वाचकांसाठी खास पर्यटन मार्गदर्शक',
+      featuredDestinationsTitle: 'नाशिक जिल्हा एक्सप्लोर करा',
+      featuredDestinationsSubtitle:
+        'नाशिक जिल्ह्यातील प्रसिद्ध पर्यटन स्थळे, निसर्गरम्य ठिकाणे आणि ऐतिहासिक वारसा अनुभवा.',
       viewAllDestinations: 'सर्व स्थळे पहा',
       regionsKicker: 'विभागानुसार महाराष्ट्र',
       regionsTitle: 'सात प्रदेश, सात अनुभव',
       regionsSubtitle: 'नकाशावर किंवा यादीतून विभाग निवडा आणि त्या भागातील निवडक ठिकाणांची माहिती पहा.',
       nashikKicker: 'नाशिक आणि परिसर',
-      nashikTitle: 'नाशिकजवळील लोकप्रिय ठिकाणे',
-      nashikSubtitle: 'नाशिक शहरापासून सहज प्रवास करता येणारी ऐतिहासिक, धार्मिक आणि निसर्गरम्य स्थळे.',
+      nashikTitle: 'नाशिकमधील लोकप्रिय ठिकाणे',
+      nashikSubtitle: 'रामकुंड, पंचवटी, काळाराम मंदिर, पांडवलेणी आणि गोदावरी परिसरातील नाशिकची प्रसिद्ध धार्मिक, ऐतिहासिक व निसर्गरम्य पर्यटन स्थळे.',
       blogsKicker: 'प्रवास लेखमाला',
       blogsTitle: 'निवडक प्रवास ब्लॉग आणि अनुभव',
       viewAllBlogs: 'सर्व लेख वाचा',
@@ -496,14 +499,16 @@ export const UI: Record<Language, UIStrings> = {
       categoriesKicker: 'श्रेणी के अनुसार खोजें',
       categoriesTitle: 'महाराष्ट्र के विविध आयाम',
       featuredDestinationsKicker: 'प्रमुख स्थल',
-      featuredDestinationsTitle: 'विस्तृत पर्यटन मार्गदर्शिकाएँ',
+      featuredDestinationsTitle: 'नाशिक जिला एक्सप्लोर करें',
+      featuredDestinationsSubtitle:
+        'नाशिक जिले के प्रसिद्ध पर्यटन स्थलों, प्राकृतिक दृश्यों और ऐतिहासिक विरासत को जानें।',
       viewAllDestinations: 'सभी स्थल देखें',
       regionsKicker: 'क्षेत्र के अनुसार महाराष्ट्र',
       regionsTitle: 'सात प्रदेश, सात पहचान',
       regionsSubtitle: 'मानचित्र या सूची से कोई भी क्षेत्र चुनें और वहाँ के प्रमुख स्थलों की जानकारी पढ़ें।',
       nashikKicker: 'नाशिक और आसपास',
-      nashikTitle: 'नाशिक के पास लोकप्रिय पर्यटन स्थल',
-      nashikSubtitle: 'नाशिक शहर से आसान सड़क मार्ग द्वारा पहुँचने योग्य ऐतिहासिक, धार्मिक और प्राकृतिक स्थल।',
+      nashikTitle: 'नाशिक के लोकप्रिय पर्यटन स्थल',
+      nashikSubtitle: 'रामकुंड, पंचवटी, कालाराम मंदिर, पांडवलेणी और गोदावरी क्षेत्र के नाशिक के प्रसिद्ध धार्मिक, ऐतिहासिक व प्राकृतिक पर्यटन स्थल।',
       blogsKicker: 'यात्रा लेखमाला',
       blogsTitle: 'प्रमुख यात्रा ब्लॉग और अनुभव',
       viewAllBlogs: 'सभी लेख पढ़ें',
@@ -739,14 +744,16 @@ export const UI: Record<Language, UIStrings> = {
       categoriesKicker: 'Browse by Theme',
       categoriesTitle: 'Explore Maharashtra Categories',
       featuredDestinationsKicker: 'Editorial Selection',
-      featuredDestinationsTitle: 'Featured Destination Guides',
+      featuredDestinationsTitle: 'Explore Nashik District',
+      featuredDestinationsSubtitle:
+        'Explore famous tourist places, scenic destinations and historical heritage across Nashik district.',
       viewAllDestinations: 'All destinations',
       regionsKicker: 'Region-Wise Discovery',
       regionsTitle: 'Seven Regions of Maharashtra',
       regionsSubtitle: 'Select a region on the map or list to inspect its key heritage hubs and published guides.',
       nashikKicker: 'Initial Focus · Nashik District',
-      nashikTitle: 'Popular Places Near Nashik',
-      nashikSubtitle: 'Verified road distances and practical travel guides to temples, hills, wetlands, and heritage sites around Nashik.',
+      nashikTitle: 'Popular Places in Nashik',
+      nashikSubtitle: 'Explore Famous Places in Nashik — sacred Godavari ghats, historic temples, Pandavleni Caves, Muktidham, waterfalls, and scenic reservoirs.',
       blogsKicker: 'Travel Journal',
       blogsTitle: 'Featured Travel Blogs',
       viewAllBlogs: 'Read all stories',

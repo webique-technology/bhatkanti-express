@@ -3,7 +3,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { CategoryIcon } from '../components/HeritageIcons';
 import { SectionWave } from '../components/SectionWaves';
 import { BLOG_ARTICLES } from '../data/blogs';
-import { DESTINATIONS } from '../data/destinations';
+import { DESTINATIONS, NASHIK_FAMOUS_SPOT_SLUGS } from '../data/destinations';
 import { UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
 import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
@@ -16,6 +16,7 @@ interface CategoryPageProps {
 }
 
 const CATEGORY_HERO_IMAGES: Record<CategoryId, string> = {
+  'nashik-famous-spots': IMAGES.panchavatiGhats,
   'forts-history': IMAGES.sahyadriFort,
   'temples-heritage': IMAGES.gondeshwarTemple,
   'sahyadri-nature': IMAGES.anjaneriPlateau,
@@ -76,7 +77,15 @@ export function CategoryPage({ lang, categorySlug, onNavigate }: CategoryPagePro
   }
 
   const heroImage = CATEGORY_HERO_IMAGES[category.id];
-  const matchingDestinations = DESTINATIONS.filter((d) => d.categories.includes(category.id));
+  const rawMatchingDestinations = DESTINATIONS.filter((d) => d.categories.includes(category.id));
+  const matchingDestinations =
+    category.id === 'nashik-famous-spots'
+      ? [...rawMatchingDestinations].sort((a, b) => {
+          const ia = NASHIK_FAMOUS_SPOT_SLUGS.indexOf(a.slug);
+          const ib = NASHIK_FAMOUS_SPOT_SLUGS.indexOf(b.slug);
+          return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        })
+      : rawMatchingDestinations;
   const matchingBlogs = BLOG_ARTICLES.filter((b) => b.category === category.id);
 
   const breadcrumbs = [
