@@ -248,6 +248,16 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
       raw.planTier === 'basic' || raw.planTier === 'standard' || raw.planTier === 'premium'
         ? raw.planTier
         : existing?.planTier || 'standard',
+    ...(typeof raw.logo === 'string' && sanitizeAssetUrl(raw.logo, '')
+      ? { logo: sanitizeAssetUrl(raw.logo, '') }
+      : existing?.logo
+        ? { logo: existing.logo }
+        : {}),
+    ...(raw.specialOffer !== undefined
+      ? { specialOffer: normalizeLocalized(raw.specialOffer, existing?.specialOffer) }
+      : existing?.specialOffer
+        ? { specialOffer: existing.specialOffer }
+        : {}),
     coverImage: sanitizeAssetUrl(raw.coverImage, existing?.coverImage || IMAGES.sahyadriFort),
     galleryImages:
       raw.galleryImages !== undefined
@@ -307,6 +317,26 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
       ? { policiesNote: normalizeLocalized(raw.policiesNote, existing?.policiesNote) }
       : existing?.policiesNote
         ? { policiesNote: existing.policiesNote }
+        : {}),
+    ...(raw.address !== undefined
+      ? { address: normalizeLocalized(raw.address, existing?.address) }
+      : existing?.address
+        ? { address: existing.address }
+        : {}),
+    ...(typeof raw.googleMapsUrl === 'string' && sanitizeAssetUrl(raw.googleMapsUrl, '')
+      ? { googleMapsUrl: sanitizeAssetUrl(raw.googleMapsUrl, '') }
+      : existing?.googleMapsUrl
+        ? { googleMapsUrl: existing.googleMapsUrl }
+        : {}),
+    ...(typeof raw.videoUrl === 'string' && sanitizeAssetUrl(raw.videoUrl, '')
+      ? { videoUrl: sanitizeAssetUrl(raw.videoUrl, '') }
+      : existing?.videoUrl
+        ? { videoUrl: existing.videoUrl }
+        : {}),
+    ...(raw.videoTitle !== undefined
+      ? { videoTitle: normalizeLocalized(raw.videoTitle, existing?.videoTitle) }
+      : existing?.videoTitle
+        ? { videoTitle: existing.videoTitle }
         : {}),
     contactDisplay: {
       phonePlaceholder:

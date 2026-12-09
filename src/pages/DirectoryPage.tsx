@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Award, BedDouble, Car, Compass, Crown, Info, Layers, MapPin, Search, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { DestinationContextBar, getNearbySectionHeading } from '../components/DestinationContextBar';
 import { DistrictFilterDropdown } from '../components/DistrictFilterDropdown';
 import { SectionWave } from '../components/SectionWaves';
-import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS, SUBSCRIPTION_TIER_RANK } from '../data/businesses';
+import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS } from '../data/businesses';
 import { UI } from '../data/i18n';
 import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
-import type { DistrictId, Language } from '../types/content';
+import type { BusinessListing, DistrictId, Language } from '../types/content';
+import { partitionBusinessesByDestinationContext } from '../utils/localBusinessPriority';
 
 interface DirectoryPageProps {
   lang: Language;
   initialDistrict?: string;
+  initialTaluka?: string;
+  initialFrom?: string;
   onNavigate: (subpath: string) => void;
 }
 
@@ -56,7 +60,13 @@ const HUB_COPY = {
   },
 };
 
-export function DirectoryPage({ lang, initialDistrict, onNavigate }: DirectoryPageProps) {
+export function DirectoryPage({
+  lang,
+  initialDistrict,
+  initialTaluka,
+  initialFrom,
+  onNavigate,
+}: DirectoryPageProps) {
   const t = UI[lang];
   const hub = HUB_COPY[lang];
   const resolveDistrict = (): 'all' | DistrictId => {
@@ -65,14 +75,20 @@ export function DirectoryPage({ lang, initialDistrict, onNavigate }: DirectoryPa
     }
     return 'all';
   };
+  const hasIncomingContext = Boolean(initialTaluka || initialFrom);
   const [domainFilter, setDomainFilter] = useState<'all' | 'stay' | 'travel'>('all');
   const [selectedDistrict, setSelectedDistrict] = useState<'all' | DistrictId>(resolveDistrict);
+  const [contextDismissed, setContextDismissed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     setSelectedDistrict(resolveDistrict());
+    setContextDismissed(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialDistrict]);
+  }, [initialDistrict, initialTaluka, initialFrom]);
+
+  const isDestinationContextActive = hasIncomingContext && !contextDismissed;
+  const resolvedContextDistrict = selectedDistrict !== 'all' ? selectedDistrict : undefined;
 
   const districtCounts = useMemo(() => {
     const counts: Partial<Record<DistrictId, number>> = {};
@@ -82,11 +98,14 @@ export function DirectoryPage({ lang, initialDistrict, onNavigate }: DirectoryPa
     return counts;
   }, []);
 
-  const filtered = useMemo(() => {
+  const baseFiltered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return DEMO_BUSINESSES.filter((b) => {
       const domainOk = domainFilter === 'all' || b.domain === domainFilter;
-      const distOk = selectedDistrict === 'all' || b.district === selectedDistrict;
+      const distOk =
+        isDestinationContextActive ||
+        selectedDistrict === 'all' ||
+        b.district === selectedDistrict;
       if (!domainOk || !distOk) return false;
       if (!q) return true;
       const distInfo = MAHARASHTRA_DISTRICTS.find((d) => d.id === b.district);
@@ -108,8 +127,33 @@ export function DirectoryPage({ lang, initialDistrict, onNavigate }: DirectoryPa
         .join(' ')
         .toLowerCase();
       return haystack.includes(q);
-    }).sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier]);
-  }, [domainFilter, selectedDistrict, searchQuery]);
+    });
+  }, [domainFilter, selectedDistrict, isDestinationContextActive, searchQuery]);
+
+  const prioritized = useMemo(
+    () =>
+      partitionBusinessesByDestinationContext(baseFiltered, {
+        active: isDestinationContextActive,
+        districtId: resolvedContextDistrict,
+        talukaSlug: initialTaluka,
+        destinationSlug: initialFrom,
+      }),
+    [baseFiltered, isDestinationContextActive, resolvedContextDistrict, initialTaluka, initialFrom],
+  );
+
+  const filtered = prioritized.localItems;
+  const nearbyListings = prioritized.nearbyItems;
+
+  const handleDistrictChange = (next: 'all' | DistrictId) => {
+    setContextDismissed(true);
+    setSelectedDistrict(next);
+  };
+
+  const handleResetDestinationContext = () => {
+    setContextDismissed(true);
+    setSelectedDistrict('all');
+    onNavigate('/businesses');
+  };
 
   const breadcrumbs = [
     { label: t.nav.home, subpath: '/' },
@@ -275,17 +319,28 @@ export function DirectoryPage({ lang, initialDistrict, onNavigate }: DirectoryPa
                   id="directory-district-filter"
                   lang={lang}
                   value={selectedDistrict}
-                  onChange={setSelectedDistrict}
+                  onChange={handleDistrictChange}
                   districtCounts={districtCounts}
                   className="flex-1 sm:w-60"
                 />
               </div>
             </div>
+
+            {isDestinationContextActive && (
+              <DestinationContextBar
+                lang={lang}
+                districtId={resolvedContextDistrict}
+                talukaSlug={initialTaluka}
+                destinationSlug={initialFrom}
+                localCount={filtered.length}
+                onReset={handleResetDestinationContext}
+              />
+            )}
           </div>
 
           {/* Complete Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((biz) => (
+          {(() => {
+            const renderBizCard = (biz: BusinessListing) => (
               <a
                 key={biz.id}
                 href={`/${lang}/businesses/${biz.slug}`}
@@ -346,25 +401,49 @@ export function DirectoryPage({ lang, initialDistrict, onNavigate }: DirectoryPa
                   </span>
                 </div>
               </a>
-            ))}
-          </div>
+            );
 
-          {filtered.length === 0 && (
-            <div className="p-10 rounded-2xl bg-paper-50 border border-paper-200 text-center space-y-3">
-              <p className="text-ink-700">{t.common.noResults}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setDomainFilter('all');
-                  setSelectedDistrict('all');
-                  setSearchQuery('');
-                }}
-                className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
-              >
-                {t.common.resetFilters}
-              </button>
-            </div>
-          )}
+            if (filtered.length === 0 && nearbyListings.length === 0) {
+              return (
+                <div className="p-10 rounded-2xl bg-paper-50 border border-paper-200 text-center space-y-3">
+                  <p className="text-ink-700">{t.common.noResults}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDomainFilter('all');
+                      setSelectedDistrict('all');
+                      setContextDismissed(true);
+                      setSearchQuery('');
+                    }}
+                    className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
+                  >
+                    {t.common.resetFilters}
+                  </button>
+                </div>
+              );
+            }
+
+            return (
+              <div className="space-y-12">
+                {filtered.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filtered.map(renderBizCard)}
+                  </div>
+                )}
+
+                {isDestinationContextActive && nearbyListings.length > 0 && (
+                  <div className="space-y-6 pt-6 border-t border-paper-200">
+                    <h2 className="font-editorial text-2xl font-bold text-ink-900">
+                      {getNearbySectionHeading(lang)}
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {nearbyListings.map(renderBizCard)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </section>
     </div>

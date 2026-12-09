@@ -166,6 +166,7 @@ async function startServer() {
       }
     });
 
+    app.use(express.static(path.resolve(__dirname, 'public'), { index: false }));
     app.use(vite.middlewares);
 
     app.use(async (req, res, next) => {

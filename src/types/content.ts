@@ -226,6 +226,7 @@ export interface BusinessListing {
   location: LocalizedText;
   planTier: SubscriptionTier;
   logo?: string;
+  specialOffer?: LocalizedText;
   coverImage: string;
   galleryImages: GalleryPhoto[];
   shortSummary: LocalizedText;

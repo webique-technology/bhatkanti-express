@@ -1,4 +1,6 @@
 import { LANGUAGE_META } from '../data/i18n';
+import { IMAGES } from '../data/images';
+import { inferOgImageMimeType, SUPPORTED_LANGUAGES, toAbsoluteAssetUrl } from '../seo/routeMeta';
 import type { Language } from '../types/content';
 
 export interface SEOConfig {
@@ -26,7 +28,7 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
 }
 
 function removeMeta(attr: 'name' | 'property', key: string) {
-  document.querySelector(`meta[${attr}="${key}"]`)?.remove();
+  document.querySelectorAll(`meta[${attr}="${key}"]`).forEach((el) => el.remove());
 }
 
 function upsertLink(rel: string, href: string, hreflang?: string) {
@@ -69,18 +71,30 @@ export function applySEO(config: SEOConfig) {
   upsertMeta('property', 'og:type', config.type || 'website');
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:locale', LANGUAGE_META[config.lang].locale);
+
+  // Sync alternate Indian locales for Open Graph
+  removeMeta('property', 'og:locale:alternate');
+  for (const code of SUPPORTED_LANGUAGES) {
+    if (code === config.lang) continue;
+    const altEl = document.createElement('meta');
+    altEl.setAttribute('property', 'og:locale:alternate');
+    altEl.setAttribute('content', LANGUAGE_META[code].locale);
+    document.head.appendChild(altEl);
+  }
+
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', config.title);
   upsertMeta('name', 'twitter:description', config.description);
 
-  if (config.image) {
-    const absImg = config.image.startsWith('http') ? config.image : `${origin}${config.image}`;
-    upsertMeta('property', 'og:image', absImg);
-    upsertMeta('property', 'og:image:secure_url', absImg);
-    upsertMeta('property', 'og:image:alt', config.title);
-    upsertMeta('name', 'twitter:image', absImg);
-    upsertMeta('name', 'twitter:image:alt', config.title);
-  }
+  const absImg = toAbsoluteAssetUrl(origin, config.image || IMAGES.sahyadriFort);
+  upsertMeta('property', 'og:image', absImg);
+  upsertMeta('property', 'og:image:secure_url', absImg);
+  upsertMeta('property', 'og:image:type', inferOgImageMimeType(absImg));
+  upsertMeta('property', 'og:image:width', '1200');
+  upsertMeta('property', 'og:image:height', '630');
+  upsertMeta('property', 'og:image:alt', config.title);
+  upsertMeta('name', 'twitter:image', absImg);
+  upsertMeta('name', 'twitter:image:alt', config.title);
 
   upsertLink('canonical', canonicalUrl);
   if (config.omitHreflang) {

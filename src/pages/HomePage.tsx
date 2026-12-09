@@ -713,7 +713,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
             </p>
           </div>
 
-          <div className="relative grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="hidden md:grid relative grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <a
               href={`/${lang}/destinations/trimbakeshwar-jyotirlinga`}
               onClick={go('/destinations/trimbakeshwar-jyotirlinga')}
@@ -1213,7 +1213,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       {/* =====================================================================
           5. BUSINESS CATEGORIES SECTION (ICON + CATEGORY NAME — REPLACES MAP)
       ====================================================================== */}
-      <SectionWave fillClass="fill-terracotta-50" bgClass="bg-white" variant="swell" flipX />
+     
       <section className="bg-terracotta-50 bg-topo-light py-14 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center max-w-3xl mx-auto space-y-2.5">

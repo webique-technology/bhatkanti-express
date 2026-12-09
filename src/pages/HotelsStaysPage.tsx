@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Award, BedDouble, CheckCircle2, Crown, Layers, MapPin, Search, Utensils, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { DestinationContextBar, getNearbySectionHeading } from '../components/DestinationContextBar';
 import { DistrictFilterDropdown } from '../components/DistrictFilterDropdown';
 import { SectionWave } from '../components/SectionWaves';
 import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS, SUBSCRIPTION_TIER_RANK } from '../data/businesses';
 import { UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
 import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
-import type { DistrictId, Language, StaySubCategory } from '../types/content';
+import type { BusinessListing, DistrictId, Language, StaySubCategory } from '../types/content';
+import { partitionBusinessesByDestinationContext } from '../utils/localBusinessPriority';
 
 interface HotelsStaysPageProps {
   lang: Language;
   initialSub?: string;
   initialDistrict?: string;
+  initialTaluka?: string;
+  initialFrom?: string;
   onNavigate: (subpath: string) => void;
 }
 
@@ -107,7 +111,14 @@ const COPY = {
 
 const VALID_STAY_SUBS: StayFilter[] = ['all', 'heritage-hotel', 'sahyadri-resort', 'homestay', 'restaurant'];
 
-export function HotelsStaysPage({ lang, initialSub, initialDistrict, onNavigate }: HotelsStaysPageProps) {
+export function HotelsStaysPage({
+  lang,
+  initialSub,
+  initialDistrict,
+  initialTaluka,
+  initialFrom,
+  onNavigate,
+}: HotelsStaysPageProps) {
   const t = UI[lang];
   const copy = COPY[lang];
 
@@ -125,8 +136,10 @@ export function HotelsStaysPage({ lang, initialSub, initialDistrict, onNavigate 
     return 'all';
   };
 
+  const hasIncomingContext = Boolean(initialTaluka || initialFrom);
   const [activeSub, setActiveSub] = useState<StayFilter>(resolveInitial);
   const [selectedDistrict, setSelectedDistrict] = useState<'all' | DistrictId>(resolveInitialDistrict);
+  const [contextDismissed, setContextDismissed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -136,8 +149,12 @@ export function HotelsStaysPage({ lang, initialSub, initialDistrict, onNavigate 
 
   useEffect(() => {
     setSelectedDistrict(resolveInitialDistrict());
+    setContextDismissed(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialDistrict]);
+  }, [initialDistrict, initialTaluka, initialFrom]);
+
+  const isDestinationContextActive = hasIncomingContext && !contextDismissed;
+  const resolvedContextDistrict = selectedDistrict !== 'all' ? selectedDistrict : undefined;
 
   const stayListings = useMemo(
     () =>
@@ -155,11 +172,14 @@ export function HotelsStaysPage({ lang, initialSub, initialDistrict, onNavigate 
     return counts;
   }, [stayListings]);
 
-  const filtered = useMemo(() => {
+  const baseFiltered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return stayListings.filter((item) => {
       const subOk = activeSub === 'all' || item.subCategory === activeSub;
-      const distOk = selectedDistrict === 'all' || item.district === selectedDistrict;
+      const distOk =
+        isDestinationContextActive ||
+        selectedDistrict === 'all' ||
+        item.district === selectedDistrict;
       if (!subOk || !distOk) return false;
       if (!q) return true;
       const distInfo = MAHARASHTRA_DISTRICTS.find((d) => d.id === item.district);
@@ -184,7 +204,32 @@ export function HotelsStaysPage({ lang, initialSub, initialDistrict, onNavigate 
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [stayListings, activeSub, selectedDistrict, searchQuery]);
+  }, [stayListings, activeSub, selectedDistrict, isDestinationContextActive, searchQuery]);
+
+  const prioritized = useMemo(
+    () =>
+      partitionBusinessesByDestinationContext(baseFiltered, {
+        active: isDestinationContextActive,
+        districtId: resolvedContextDistrict,
+        talukaSlug: initialTaluka,
+        destinationSlug: initialFrom,
+      }),
+    [baseFiltered, isDestinationContextActive, resolvedContextDistrict, initialTaluka, initialFrom],
+  );
+
+  const filtered = prioritized.localItems;
+  const nearbyListings = prioritized.nearbyItems;
+
+  const handleDistrictChange = (next: 'all' | DistrictId) => {
+    setContextDismissed(true);
+    setSelectedDistrict(next);
+  };
+
+  const handleResetDestinationContext = () => {
+    setContextDismissed(true);
+    setSelectedDistrict('all');
+    onNavigate('/hotels-resorts');
+  };
 
   const breadcrumbs = [
     { label: t.nav.home, subpath: '/' },
@@ -279,147 +324,182 @@ export function HotelsStaysPage({ lang, initialSub, initialDistrict, onNavigate 
                   id="stay-district-filter"
                   lang={lang}
                   value={selectedDistrict}
-                  onChange={setSelectedDistrict}
+                  onChange={handleDistrictChange}
                   districtCounts={districtCounts}
                   className="flex-1 sm:w-60"
                 />
               </div>
             </div>
+
+            {isDestinationContextActive && (
+              <DestinationContextBar
+                lang={lang}
+                districtId={resolvedContextDistrict}
+                talukaSlug={initialTaluka}
+                destinationSlug={initialFrom}
+                localCount={filtered.length}
+                onReset={handleResetDestinationContext}
+              />
+            )}
           </div>
 
           {/* Streamlined Hotel Cards: Image, Title, Room Type, Amenities, Location, Detail Btn */}
-          {filtered.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {filtered.map((stay) => {
-                const isRest = stay.subCategory === 'restaurant';
-                return (
-                  <article
-                    key={stay.id}
-                    className="group rounded-2xl overflow-hidden border border-paper-200 bg-white shadow-xs hover:shadow-xl card-hover-lift flex flex-col justify-between"
-                  >
-                    <div>
-                      {/* 1. Clean Image (No overlays/badges) */}
-                      <a
-                        href={`/${lang}/businesses/${stay.slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(`/businesses/${stay.slug}`);
-                        }}
-                        className="relative aspect-[16/10] overflow-hidden bg-paper-200 block"
+          {(() => {
+            const renderStayCard = (stay: BusinessListing) => {
+              const isRest = stay.subCategory === 'restaurant';
+              return (
+                <article
+                  key={stay.id}
+                  className="group rounded-2xl overflow-hidden border border-paper-200 bg-white shadow-xs hover:shadow-xl card-hover-lift flex flex-col justify-between"
+                >
+                  <div>
+                    {/* 1. Clean Image (No overlays/badges) */}
+                    <a
+                      href={`/${lang}/businesses/${stay.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/businesses/${stay.slug}`);
+                      }}
+                      className="relative aspect-[16/10] overflow-hidden bg-paper-200 block"
+                    >
+                      <img
+                        src={stay.coverImage}
+                        alt={stay.name[lang]}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-106"
+                      />
+                    </a>
+
+                    <div className="p-6 space-y-3.5">
+                      {/* Chosen Subscription Package Label */}
+                      <p
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                          stay.planTier === 'premium'
+                            ? 'text-terracotta-700'
+                            : stay.planTier === 'standard'
+                              ? 'text-sahyadri-800'
+                              : 'text-ink-500'
+                        }`}
                       >
-                        <img
-                          src={stay.coverImage}
-                          alt={stay.name[lang]}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-106"
-                        />
-                      </a>
-
-                      <div className="p-6 space-y-3.5">
-                        {/* Chosen Subscription Package Label */}
-                        <p
-                          className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
-                            stay.planTier === 'premium'
-                              ? 'text-terracotta-700'
-                              : stay.planTier === 'standard'
-                                ? 'text-sahyadri-800'
-                                : 'text-ink-500'
-                          }`}
-                        >
-                          {stay.planTier === 'premium' ? (
-                            <Crown className="w-3.5 h-3.5 text-ochre-500" aria-hidden="true" />
-                          ) : stay.planTier === 'standard' ? (
-                            <Award className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
-                          ) : (
-                            <Layers className="w-3.5 h-3.5 text-ink-500" aria-hidden="true" />
-                          )}
-                          <span>{SUBSCRIPTION_TIER_LABELS[stay.planTier][lang]}</span>
-                        </p>
-
-                        {/* 2. Title */}
-                        <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors leading-snug">
-                          <a
-                            href={`/${lang}/businesses/${stay.slug}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              onNavigate(`/businesses/${stay.slug}`);
-                            }}
-                          >
-                            {stay.name[lang]}
-                          </a>
-                        </h2>
-
-                        {/* 3. Room Type (or Dining Type) */}
-                        <p className="text-xs sm:text-sm font-semibold text-sahyadri-900 flex items-start gap-2">
-                          {isRest ? (
-                            <Utensils className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" aria-hidden="true" />
-                          ) : (
-                            <BedDouble className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" aria-hidden="true" />
-                          )}
-                          <span>
-                            {isRest
-                              ? stay.diningSpecialties?.slice(0, 2).map((d) => d[lang]).join(' · ')
-                              : stay.roomTypes?.map((r) => r.name[lang]).join(' · ')}
-                          </span>
-                        </p>
-
-                        {/* 4. Amenities */}
-                        {stay.propertyAmenities && stay.propertyAmenities.length > 0 && (
-                          <p className="text-xs text-ink-600 leading-relaxed flex items-start gap-2 line-clamp-2">
-                            <CheckCircle2 className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" aria-hidden="true" />
-                            <span>{stay.propertyAmenities.slice(0, 4).map((a) => a[lang]).join(' · ')}</span>
-                          </p>
+                        {stay.planTier === 'premium' ? (
+                          <Crown className="w-3.5 h-3.5 text-ochre-500" aria-hidden="true" />
+                        ) : stay.planTier === 'standard' ? (
+                          <Award className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
+                        ) : (
+                          <Layers className="w-3.5 h-3.5 text-ink-500" aria-hidden="true" />
                         )}
+                        <span>{SUBSCRIPTION_TIER_LABELS[stay.planTier][lang]}</span>
+                      </p>
 
-                        {/* 5. District & Location */}
-                        <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" aria-hidden="true" />
-                          <span>
-                            {stay.location[lang]} ·{' '}
-                            <strong className="font-semibold text-ink-700">
-                              {getDistrictLabel(stay.district, lang)}
-                            </strong>
-                          </span>
+                      {/* 2. Title */}
+                      <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors leading-snug">
+                        <a
+                          href={`/${lang}/businesses/${stay.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/businesses/${stay.slug}`);
+                          }}
+                        >
+                          {stay.name[lang]}
+                        </a>
+                      </h2>
+
+                      {/* 3. Room Type (or Dining Type) */}
+                      <p className="text-xs sm:text-sm font-semibold text-sahyadri-900 flex items-start gap-2">
+                        {isRest ? (
+                          <Utensils className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" aria-hidden="true" />
+                        ) : (
+                          <BedDouble className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" aria-hidden="true" />
+                        )}
+                        <span>
+                          {isRest
+                            ? stay.diningSpecialties?.slice(0, 2).map((d) => d[lang]).join(' · ')
+                            : stay.roomTypes?.map((r) => r.name[lang]).join(' · ')}
+                        </span>
+                      </p>
+
+                      {/* 4. Amenities */}
+                      {stay.propertyAmenities && stay.propertyAmenities.length > 0 && (
+                        <p className="text-xs text-ink-600 leading-relaxed flex items-start gap-2 line-clamp-2">
+                          <CheckCircle2 className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{stay.propertyAmenities.slice(0, 4).map((a) => a[lang]).join(' · ')}</span>
                         </p>
-                      </div>
-                    </div>
+                      )}
 
-                    {/* 6. Detail Button */}
-                    <div className="px-6 pb-6">
-                      <a
-                        href={`/${lang}/businesses/${stay.slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(`/businesses/${stay.slug}`);
-                        }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-terracotta-600 text-white text-sm font-bold hover:bg-sahyadri-800 transition-colors"
-                      >
-                        <span>{copy.viewDetails}</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </a>
+                      {/* 5. District & Location */}
+                      <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" aria-hidden="true" />
+                        <span>
+                          {stay.location[lang]} ·{' '}
+                          <strong className="font-semibold text-ink-700">
+                            {getDistrictLabel(stay.district, lang)}
+                          </strong>
+                        </span>
+                      </p>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="p-10 rounded-2xl bg-paper-50 border border-paper-200 text-center space-y-3">
-              <p className="text-ink-700">{t.common.noResults}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSub('all');
-                  setSelectedDistrict('all');
-                  setSearchQuery('');
-                }}
-                className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
-              >
-                {t.common.resetFilters}
-              </button>
-            </div>
-          )}
+                  </div>
+
+                  {/* 6. Detail Button */}
+                  <div className="px-6 pb-6">
+                    <a
+                      href={`/${lang}/businesses/${stay.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/businesses/${stay.slug}`);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-terracotta-600 text-white text-sm font-bold hover:bg-sahyadri-800 transition-colors"
+                    >
+                      <span>{copy.viewDetails}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  </div>
+                </article>
+              );
+            };
+
+            if (filtered.length === 0 && nearbyListings.length === 0) {
+              return (
+                <div className="p-10 rounded-2xl bg-paper-50 border border-paper-200 text-center space-y-3">
+                  <p className="text-ink-700">{t.common.noResults}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSub('all');
+                      setSelectedDistrict('all');
+                      setContextDismissed(true);
+                      setSearchQuery('');
+                    }}
+                    className="text-sm font-semibold text-sahyadri-800 underline cursor-pointer"
+                  >
+                    {t.common.resetFilters}
+                  </button>
+                </div>
+              );
+            }
+
+            return (
+              <div className="space-y-12">
+                {filtered.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                    {filtered.map(renderStayCard)}
+                  </div>
+                )}
+
+                {isDestinationContextActive && nearbyListings.length > 0 && (
+                  <div className="space-y-6 pt-6 border-t border-paper-200">
+                    <h2 className="font-editorial text-2xl font-bold text-ink-900">
+                      {getNearbySectionHeading(lang)}
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                      {nearbyListings.map(renderStayCard)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </section>
     </div>

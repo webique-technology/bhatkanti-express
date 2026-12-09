@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BedDouble,
   Calendar,
   Car,
   CheckCircle2,
@@ -23,9 +25,14 @@ import { BLOG_ARTICLES } from '../data/blogs';
 import { getReelsForDestination } from '../data/businesses';
 import { DESTINATIONS } from '../data/destinations';
 import { UI } from '../data/i18n';
-import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
 import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
+import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
 import type { Destination, DestinationLayoutType, Language } from '../types/content';
+import {
+  buildDestinationBusinessUrl,
+  getTalukaDisplayLabel,
+  resolveDestinationLocationContext,
+} from '../utils/localBusinessPriority';
 
 interface DestinationDetailPageProps {
   lang: Language;
@@ -84,6 +91,24 @@ const EXTRA_LABELS = {
 export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDetailPageProps) {
   const t = UI[lang];
   const extra = EXTRA_LABELS[lang];
+  const [showStickyNearby, setShowStickyNearby] = useState(false);
+
+  // Show mobile-only sticky nearby Hotels & Travel bar after scrolling 30% of the page
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleScroll = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setShowStickyNearby(maxScroll > 200 && window.scrollY >= maxScroll * 0.3);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [slug]);
+
   const destination: Destination | undefined = DESTINATIONS.find((d) => d.slug === slug);
 
   if (!destination) {
@@ -124,6 +149,49 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
     ...(region ? [{ label: region.name[lang], subpath: `/region/${region.id}` }] : []),
     { label: destination.name[lang] },
   ];
+
+  const locationCtx = resolveDestinationLocationContext(destination);
+  const placeLabel =
+    getTalukaDisplayLabel(locationCtx.talukaSlug, lang) || destination.district[lang];
+  const staysUrl = buildDestinationBusinessUrl('/hotels-resorts', destination);
+  const travelUrl = buildDestinationBusinessUrl('/travel-services', destination);
+
+  const nearbyCtaCopy =
+    lang === 'mr'
+      ? {
+          kicker: 'जवळील स्थानिक व्यवसाय',
+          heading: `${placeLabel} जवळील हॉटेल्स आणि प्रवास सेवा`,
+          staysTitle: `${placeLabel} मधील हॉटेल्स व निवास`,
+          staysSub: 'हॉटेल्स · होमस्टे · रेस्टॉरंट्स',
+          travelTitle: `${placeLabel} मधील कॅब व ट्रॅव्हल्स`,
+          travelSub: 'लोकल टॅक्सी · टूर्स व ट्रॅव्हल्स',
+          stickyStays: `${placeLabel} हॉटेल्स`,
+          stickyTravel: `${placeLabel} ट्रॅव्हल्स`,
+          shareHeading: 'ही माहिती शेअर करा',
+        }
+      : lang === 'hi'
+        ? {
+            kicker: 'नजदीकी स्थानीय व्यवसाय',
+            heading: `${placeLabel} के नजदीकी होटल और ट्रैवल सेवाएं`,
+            staysTitle: `${placeLabel} के होटल व स्टे`,
+            staysSub: 'होटल · होमस्टे · रेस्तरां',
+            travelTitle: `${placeLabel} के कैब व ट्रैवल्स`,
+            travelSub: 'लोकल टैक्सी · टूर्स व ट्रैवल्स',
+            stickyStays: `${placeLabel} होटल`,
+            stickyTravel: `${placeLabel} ट्रैवल्स`,
+            shareHeading: 'यह जानकारी शेयर करें',
+          }
+        : {
+            kicker: 'Nearby Local Businesses',
+            heading: `Hotels & Travel Near ${placeLabel}`,
+            staysTitle: `Hotels & Stays in ${placeLabel}`,
+            staysSub: 'Hotels · Homestays · Restaurants',
+            travelTitle: `Cabs & Travels in ${placeLabel}`,
+            travelSub: 'Local Taxi · Tours & Cabs',
+            stickyStays: `${placeLabel} Hotels`,
+            stickyTravel: `${placeLabel} Cabs`,
+            shareHeading: 'Share This Destination Guide',
+          };
 
   // Visual theme tokens tailored to each destination archetype
   const layout = destination.layoutType;
@@ -246,14 +314,6 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
                     </a>
                   ))}
                 </div>
-
-                <div className="pt-2">
-                  <ShareBar
-                    lang={lang}
-                    title={destination.name[lang]}
-                    path={`/${lang}/destinations/${destination.slug}`}
-                  />
-                </div>
               </div>
 
               <div className="lg:col-span-6">
@@ -356,13 +416,6 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
                     </a>
                   ))}
                 </div>
-                <div className="bg-white/95 backdrop-blur-sm rounded-xl px-4 py-2.5 shadow-lg">
-                  <ShareBar
-                    lang={lang}
-                    title={destination.name[lang]}
-                    path={`/${lang}/destinations/${destination.slug}`}
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -437,8 +490,72 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
             </div>
           </div>
 
-          {/* Location & Map Column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+          {/* Sidebar Column: Nearby Businesses Focus -> Map -> Kumbh Guide -> Share Bar Last */}
+          <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+            {/* Primary Focus Card: Destination-Related Nearby Hotels & Travel Buttons */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-paper-50 border-2 border-sahyadri-800/20 shadow-sm space-y-4">
+              <div className="space-y-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-terracotta-600">
+                  {nearbyCtaCopy.kicker}
+                </p>
+                <h3 className="font-editorial text-xl font-bold text-ink-900 leading-snug">
+                  {nearbyCtaCopy.heading}
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3">
+                <a
+                  href={`/${lang}${staysUrl}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(staysUrl);
+                  }}
+                  className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white shadow-sm transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                      <BedDouble className="w-5 h-5 text-white" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold leading-snug truncate">
+                        {nearbyCtaCopy.staysTitle}
+                      </span>
+                      <span className="block text-[11px] text-white/85 truncate">
+                        {nearbyCtaCopy.staysSub}
+                      </span>
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-white/90 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={`/${lang}${travelUrl}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(travelUrl);
+                  }}
+                  className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-sahyadri-800 hover:bg-sahyadri-900 text-white shadow-sm transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                      <Car className="w-5 h-5 text-ochre-400" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold leading-snug truncate">
+                        {nearbyCtaCopy.travelTitle}
+                      </span>
+                      <span className="block text-[11px] text-white/85 truncate">
+                        {nearbyCtaCopy.travelSub}
+                      </span>
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-ochre-400 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              <p className="text-[11px] text-ink-500 leading-relaxed">{extra.platformNote}</p>
+            </div>
+
             <LocationMapCard
               lang={lang}
               placeName={destination.name[lang]}
@@ -448,38 +565,47 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
               coordinates={destination.coordinates}
             />
 
-            {/* Independent Regional Links */}
+            {destination.region === 'north-maharashtra' && (
+              <a
+                href={`/${lang}${KUMBH_SUBPATH}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(KUMBH_SUBPATH);
+                }}
+                className="flex items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-sahyadri-950 text-white hover:bg-sahyadri-900 transition-colors"
+              >
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ochre-400">
+                    {lang === 'mr'
+                      ? 'अधिकृत मार्गदर्शिका'
+                      : lang === 'hi'
+                        ? 'आधिकारिक गाइड'
+                        : 'Official Guide'}
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold leading-snug">
+                    {lang === 'mr'
+                      ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभमेळा २०२७'
+                      : lang === 'hi'
+                        ? 'नाशिक–त्र्यंबकेश्वर सिंहस्थ कुंभ मेला २०२७'
+                        : 'Nashik–Trimbakeshwar Simhastha Kumbh 2027'}
+                  </p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-ochre-400 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+
+            {/* Share Bar placed last in sidebar */}
             <div className="p-5 rounded-2xl bg-white border border-paper-200 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sahyadri-800">
-                {extra.quickPlan}
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+                {nearbyCtaCopy.shareHeading}
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <a
-                  href={`/${lang}/hotels-resorts`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/hotels-resorts');
-                  }}
-                  className="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-paper-50 hover:bg-sahyadri-50 border border-paper-200 text-xs font-semibold text-ink-900 transition-colors"
-                >
-                  <span>{extra.staysNearby}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-sahyadri-800 shrink-0" />
-                </a>
-                <a
-                  href={`/${lang}/travel-services`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/travel-services');
-                  }}
-                  className="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-paper-50 hover:bg-sahyadri-50 border border-paper-200 text-xs font-semibold text-ink-900 transition-colors"
-                >
-                  <span>{extra.travelNearby}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-sahyadri-800 shrink-0" />
-                </a>
-              </div>
-              <p className="text-[11px] text-ink-500 leading-relaxed">{extra.platformNote}</p>
+              <ShareBar
+                lang={lang}
+                title={destination.name[lang]}
+                path={`/${lang}/destinations/${destination.slug}`}
+              />
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 
@@ -841,6 +967,37 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
           </div>
         </div>
       </section>
+
+      {/* MOBILE-ONLY STICKY BOTTOM NEARBY BUSINESS BAR (Appears after 30% scroll) */}
+      {showStickyNearby && (
+        <div className="lg:hidden fixed bottom-[68px] inset-x-0 z-40 px-3 sm:px-4 pointer-events-none">
+          <div className="pointer-events-auto max-w-md mx-auto rounded-2xl bg-white/95 backdrop-blur-md border border-paper-200 shadow-[0_12px_32px_rgba(16,56,43,0.18)] p-2.5 flex items-center gap-2.5">
+            <a
+              href={`/${lang}${staysUrl}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(staysUrl);
+              }}
+              className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs sm:text-sm font-bold transition-colors min-w-0"
+            >
+              <BedDouble className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{nearbyCtaCopy.stickyStays}</span>
+            </a>
+
+            <a
+              href={`/${lang}${travelUrl}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(travelUrl);
+              }}
+              className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-sahyadri-800 hover:bg-sahyadri-900 text-white text-xs sm:text-sm font-bold transition-colors min-w-0"
+            >
+              <Car className="w-4 h-4 shrink-0 text-ochre-400" aria-hidden="true" />
+              <span className="truncate">{nearbyCtaCopy.stickyTravel}</span>
+            </a>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

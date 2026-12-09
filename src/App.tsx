@@ -39,6 +39,11 @@ import {
 } from './utils/analytics';
 import { getSavedLanguagePreference, saveLanguagePreference } from './utils/languagePreference';
 import { buildBusinessProfilePath, buildPath, parsePathname, type ParsedRoute } from './utils/router';
+import {
+  resolveCategoryOgImage,
+  resolveRegionOgImage,
+  resolveStaticRouteOgImage,
+} from './seo/routeMeta';
 import { applySEO } from './utils/seo';
 import { buildBusinessSharePayload } from './utils/shareMeta';
 
@@ -189,6 +194,7 @@ export default function App() {
       if (cat) {
         title = `${cat.name[lang]} – Maharashtra | ${brand}`;
         description = cat.shortDesc[lang];
+        image = resolveCategoryOgImage(cat.id, DESTINATIONS);
         breadcrumbItems = [
           { label: t.nav.home, subpath: '/' },
           { label: t.nav.destinations, subpath: '/destinations' },
@@ -209,6 +215,7 @@ export default function App() {
       if (reg) {
         title = `${reg.name[lang]} – Maharashtra Travel Guide | ${brand}`;
         description = reg.summary[lang];
+        image = resolveRegionOgImage(reg.id, DESTINATIONS);
         breadcrumbItems = [
           { label: t.nav.home, subpath: '/' },
           {
@@ -311,6 +318,7 @@ export default function App() {
     } else if (segments[0] === 'destinations') {
       title = `${t.nav.destinations} | ${brand}`;
       description = t.sections.nashikSubtitle;
+      image = resolveStaticRouteOgImage('destinations');
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.destinations }];
       primarySchema = {
         '@type': 'CollectionPage',
@@ -337,6 +345,7 @@ export default function App() {
           : lang === 'hi'
             ? 'महाराष्ट्र के किलों, समुद्र तटों, तीर्थ यात्रा, प्रकृति और यात्रा नियोजन पर चुनिंदा प्रवास लेख।'
             : 'Curated Maharashtra travel guides, heritage essays, fort routes, and regional trip-planning articles.';
+      image = resolveStaticRouteOgImage('blog');
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.blog }];
       primarySchema = {
         '@type': 'Blog',
@@ -365,6 +374,7 @@ export default function App() {
           : lang === 'hi'
             ? 'नाशिक, इगतपुरी, त्र्यंबकेश्वर और कोंकण के स्वतंत्र होटल, रिसॉर्ट्स, होमस्टे और पारंपरिक रेस्तरां के कमरे व सीधी पूछताछ निर्देशिका।'
             : 'Discover independent hotels, Sahyadri resorts, coastal homestays, and Maharashtrian restaurants across Nashik, Igatpuri & Konkan with room details and 0% commission enquiries.';
+      image = resolveStaticRouteOgImage('hotels-resorts');
       const stayItems = DEMO_BUSINESSES.filter((b) => b.domain === 'stay');
       breadcrumbItems = [
         { label: t.nav.home, subpath: '/' },
@@ -409,6 +419,7 @@ export default function App() {
           : lang === 'hi'
             ? 'नाशिक, त्र्यंबकेश्वर, पुणे, मुंबई और कोंकण के लिए स्वतंत्र टैक्सी, इनोवा एसयूवी, टेम्पो ट्रैवलर और टूर पैकेज की सीधी पूछताछ निर्देशिका।'
             : 'Compare independent Maharashtra cab operators, AC Sedans, Innova SUVs, Tempo Travellers, and heritage tour packages with direct enquiries and zero booking commissions.';
+      image = resolveStaticRouteOgImage(segments[0]);
       const travelItems = DEMO_BUSINESSES.filter((b) => b.domain === 'travel');
       breadcrumbItems = [
         { label: t.nav.home, subpath: '/' },
@@ -508,6 +519,7 @@ export default function App() {
     } else if (segments[0] === 'businesses') {
       title = `${t.nav.directory} | ${brand}`;
       description = t.sections.businessPreviewSubtitle;
+      image = resolveStaticRouteOgImage('businesses');
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: t.nav.directory }];
       primarySchema = {
         '@type': 'CollectionPage',
@@ -529,6 +541,7 @@ export default function App() {
     } else if (segments[0] === 'list-your-business') {
       title = `${t.listBusiness.title} | ${brand}`;
       description = t.listBusiness.subtitle;
+      image = resolveStaticRouteOgImage('list-your-business');
       breadcrumbItems = [
         { label: t.nav.home, subpath: '/' },
         { label: t.nav.directory, subpath: '/businesses' },
@@ -736,6 +749,8 @@ export default function App() {
           <DirectoryPage
             lang={lang}
             initialDistrict={query.get('district') || undefined}
+            initialTaluka={query.get('taluka') || undefined}
+            initialFrom={query.get('from') || undefined}
             onNavigate={navigate}
           />
         );
@@ -748,6 +763,8 @@ export default function App() {
           lang={lang}
           initialSub={query.get('sub') || undefined}
           initialDistrict={query.get('district') || undefined}
+          initialTaluka={query.get('taluka') || undefined}
+          initialFrom={query.get('from') || undefined}
           onNavigate={navigate}
         />
       );
@@ -760,6 +777,8 @@ export default function App() {
           initialMode="packages"
           initialSub={query.get('sub') || undefined}
           initialDistrict={query.get('district') || undefined}
+          initialTaluka={query.get('taluka') || undefined}
+          initialFrom={query.get('from') || undefined}
           onNavigate={navigate}
         />
       );
@@ -772,6 +791,8 @@ export default function App() {
           initialMode="all"
           initialSub={query.get('sub') || undefined}
           initialDistrict={query.get('district') || undefined}
+          initialTaluka={query.get('taluka') || undefined}
+          initialFrom={query.get('from') || undefined}
           onNavigate={navigate}
         />
       );

@@ -81,21 +81,21 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
     <header
       className={`${
         isHome ? 'fixed' : 'sticky'
-      } top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isHeroOverlay ? 'pt-3 sm:pt-4 px-3 sm:px-6' : 'pt-0 px-0'
+      } top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${
+        isHeroOverlay ? 'pt-0 px-0 lg:pt-4 lg:px-6' : 'pt-0 px-0'
       }`}
     >
       <div
         className={`mx-auto transition-all duration-300 ${
           isHeroOverlay
-            ? 'max-w-7xl rounded-2xl bg-sahyadri-950/45 backdrop-blur-md border border-white/18 shadow-lg px-4 sm:px-6'
-            : 'max-w-full bg-white/95 backdrop-blur-md border-b border-paper-200 shadow-xs'
+            ? 'w-full max-w-full lg:max-w-7xl rounded-none lg:rounded-2xl bg-sahyadri-950/55 lg:bg-sahyadri-950/45 backdrop-blur-md border-b border-white/18 lg:border shadow-lg px-3 sm:px-6'
+            : 'w-full max-w-full bg-white/95 backdrop-blur-md border-b border-paper-200 shadow-xs'
         }`}
       >
         <div
           className={`${
-            isHeroOverlay ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'
-          } h-18 flex items-center justify-between gap-4 lg:gap-6`}
+            isHeroOverlay ? '' : 'max-w-7xl mx-auto px-3 sm:px-6 lg:px-8'
+          } h-16 sm:h-18 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 min-w-0`}
         >
           {/* Zone 1: Sculpted Brand Wordmark */}
           <a
@@ -105,20 +105,20 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
               onNavigate('/');
               setMobileOpen(false);
             }}
-            className="group inline-flex items-center gap-3 whitespace-nowrap shrink-0"
+            className="group inline-flex items-center gap-2 sm:gap-3 min-w-0 shrink"
           >
             <span
-              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 ${
+              className={`w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 ${
                 isHeroOverlay
                   ? 'bg-white/12 border border-white/25 text-ochre-400 group-hover:bg-terracotta-600 group-hover:border-terracotta-500 group-hover:text-white'
                   : 'bg-sahyadri-900 text-ochre-400 group-hover:bg-terracotta-600 group-hover:text-white shadow-xs'
               }`}
             >
-              <BrandMark className="w-6 h-6 shrink-0" />
+              <BrandMark className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
             </span>
-            <span className="flex flex-col leading-none">
+            <span className="flex flex-col leading-none min-w-0">
               <span
-                className={`font-editorial font-bold text-lg sm:text-xl tracking-tight transition-colors ${
+                className={`font-editorial font-bold text-[15px] sm:text-xl tracking-tight truncate transition-colors ${
                   isHeroOverlay
                     ? 'text-white group-hover:text-ochre-400'
                     : 'text-sahyadri-950 group-hover:text-terracotta-600'
@@ -181,7 +181,7 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
           </nav>
 
           {/* Zone 3: Language Switcher + List Business Action + Mobile Drawer */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <a
               href={`/${lang}/list-your-business`}
               onClick={(e) => {
@@ -205,19 +205,19 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
                 aria-expanded={langMenuOpen}
                 aria-haspopup="listbox"
                 aria-label={t.common.languageLabel}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-full border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-full border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   isHeroOverlay
                     ? 'bg-white/12 text-white border-white/25 hover:bg-white/22 backdrop-blur-xs'
                     : 'bg-paper-50 text-ink-900 border-paper-200 hover:border-sahyadri-800'
                 }`}
               >
                 <Globe
-                  className={`w-4 h-4 shrink-0 ${isHeroOverlay ? 'text-ochre-400' : 'text-sahyadri-800'}`}
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${isHeroOverlay ? 'text-ochre-400' : 'text-sahyadri-800'}`}
                   aria-hidden="true"
                 />
                 <span>{LANGUAGE_META[lang].nativeLabel}</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${langMenuOpen ? 'rotate-180' : ''} ${
+                  className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-150 ${langMenuOpen ? 'rotate-180' : ''} ${
                     isHeroOverlay ? 'text-white/80' : 'text-ink-500'
                   }`}
                   aria-hidden="true"
@@ -262,7 +262,7 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? t.common.close : t.common.menu}
-              className={`lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors cursor-pointer ${
+              className={`lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border transition-colors cursor-pointer ${
                 isHeroOverlay
                   ? 'border-white/30 text-white hover:bg-white/15'
                   : 'border-paper-200 text-ink-900 hover:bg-paper-50'
@@ -276,7 +276,7 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
 
       {/* Mobile navigation drawer */}
       {mobileOpen && (
-        <div className="lg:hidden mt-2 mx-3 sm:mx-6 rounded-2xl border border-paper-200 bg-white text-ink-900 px-4 py-4 shadow-xl">
+        <div className="lg:hidden mt-0 sm:mt-2 mx-0 sm:mx-6 rounded-none rounded-b-2xl sm:rounded-2xl border-x-0 border-t-0 sm:border border-b border-paper-200 bg-white text-ink-900 px-4 py-4 shadow-xl">
           <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
             {[
               { subpath: '/', label: t.nav.home },
