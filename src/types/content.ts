@@ -217,10 +217,19 @@ export interface VehicleOption {
   sampleRateNote: LocalizedText;
 }
 
+export type BusinessApprovalStatus = 'approved' | 'pending' | 'rejected' | 'deleted';
+
 export interface BusinessListing {
   id: string;
   slug: string;
-  isDemo: true;
+  /** True only for built-in sample/demo preview profiles; approved live listings use false. */
+  isDemo?: boolean;
+  /** Approval lifecycle status. Only 'approved' live non-demo listings count toward public totals & free pilot slots. */
+  approvalStatus?: BusinessApprovalStatus;
+  /** Optional marker indicating whether this approved business was onboarded under the First 20 Free Pilot. */
+  isFreePilot?: boolean;
+  /** Optional ISO timestamp of when the business registration was approved. */
+  registeredAt?: string;
   domain: 'stay' | 'travel';
   subCategory: StaySubCategory | TravelSubCategory;
   name: LocalizedText;
@@ -306,6 +315,7 @@ export interface SubscriptionPlan {
   id: SubscriptionTier;
   name: LocalizedText;
   monthlyPriceInr: string;
+  sixMonthPriceInr: string;
   yearlyPriceInr: string;
   summary: LocalizedText;
   features: LocalizedText[];

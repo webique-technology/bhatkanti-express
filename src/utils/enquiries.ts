@@ -13,7 +13,9 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import {
+  PACKAGE_REFERRAL_DISCOUNT,
   SUBSCRIPTION_TIER_LABELS,
+  WEBSITE_OWNER_EMAIL,
   getBusinessDiscountPercent,
   getDiscountScopeLabel,
 } from '../data/businesses';
@@ -482,4 +484,205 @@ export function buildDirectConnectLinks(business: BusinessListing, lang: Languag
         ? `Bhatkanti Express (${discountPercent}% Optional Offer*)`
         : 'Bhatkanti Express Direct Enquiry',
   };
+}
+
+// =============================================================================
+// BUSINESS REGISTRATION REQUESTS (LIST YOUR BUSINESS -> FIRESTORE + OWNER EMAIL)
+// =============================================================================
+
+export type RegistrationBillingCycle = 'monthly' | 'six_months' | 'yearly';
+
+export interface SubmitBusinessRegistrationInput {
+  businessName: string;
+  category: string;
+  district: string;
+  districtLabel: string;
+  city: string;
+  contactName: string;
+  contactPhone: string;
+  planTier: SubscriptionTier;
+  billingCycle: RegistrationBillingCycle;
+  offerDiscount: boolean;
+  notes: string;
+  sourcePage: string;
+  freePilotAvailableAtSubmission: boolean;
+}
+
+export interface SubmitBusinessRegistrationResult {
+  registrationId: string;
+  savedToFirestore: boolean;
+  emailSent: boolean;
+}
+
+export interface StoredBusinessRegistration {
+  registrationId: string;
+  businessName: string;
+  category: string;
+  district: string;
+  city: string;
+  contactName: string;
+  contactPhone: string;
+  planTier: SubscriptionTier;
+  billingCycle: RegistrationBillingCycle;
+  offerDiscount: boolean;
+  discountPercent: number;
+  notes: string;
+  sourcePage: string;
+  status: string;
+  createdAtLabel: string;
+}
+
+function generateRegistrationId(): string {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `REG-${ts}-${rand}`;
+}
+
+function formatBillingCycleForEmail(cycle: RegistrationBillingCycle): string {
+  if (cycle === 'monthly') return 'Monthly';
+  if (cycle === 'six_months') return '6 Months (Recommended)';
+  return 'Yearly (Best Value)';
+}
+
+/**
+ * Persists a new business registration request as strictly `pending` in Firestore
+ * (`businessRegistrations/{registrationId}`, readable only by verified owner `amolkate108@gmail.com`)
+ * AND dispatches an email notification directly to `amolkate108@gmail.com`.
+ */
+export async function submitBusinessRegistrationRequest(
+  input: SubmitBusinessRegistrationInput,
+): Promise<SubmitBusinessRegistrationResult> {
+  const registrationId = generateRegistrationId();
+  const discountPercent = input.offerDiscount ? PACKAGE_REFERRAL_DISCOUNT[input.planTier] : 0;
+
+  const safeBusinessName = clampString(input.businessName, 160) || 'Unnamed Business';
+  const safeCategory = clampString(input.category, 80) || 'Hotels & Resorts';
+  const safeDistrict = clampString(input.district, 64) || 'nashik';
+  const safeCity = clampString(input.city, 120) || 'Maharashtra';
+  const safeContactName = clampString(input.contactName, 120) || 'Business Owner';
+  const rawPhone = clampString(input.contactPhone, 30);
+  const safeContactPhone = rawPhone.length >= 5 ? rawPhone : `${rawPhone}00000`.slice(0, 10);
+  const safeNotes = clampString(input.notes, 1000);
+  const safeSource = clampString(input.sourcePage || '/list-your-business', 200);
+
+  let savedToFirestore = false;
+  const regPath = `businessRegistrations/${registrationId}`;
+
+  try {
+    await setDoc(doc(db, 'businessRegistrations', registrationId), {
+      registrationId,
+      businessName: safeBusinessName,
+      category: safeCategory,
+      district: safeDistrict,
+      city: safeCity,
+      contactName: safeContactName,
+      contactPhone: safeContactPhone,
+      planTier: input.planTier,
+      billingCycle: input.billingCycle,
+      offerDiscount: Boolean(input.offerDiscount),
+      discountPercent,
+      notes: safeNotes,
+      sourcePage: safeSource,
+      status: 'pending',
+      createdAt: serverTimestamp(),
+    });
+    savedToFirestore = true;
+  } catch (error) {
+    reportErrorSafely(error, OperationType.CREATE, regPath);
+  }
+
+  let emailSent = false;
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+
+    const response = await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(WEBSITE_OWNER_EMAIL)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          _subject: `[Bhatkanti Express Business Registration #${registrationId}] ${safeBusinessName} (${input.districtLabel})`,
+          _template: 'table',
+          _captcha: 'false',
+          'Registration ID': registrationId,
+          Status: 'Pending Approval (Not yet live)',
+          'Business Name': safeBusinessName,
+          Category: safeCategory,
+          District: input.districtLabel,
+          'City / Area': safeCity,
+          'Contact Person': safeContactName,
+          'Phone / WhatsApp': safeContactPhone,
+          'Selected Plan': SUBSCRIPTION_TIER_LABELS[input.planTier].en,
+          'Billing Cycle': formatBillingCycleForEmail(input.billingCycle),
+          'Free Pilot Eligibility': input.freePilotAvailableAtSubmission
+            ? 'Free Pilot Open at Submission (First 20 Approved - 3 Months Free)'
+            : 'Regular Paid Package',
+          'Optional Customer Discount': input.offerDiscount
+            ? `Opted In (${discountPercent}% optional referral discount)`
+            : 'Not opted in',
+          Notes: safeNotes || 'None',
+          'Source Page': safeSource,
+        }),
+      },
+    );
+
+    window.clearTimeout(timeoutId);
+    emailSent = response.ok;
+  } catch {
+    emailSent = false;
+  }
+
+  return { registrationId, savedToFirestore, emailSent };
+}
+
+/**
+ * Admin-only query fetching recent pending business registration requests
+ * (requires verified sign-in as amolkate108@gmail.com).
+ */
+export async function fetchRecentBusinessRegistrations(
+  maxRows = 50,
+): Promise<StoredBusinessRegistration[]> {
+  const q = query(
+    collection(db, 'businessRegistrations'),
+    orderBy('createdAt', 'desc'),
+    limit(maxRows),
+  );
+  const snap = await getDocs(q);
+
+  return snap.docs.map((docSnap) => {
+    const d = docSnap.data();
+    const ts = d.createdAt as Timestamp | undefined;
+    let createdAtLabel = '—';
+    if (ts && typeof ts.toDate === 'function') {
+      createdAtLabel = ts.toDate().toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    return {
+      registrationId: String(d.registrationId || docSnap.id),
+      businessName: String(d.businessName || ''),
+      category: String(d.category || ''),
+      district: String(d.district || ''),
+      city: String(d.city || ''),
+      contactName: String(d.contactName || ''),
+      contactPhone: String(d.contactPhone || ''),
+      planTier: (d.planTier as SubscriptionTier) || 'basic',
+      billingCycle: (d.billingCycle as RegistrationBillingCycle) || 'six_months',
+      offerDiscount: Boolean(d.offerDiscount),
+      discountPercent: typeof d.discountPercent === 'number' ? d.discountPercent : 0,
+      notes: String(d.notes || ''),
+      sourcePage: String(d.sourcePage || ''),
+      status: String(d.status || 'pending'),
+      createdAtLabel,
+    };
+  });
 }

@@ -46,6 +46,7 @@ import {
 } from './seo/routeMeta';
 import { applySEO } from './utils/seo';
 import { buildBusinessSharePayload } from './utils/shareMeta';
+import { recordWebsitePageView } from './utils/visitors';
 
 export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() => {
@@ -698,11 +699,12 @@ export default function App() {
       robots: isNotFound ? 'noindex, follow' : undefined,
       omitHreflang: isNotFound,
     });
-    trackPageView(
-      canonicalPathOverride || `/${lang}${subpath === '/' ? '/' : subpath}`,
-      lang,
-      title,
-    );
+    const resolvedTrackPath =
+      canonicalPathOverride || `/${lang}${subpath === '/' ? '/' : subpath}`;
+    trackPageView(resolvedTrackPath, lang, title);
+    if (!isNotFound && segments[0] !== 'owner-enquiries') {
+      recordWebsitePageView(resolvedTrackPath);
+    }
   }, [lang, subpath, segments, t]);
 
   const renderPage = () => {

@@ -951,11 +951,90 @@ export const SUBSCRIPTION_TIER_LABELS = {
   },
 } as const;
 
+export const FREE_PILOT_MAX_SLOTS = 20;
+export const FREE_PILOT_DURATION_MONTHS = 3;
+
+const PLACEHOLDER_PHONE_DIGITS = new Set([
+  '9800000000',
+  '0000000000',
+  '9822010001',
+  '9822010002',
+  '9822010003',
+  '9822010004',
+  '9822010005',
+  '9822010006',
+  '9822010007',
+  '9822010008',
+]);
+
+function normalizeIndianPhoneDigits(raw?: string): string | null {
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length < 10) return null;
+  const last10 = digits.slice(-10);
+  if (PLACEHOLDER_PHONE_DIGITS.has(last10)) return null;
+  return last10;
+}
+
+export interface ApprovedBusinessStats {
+  totalApprovedBusinesses: number;
+  freePilotUsed: number;
+  remainingFreeSlots: number;
+  isFreePilotOpen: boolean;
+}
+
+/**
+ * Counts only approved and live (non-demo) business listings from the active
+ * JSON/merged dataset, deduplicating by slug, id, and business phone number so
+ * pending, rejected, deleted, demo, or duplicate registrations never inflate
+ * the registered counter or consume multiple Free Pilot slots.
+ */
+export function getApprovedBusinessStats(
+  businesses: BusinessListing[] = DEMO_BUSINESSES,
+): ApprovedBusinessStats {
+  const seenSlugs = new Set<string>();
+  const seenIds = new Set<string>();
+  const seenPhones = new Set<string>();
+  let totalApprovedBusinesses = 0;
+
+  for (const biz of businesses) {
+    if (!biz || biz.isDemo === true) continue;
+    const status = biz.approvalStatus ?? 'approved';
+    if (status !== 'approved') continue;
+
+    const normalizedSlug = (biz.slug || '').trim().toLowerCase();
+    const normalizedId = (biz.id || '').trim().toLowerCase();
+    const normalizedPhone =
+      normalizeIndianPhoneDigits(biz.contactDisplay?.whatsappNumber) ||
+      normalizeIndianPhoneDigits(biz.contactDisplay?.phonePlaceholder);
+
+    if (normalizedSlug && seenSlugs.has(normalizedSlug)) continue;
+    if (normalizedId && seenIds.has(normalizedId)) continue;
+    if (normalizedPhone && seenPhones.has(normalizedPhone)) continue;
+
+    if (normalizedSlug) seenSlugs.add(normalizedSlug);
+    if (normalizedId) seenIds.add(normalizedId);
+    if (normalizedPhone) seenPhones.add(normalizedPhone);
+    totalApprovedBusinesses += 1;
+  }
+
+  const freePilotUsed = Math.min(FREE_PILOT_MAX_SLOTS, totalApprovedBusinesses);
+  const remainingFreeSlots = Math.max(0, FREE_PILOT_MAX_SLOTS - freePilotUsed);
+
+  return {
+    totalApprovedBusinesses,
+    freePilotUsed,
+    remainingFreeSlots,
+    isFreePilotOpen: remainingFreeSlots > 0,
+  };
+}
+
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'basic',
     name: { mr: 'बेसिक पॅकेज (Basic)', hi: 'बेसिक पैकेज (Basic)', en: 'Basic Package' },
     monthlyPriceInr: '₹499',
+    sixMonthPriceInr: '₹2,499',
     yearlyPriceInr: '₹4,990',
     summary: {
       mr: 'लहान होमस्टे, स्थानिक टॅक्सी आणि भोजनालयांसाठी मूलभूत ऑनलाइन ओळख.',
@@ -977,6 +1056,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     id: 'standard',
     name: { mr: 'स्टँडर्ड / मीडियम पॅकेज', hi: 'स्टैंडर्ड / मीडियम पैकेज', en: 'Standard (Medium) Package' },
     monthlyPriceInr: '₹999',
+    sixMonthPriceInr: '₹4,999',
     yearlyPriceInr: '₹9,990',
     recommended: true,
     summary: {
@@ -999,8 +1079,9 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'premium',
     name: { mr: 'प्रीमियम पॅकेज (Premium)', hi: 'प्रीमियम पैकेज (Premium)', en: 'Premium Package' },
-    monthlyPriceInr: '₹1,999',
-    yearlyPriceInr: '₹19,990',
+    monthlyPriceInr: '₹1,499',
+    sixMonthPriceInr: '₹7,499',
+    yearlyPriceInr: '₹14,990',
     summary: {
       mr: 'अत्याधुनिक प्रोफाइल, इंस्टाग्राम रील, सर्व सुविधा तपशील आणि सर्वोच्च प्राधान्य.',
       hi: 'उन्नत प्रोफाइल, इंस्टाग्राम रील, पूर्ण सुविधा विवरण और सर्वोच्च प्राथमिकता।',

@@ -12,6 +12,19 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= maxLen && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidVisitorId(id) {
+      return id is string && id.size() >= 18 && id.size() <= 64 && id.matches('^v_[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAllowedVisitStatId(statId) {
+      return statId == 'total_visits'
+        || statId.matches('^monthly_[0-9]{4}_(0[1-9]|1[0-2])$');
+    }
+
+    function isAllowedSiteStatId(statId) {
+      return isAllowedVisitStatId(statId) || statId == 'unique_visitors';
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -31,17 +44,40 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // Validation Blueprint: SiteStat (non-PII aggregate website traffic counter)
-    function isValidSiteStat(data, statId) {
+    // Validation Blueprint: SiteStat for total_visits and monthly_YYYY_MM
+    function isValidVisitSiteStat(data, statId) {
       return data.keys().hasAll(['statId', 'views', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['statId', 'views', 'createdAt', 'updatedAt'])
-        && isValidId(data.statId, 64)
+        && isAllowedVisitStatId(data.statId)
         && data.statId == statId
         && data.views is int
         && data.views >= 1
         && data.views <= 1000000000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SiteStat for unique_visitors (atomically bound to new siteVisitors marker)
+    function isValidUniqueVisitorSiteStat(data, statId) {
+      return data.keys().hasAll(['statId', 'views', 'lastVisitorId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['statId', 'views', 'lastVisitorId', 'createdAt', 'updatedAt'])
+        && statId == 'unique_visitors'
+        && data.statId == 'unique_visitors'
+        && isValidVisitorId(data.lastVisitorId)
+        && data.views is int
+        && data.views >= 1
+        && data.views <= 1000000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SiteVisitor (anonymous non-PII lifetime deduplication marker)
+    function isValidSiteVisitor(data, visitorId) {
+      return data.keys().hasAll(['visitorId', 'createdAt'])
+        && data.keys().hasOnly(['visitorId', 'createdAt'])
+        && isValidVisitorId(data.visitorId)
+        && data.visitorId == visitorId
+        && data.createdAt is timestamp;
     }
 
     // Validation Blueprint: BusinessStat (non-PII aggregate per-business traffic counter)
@@ -133,25 +169,118 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
-    // Website Monthly & Overall Traffic Counters
+    // Validation Blueprint: BusinessRegistration (PII-isolated business onboarding request)
+    function isValidBusinessRegistration(data, registrationId) {
+      return data.keys().hasAll([
+          'registrationId',
+          'businessName',
+          'category',
+          'district',
+          'city',
+          'contactName',
+          'contactPhone',
+          'planTier',
+          'billingCycle',
+          'offerDiscount',
+          'discountPercent',
+          'notes',
+          'sourcePage',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'registrationId',
+          'businessName',
+          'category',
+          'district',
+          'city',
+          'contactName',
+          'contactPhone',
+          'planTier',
+          'billingCycle',
+          'offerDiscount',
+          'discountPercent',
+          'notes',
+          'sourcePage',
+          'status',
+          'createdAt'
+        ])
+        && isValidId(data.registrationId, 64)
+        && data.registrationId == registrationId
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 160
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.district is string && data.district.size() >= 1 && data.district.size() <= 64
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 120
+        && data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 120
+        && data.contactPhone is string && data.contactPhone.size() >= 5 && data.contactPhone.size() <= 30
+        && data.planTier is string && data.planTier in ['basic', 'standard', 'premium']
+        && data.billingCycle is string && data.billingCycle in ['monthly', 'six_months', 'yearly']
+        && data.offerDiscount is bool
+        && data.discountPercent is int
+        && (
+          (data.offerDiscount == false && data.discountPercent == 0)
+          || (data.offerDiscount == true && isValidTierDiscount(data.planTier, data.discountPercent))
+        )
+        && data.notes is string && data.notes.size() <= 1000
+        && data.sourcePage is string && data.sourcePage.size() >= 1 && data.sourcePage.size() <= 200
+        && data.status == 'pending'
+        && data.createdAt is timestamp;
+    }
+
+    // Website Monthly, Overall & Unique Visitor Traffic Counters
     match /siteStats/{statId} {
-      allow get: if isValidId(statId, 64);
+      allow get: if isAllowedSiteStatId(statId);
       allow list: if false;
 
-      allow create: if isValidId(statId, 64)
-        && isValidSiteStat(incoming(), statId)
-        && incoming().views == 1
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+      allow create: if (
+          isAllowedVisitStatId(statId)
+          && isValidVisitSiteStat(incoming(), statId)
+          && incoming().views == 1
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+        ) || (
+          statId == 'unique_visitors'
+          && isValidUniqueVisitorSiteStat(incoming(), statId)
+          && incoming().views == 1
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && !exists(/databases/$(database)/documents/siteVisitors/$(incoming().lastVisitorId))
+          && existsAfter(/databases/$(database)/documents/siteVisitors/$(incoming().lastVisitorId))
+        );
 
-      allow update: if isValidId(statId, 64)
-        && isValidSiteStat(incoming(), statId)
-        && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
-        && incoming().statId == existing().statId
-        && incoming().createdAt == existing().createdAt
-        && incoming().views == existing().views + 1
-        && incoming().updatedAt == request.time;
+      allow update: if (
+          isAllowedVisitStatId(statId)
+          && isValidVisitSiteStat(incoming(), statId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+          && incoming().statId == existing().statId
+          && incoming().createdAt == existing().createdAt
+          && incoming().views == existing().views + 1
+          && incoming().updatedAt == request.time
+        ) || (
+          statId == 'unique_visitors'
+          && isValidUniqueVisitorSiteStat(incoming(), statId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'lastVisitorId', 'updatedAt'])
+          && incoming().statId == existing().statId
+          && incoming().createdAt == existing().createdAt
+          && incoming().views == existing().views + 1
+          && incoming().updatedAt == request.time
+          && !exists(/databases/$(database)/documents/siteVisitors/$(incoming().lastVisitorId))
+          && existsAfter(/databases/$(database)/documents/siteVisitors/$(incoming().lastVisitorId))
+        );
 
+      allow delete: if false;
+    }
+
+    // Anonymous Lifetime Unique Visitor Markers (Write-once deduplication; zero PII)
+    match /siteVisitors/{visitorId} {
+      allow get: if isValidVisitorId(visitorId);
+      allow list: if false;
+
+      allow create: if isValidVisitorId(visitorId)
+        && isValidSiteVisitor(incoming(), visitorId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
       allow delete: if false;
     }
 
@@ -217,6 +346,19 @@ service cloud.firestore {
 
       allow create: if isValidId(enquiryId, 64)
         && isValidBusinessEnquiry(incoming(), enquiryId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Private Business Registration Requests (Write-once pending for applicants, Admin-only Read)
+    match /businessRegistrations/{registrationId} {
+      allow get: if isAdmin() && isValidId(registrationId, 64);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(registrationId, 64)
+        && isValidBusinessRegistration(incoming(), registrationId)
         && incoming().createdAt == request.time;
 
       allow update: if false;

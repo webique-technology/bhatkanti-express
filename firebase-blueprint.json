@@ -2,19 +2,26 @@
   "entities": {
     "SiteStat": {
       "title": "SiteStat",
-      "description": "Public aggregate website traffic counter document (monthly or all-time visits) with no PII.",
+      "description": "Public aggregate website traffic counter document (monthly visits, all-time total visits, or lifetime unique visitors) with no PII.",
       "type": "object",
       "properties": {
         "statId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 64,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Identifier matching the document ID (e.g., monthly_2026_12 or total_visits)."
+          "pattern": "^(total_visits|unique_visitors|monthly_[0-9]{4}_(0[1-9]|1[0-2]))$",
+          "description": "Identifier matching the document ID (monthly_YYYY_MM, total_visits, or unique_visitors)."
         },
         "views": {
           "type": "integer",
-          "description": "Total recorded visits for this counter, incremented strictly by +1 per visit."
+          "description": "Total recorded visits or unique visitors for this counter, incremented strictly by +1."
+        },
+        "lastVisitorId": {
+          "type": "string",
+          "minLength": 18,
+          "maxLength": 64,
+          "pattern": "^v_[a-zA-Z0-9_\\-]+$",
+          "description": "Required only on unique_visitors to bind each +1 increment atomically to a newly created siteVisitors/{visitorId} deduplication marker."
         },
         "createdAt": {
           "type": "string",
@@ -28,6 +35,26 @@
         }
       },
       "required": ["statId", "views", "createdAt", "updatedAt"]
+    },
+    "SiteVisitor": {
+      "title": "SiteVisitor",
+      "description": "Anonymous lifetime deduplication marker for unique website visitors (contains no PII).",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "minLength": 18,
+          "maxLength": 64,
+          "pattern": "^v_[a-zA-Z0-9_\\-]+$",
+          "description": "Persistent random anonymous browser/device identifier matching the document ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when this anonymous visitor was first counted."
+        }
+      },
+      "required": ["visitorId", "createdAt"]
     },
     "BusinessStat": {
       "title": "BusinessStat",
@@ -195,6 +222,112 @@
         "channels",
         "createdAt"
       ]
+    },
+    "BusinessRegistration": {
+      "title": "BusinessRegistration",
+      "description": "Private business onboarding/registration request submitted on List Your Business; write-once (pending) for applicants, readable exclusively by verified website owner admin.",
+      "type": "object",
+      "properties": {
+        "registrationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique registration request identifier matching the document ID."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Applicant business name."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Selected travel business category."
+        },
+        "district": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Maharashtra district ID."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "City, taluka, or town name."
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Business owner or contact person name."
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "description": "Applicant phone or WhatsApp number."
+        },
+        "planTier": {
+          "type": "string",
+          "enum": ["basic", "standard", "premium"],
+          "description": "Selected listing package tier."
+        },
+        "billingCycle": {
+          "type": "string",
+          "enum": ["monthly", "six_months", "yearly"],
+          "description": "Selected billing period."
+        },
+        "offerDiscount": {
+          "type": "boolean",
+          "description": "Whether the business opted into the optional plan-linked customer referral discount."
+        },
+        "discountPercent": {
+          "type": "integer",
+          "description": "Optional referral discount percentage (0 if not opted in; otherwise 2 for Basic, 3 for Standard, 4 for Premium)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional notes shared by the applicant."
+        },
+        "sourcePage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Website path from which the registration request was submitted."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending"],
+          "description": "Initial approval status; strictly pending until manually verified and published."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the registration request was submitted."
+        }
+      },
+      "required": [
+        "registrationId",
+        "businessName",
+        "category",
+        "district",
+        "city",
+        "contactName",
+        "contactPhone",
+        "planTier",
+        "billingCycle",
+        "offerDiscount",
+        "discountPercent",
+        "notes",
+        "sourcePage",
+        "status",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -202,7 +335,13 @@
       "schema": {
         "$ref": "#/entities/SiteStat"
       },
-      "description": "Monthly and overall dynamic website traffic counters."
+      "description": "Monthly, all-time total, and unique visitor website traffic counters."
+    },
+    "/siteVisitors/{visitorId}": {
+      "schema": {
+        "$ref": "#/entities/SiteVisitor"
+      },
+      "description": "Immutable anonymous lifetime visitor markers used for Firestore deduplication of unique website visitors."
     },
     "/businessStats/{businessSlug}": {
       "schema": {
@@ -221,6 +360,12 @@
         "$ref": "#/entities/BusinessEnquiry"
       },
       "description": "Private customer enquiries created by visitors and readable exclusively by the verified website owner admin."
+    },
+    "/businessRegistrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/BusinessRegistration"
+      },
+      "description": "Private business onboarding requests created on List Your Business (pending only) and readable exclusively by the verified website owner admin."
     }
   }
 }

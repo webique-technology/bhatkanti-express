@@ -233,9 +233,28 @@ function normalizeBlog(raw: Record<string, unknown>, existing?: BlogArticle): Bl
   };
 }
 
+function resolveBusinessApprovalStatus(
+  raw: Record<string, unknown>,
+  existing?: BusinessListing,
+): BusinessListing['approvalStatus'] {
+  const candidate = raw.approvalStatus ?? raw.status;
+  if (
+    candidate === 'approved' ||
+    candidate === 'pending' ||
+    candidate === 'rejected' ||
+    candidate === 'deleted'
+  ) {
+    return candidate;
+  }
+  return existing?.approvalStatus ?? 'approved';
+}
+
 function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessListing): BusinessListing | null {
   const slug = typeof raw.slug === 'string' ? raw.slug.trim() : '';
   if (!SAFE_SLUG_RE.test(slug)) return null;
+
+  const approvalStatus = resolveBusinessApprovalStatus(raw, existing);
+  if (approvalStatus !== 'approved') return null;
 
   const name = normalizeLocalized(raw.name, existing?.name);
   if (!name.en && !name.mr && !name.hi) return null;
@@ -247,7 +266,18 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
     ...(existing || {}),
     id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : existing?.id || `biz-${slug}`,
     slug,
-    isDemo: true,
+    isDemo: typeof raw.isDemo === 'boolean' ? raw.isDemo : existing?.isDemo ?? false,
+    approvalStatus: 'approved',
+    ...(typeof raw.isFreePilot === 'boolean'
+      ? { isFreePilot: raw.isFreePilot }
+      : existing?.isFreePilot !== undefined
+        ? { isFreePilot: existing.isFreePilot }
+        : {}),
+    ...(typeof raw.registeredAt === 'string' && raw.registeredAt.trim()
+      ? { registeredAt: raw.registeredAt.trim() }
+      : existing?.registeredAt
+        ? { registeredAt: existing.registeredAt }
+        : {}),
     domain,
     subCategory: (typeof raw.subCategory === 'string'
       ? raw.subCategory
@@ -410,7 +440,13 @@ function mergeCollectionBySlug<T extends { slug: string }>(
     const rawSlug = typeof rawEntry.slug === 'string' ? rawEntry.slug.trim() : '';
     if (!rawSlug || !SAFE_SLUG_RE.test(rawSlug)) continue;
 
-    if (rawEntry.deleted === true) {
+    const rawStatus = rawEntry.approvalStatus ?? rawEntry.status;
+    if (
+      rawEntry.deleted === true ||
+      rawStatus === 'deleted' ||
+      rawStatus === 'pending' ||
+      rawStatus === 'rejected'
+    ) {
       if (bySlug.delete(rawSlug)) {
         changed = true;
       }
