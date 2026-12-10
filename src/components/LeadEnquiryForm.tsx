@@ -6,6 +6,7 @@ import {
   Mail,
   MessageSquare,
 } from 'lucide-react';
+import { isAdventureBusiness, isDiningBusiness, isStayBusiness, isTravelBusiness } from '../data/businesses';
 import { UI } from '../data/i18n';
 import type { BusinessListing, Language, LeadEnquiry, SubscriptionTier } from '../types/content';
 import { getUtmSource, trackLeadEnquiry } from '../utils/analytics';
@@ -22,6 +23,7 @@ interface LeadEnquiryFormProps {
   sourcePage: string;
   preselectedRoom?: string;
   preselectedVehicle?: string;
+  preselectedActivity?: string;
 }
 
 const LABELS = {
@@ -50,6 +52,10 @@ const LABELS = {
     vehiclePref: 'पसंतीचे वाहन',
     anyVehicle: 'कोणतेही योग्य वाहन',
     passengers: 'प्रवासी',
+    activityDate: 'पसंतीची तारीख',
+    activityPref: 'पसंतीचा अनुभव / अ‍ॅक्टिव्हिटी',
+    anyActivity: 'कोणतीही उपलब्ध अ‍ॅक्टिव्हिटी',
+    participants: 'एकूण सहभागी',
     submitBtn: 'चौकशी पाठवा (ईमेल + व्हॉट्सॲप)',
     submittingBtn: 'पाठवत आहे...',
     dispatchReadyTitle: 'चौकशी यशस्वीरित्या पाठवली!',
@@ -88,6 +94,10 @@ const LABELS = {
     vehiclePref: 'पसंदीदा वाहन',
     anyVehicle: 'कोई भी उपयुक्त वाहन',
     passengers: 'यात्री',
+    activityDate: 'पसंदीदा तिथि',
+    activityPref: 'पसंदीदा गतिविधि / अनुभव',
+    anyActivity: 'कोई भी उपलब्ध गतिविधि',
+    participants: 'कुल प्रतिभागी',
     submitBtn: 'पूछताछ भेजें (ईमेल + व्हाट्सऐप)',
     submittingBtn: 'भेजा जा रहा है...',
     dispatchReadyTitle: 'पूछताछ सफलतापूर्वक भेज दी गई!',
@@ -126,6 +136,10 @@ const LABELS = {
     vehiclePref: 'Preferred Vehicle',
     anyVehicle: 'Any Suitable Vehicle',
     passengers: 'Passengers',
+    activityDate: 'Preferred Date',
+    activityPref: 'Preferred Activity',
+    anyActivity: 'Any Available Activity',
+    participants: 'Participants',
     submitBtn: 'Send Enquiry',
     submittingBtn: 'Sending...',
     dispatchReadyTitle: 'Enquiry Sent',
@@ -142,7 +156,7 @@ const LABELS = {
 };
 
 const INPUT_CLASS =
-  'w-full px-3 py-2 text-sm bg-white border border-paper-200 rounded-lg text-ink-900 placeholder:text-ink-500/70 focus:border-sahyadri-800 focus:outline-none transition-colors';
+  'w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm bg-white border border-paper-200 rounded-lg text-ink-900 placeholder:text-ink-500/70 focus:border-sahyadri-800 focus:outline-none transition-colors';
 
 export function LeadEnquiryForm({
   lang,
@@ -150,15 +164,17 @@ export function LeadEnquiryForm({
   sourcePage,
   preselectedRoom,
   preselectedVehicle,
+  preselectedActivity,
 }: LeadEnquiryFormProps) {
   const t = UI[lang].directory;
   const L = LABELS[lang];
   const tier: SubscriptionTier = business.planTier;
   const isMediumEnabled = tier === 'standard' || tier === 'premium';
   const isAdvancedEnabled = tier === 'premium';
-  const isRestaurant = business.subCategory === 'restaurant';
-  const isStay = business.domain === 'stay' && !isRestaurant;
-  const isTravel = business.domain === 'travel';
+  const isDining = isDiningBusiness(business);
+  const isAdventure = isAdventureBusiness(business);
+  const isStay = isStayBusiness(business);
+  const isTravel = isTravelBusiness(business);
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -169,9 +185,9 @@ export function LeadEnquiryForm({
   const [checkInDate, setCheckInDate] = useState('');
   const [checkOutDate, setCheckOutDate] = useState('');
   const [roomPreference, setRoomPreference] = useState(preselectedRoom || '');
-  const [adults, setAdults] = useState(isRestaurant ? 4 : 2);
+  const [adults, setAdults] = useState(isDining ? 4 : 2);
   const [children, setChildren] = useState(0);
-  const [mealPreference, setMealPreference] = useState(isRestaurant ? L.diningSlots[1] : L.mealOptions[1]);
+  const [mealPreference, setMealPreference] = useState(isDining ? L.diningSlots[1] : L.mealOptions[1]);
 
   const [pickupLocation, setPickupLocation] = useState('');
   const [dropOrRoute, setDropOrRoute] = useState('');
@@ -180,6 +196,10 @@ export function LeadEnquiryForm({
   const [tripType, setTripType] = useState(L.tripTypeOptions[0]);
   const [vehiclePreference, setVehiclePreference] = useState(preselectedVehicle || '');
   const [passengers, setPassengers] = useState(4);
+
+  const [activityPreference, setActivityPreference] = useState(preselectedActivity || '');
+  const [adventureDate, setAdventureDate] = useState('');
+  const [participants, setParticipants] = useState(4);
 
   const [submittedLead, setSubmittedLead] = useState<LeadEnquiry | null>(null);
   const [dispatchLinks, setDispatchLinks] = useState<DispatchLinksResult | null>(null);
@@ -194,6 +214,10 @@ export function LeadEnquiryForm({
   useEffect(() => {
     if (preselectedVehicle) setVehiclePreference(preselectedVehicle);
   }, [preselectedVehicle]);
+
+  useEffect(() => {
+    if (preselectedActivity) setActivityPreference(preselectedActivity);
+  }, [preselectedActivity]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,10 +237,14 @@ export function LeadEnquiryForm({
       if (isAdvancedEnabled) {
         detailsLines.push(`Meal Plan: ${mealPreference}`);
       }
-    } else if (isMediumEnabled && isRestaurant) {
+    } else if (isMediumEnabled && isDining) {
       if (checkInDate) detailsLines.push(`Visit Date: ${checkInDate}`);
       detailsLines.push(`Guests: ${adults}`);
       if (isAdvancedEnabled) detailsLines.push(`Dining Slot: ${mealPreference}`);
+    } else if (isMediumEnabled && isAdventure) {
+      if (adventureDate) detailsLines.push(`Preferred Date: ${adventureDate}`);
+      if (activityPreference) detailsLines.push(`Preferred Activity: ${activityPreference}`);
+      detailsLines.push(`Participants: ${participants}`);
     } else if (isMediumEnabled && isTravel) {
       if (travelDate) detailsLines.push(`Travel Date: ${travelDate}`);
       if (pickupLocation.trim() || dropOrRoute.trim()) {
@@ -239,13 +267,13 @@ export function LeadEnquiryForm({
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       customerEmail: customerEmail.trim(),
-      preferredMonth: preferredMonth.trim() || (checkInDate || travelDate || 'Flexible'),
+      preferredMonth: preferredMonth.trim() || (checkInDate || travelDate || adventureDate || 'Flexible'),
       message: message.trim(),
       enquiryDate: new Date().toISOString().slice(0, 10),
       sourcePage,
       utmSource,
       status: 'new_demo_recorded',
-      ...(isMediumEnabled && (isStay || isRestaurant)
+      ...(isMediumEnabled && (isStay || isDining)
         ? {
             stayDetails: {
               checkInDate: checkInDate || undefined,
@@ -267,6 +295,15 @@ export function LeadEnquiryForm({
               tripType: isAdvancedEnabled ? tripType : undefined,
               vehiclePreference: vehiclePreference || L.anyVehicle,
               passengers: String(passengers),
+            },
+          }
+        : {}),
+      ...(isMediumEnabled && isAdventure
+        ? {
+            adventureDetails: {
+              activityPreference: activityPreference || L.anyActivity,
+              preferredDate: adventureDate || undefined,
+              participants: String(participants),
             },
           }
         : {}),
@@ -492,10 +529,20 @@ export function LeadEnquiryForm({
               className={INPUT_CLASS}
             />
           </label>
+        ) : isAdventure ? (
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-ink-700">{L.activityDate}</span>
+            <input
+              type="date"
+              value={adventureDate}
+              onChange={(e) => setAdventureDate(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </label>
         ) : (
           <label className="block space-y-1">
             <span className="text-xs font-medium text-ink-700">
-              {isRestaurant ? L.visitDate : L.checkIn}
+              {isDining ? L.visitDate : L.checkIn}
             </span>
             <input
               type="date"
@@ -584,8 +631,8 @@ export function LeadEnquiryForm({
         </div>
       )}
 
-      {/* Restaurant Fields */}
-      {isMediumEnabled && isRestaurant && (
+      {/* Restaurants & Cafes Fields */}
+      {isMediumEnabled && isDining && (
         <div className="pt-3 border-t border-paper-200 grid grid-cols-2 gap-3">
           <label className="block space-y-1">
             <span className="text-xs font-medium text-ink-700">{L.guests}</span>
@@ -614,6 +661,43 @@ export function LeadEnquiryForm({
               </select>
             </label>
           )}
+        </div>
+      )}
+
+      {/* Adventure & Experiences Fields */}
+      {isMediumEnabled && isAdventure && (
+        <div className="pt-3 border-t border-paper-200 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-ink-700">{L.participants}</span>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={participants}
+                onChange={(e) => setParticipants(Math.max(1, Number(e.target.value) || 1))}
+                className={`${INPUT_CLASS} tabular-nums`}
+              />
+            </label>
+
+            {business.activityTypes && business.activityTypes.length > 0 && (
+              <label className="block space-y-1">
+                <span className="text-xs font-medium text-ink-700">{L.activityPref}</span>
+                <select
+                  value={activityPreference}
+                  onChange={(e) => setActivityPreference(e.target.value)}
+                  className={INPUT_CLASS}
+                >
+                  <option value="">{L.anyActivity}</option>
+                  {business.activityTypes.map((act, idx) => (
+                    <option key={idx} value={act[lang]}>
+                      {act[lang]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
         </div>
       )}
 

@@ -13,16 +13,19 @@ import {
   Plane,
   ShieldCheck,
   Sparkles,
+  Tent,
   Train,
+  Utensils,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DestinationReelsSection } from '../components/DestinationReelsSection';
 import { LocationMapCard } from '../components/LocationMapCard';
 import { PhotoGallery } from '../components/PhotoGallery';
+import { RecommendedPremiumStrip } from '../components/RecommendedPremiumStrip';
 import { SectionWave } from '../components/SectionWaves';
 import { ShareBar } from '../components/ShareBar';
 import { BLOG_ARTICLES } from '../data/blogs';
-import { getReelsForDestination } from '../data/businesses';
+import { DEMO_BUSINESSES, getReelsForDestination } from '../data/businesses';
 import { DESTINATIONS } from '../data/destinations';
 import { UI } from '../data/i18n';
 import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
@@ -30,6 +33,7 @@ import { CATEGORIES, REGIONS } from '../data/regionsAndCategories';
 import type { Destination, DestinationLayoutType, Language } from '../types/content';
 import {
   buildDestinationBusinessUrl,
+  getRecommendedPremiumNearPlace,
   getTalukaDisplayLabel,
   resolveDestinationLocationContext,
 } from '../utils/localBusinessPriority';
@@ -157,17 +161,35 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
   const placeLabel =
     getTalukaDisplayLabel(locationCtx.talukaSlug, lang) || destination.district[lang];
   const staysUrl = buildDestinationBusinessUrl('/hotels-resorts', destination);
+  const restaurantsUrl = buildDestinationBusinessUrl('/restaurants-cafes', destination);
   const travelUrl = buildDestinationBusinessUrl('/travel-services', destination);
+  const adventureUrl = buildDestinationBusinessUrl('/adventure-experiences', destination);
+
+  const recommendedPremiumNear = getRecommendedPremiumNearPlace(
+    DEMO_BUSINESSES,
+    {
+      active: true,
+      districtId: locationCtx.districtId,
+      talukaSlug: locationCtx.talukaSlug,
+      destinationSlug: destination.slug,
+      nearbyDestinationSlugs: destination.nearbySlugs,
+    },
+    { limit: 3 },
+  );
 
   const nearbyCtaCopy =
     lang === 'mr'
       ? {
           kicker: 'जवळील स्थानिक व्यवसाय',
-          heading: `${placeLabel} जवळील हॉटेल्स आणि प्रवास सेवा`,
+          heading: `${placeLabel} जवळील हॉटेल्स, रेस्टॉरंट्स, ॲडव्हेंचर आणि प्रवास सेवा`,
           staysTitle: `${placeLabel} मधील हॉटेल्स व निवास`,
-          staysSub: 'हॉटेल्स · होमस्टे · रेस्टॉरंट्स',
+          staysSub: 'हॉटेल्स · रिसॉर्ट्स · होमस्टे',
+          restTitle: `${placeLabel} मधील रेस्टॉरंट्स व कॅफे`,
+          restSub: 'रेस्टॉरंट्स · कॅफे · ढाबे · फॅमिली डायनिंग',
           travelTitle: `${placeLabel} मधील कॅब व ट्रॅव्हल्स`,
           travelSub: 'लोकल टॅक्सी · टूर्स व ट्रॅव्हल्स',
+          adventureTitle: `${placeLabel} मधील ॲडव्हेंचर व अनुभव`,
+          adventureSub: 'कॅम्पिंग · ट्रेकिंग · वॉटर स्पोर्ट्स · ग्लाम्पिंग',
           stickyStays: `${placeLabel} हॉटेल्स`,
           stickyTravel: `${placeLabel} ट्रॅव्हल्स`,
           shareHeading: 'ही माहिती शेअर करा',
@@ -175,22 +197,30 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
       : lang === 'hi'
         ? {
             kicker: 'नजदीकी स्थानीय व्यवसाय',
-            heading: `${placeLabel} के नजदीकी होटल और ट्रैवल सेवाएं`,
+            heading: `${placeLabel} के नजदीकी होटल, रेस्तरां, एडवेंचर और ट्रैवल सेवाएं`,
             staysTitle: `${placeLabel} के होटल व स्टे`,
-            staysSub: 'होटल · होमस्टे · रेस्तरां',
+            staysSub: 'होटल · रिसॉर्ट्स · होमस्टे',
+            restTitle: `${placeLabel} के रेस्तरां व कैफ़े`,
+            restSub: 'रेस्तरां · कैफ़े · ढाबे · फैमिली डाइनिंग',
             travelTitle: `${placeLabel} के कैब व ट्रैवल्स`,
             travelSub: 'लोकल टैक्सी · टूर्स व ट्रैवल्स',
+            adventureTitle: `${placeLabel} के एडवेंचर व अनुभव`,
+            adventureSub: 'कैंपिंग · ट्रेकिंग · वाटर स्पोर्ट्स · ग्लैंपिंग',
             stickyStays: `${placeLabel} होटल`,
             stickyTravel: `${placeLabel} ट्रैवल्स`,
             shareHeading: 'यह जानकारी शेयर करें',
           }
         : {
             kicker: 'Nearby Local Businesses',
-            heading: `Hotels & Travel Near ${placeLabel}`,
+            heading: `Hotels, Dining, Adventure & Travel Near ${placeLabel}`,
             staysTitle: `Hotels & Stays in ${placeLabel}`,
-            staysSub: 'Hotels · Homestays · Restaurants',
+            staysSub: 'Hotels · Resorts · Homestays',
+            restTitle: `Restaurants & Cafes Near ${placeLabel}`,
+            restSub: 'Restaurants · Cafes · Dhabas · Family Dining',
             travelTitle: `Cabs & Travels in ${placeLabel}`,
             travelSub: 'Local Taxi · Tours & Cabs',
+            adventureTitle: `Adventure & Experiences Near ${placeLabel}`,
+            adventureSub: 'Camping · Trekking · Water Sports · Glamping',
             stickyStays: `${placeLabel} Hotels`,
             stickyTravel: `${placeLabel} Cabs`,
             shareHeading: 'Share This Destination Guide',
@@ -544,6 +574,30 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
                 </a>
 
                 <a
+                  href={`/${lang}${restaurantsUrl}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(restaurantsUrl);
+                  }}
+                  className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-white hover:bg-terracotta-50 text-ink-900 border border-terracotta-600/30 shadow-xs transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 rounded-lg bg-terracotta-50 text-terracotta-700 flex items-center justify-center shrink-0">
+                      <Utensils className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold leading-snug truncate">
+                        {nearbyCtaCopy.restTitle}
+                      </span>
+                      <span className="block text-[11px] text-ink-600 truncate">
+                        {nearbyCtaCopy.restSub}
+                      </span>
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-terracotta-600 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+
+                <a
                   href={`/${lang}${travelUrl}`}
                   onClick={(e) => {
                     e.preventDefault();
@@ -565,6 +619,30 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
                     </span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-ochre-400 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={`/${lang}${adventureUrl}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(adventureUrl);
+                  }}
+                  className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-white hover:bg-sahyadri-50 text-ink-900 border border-sahyadri-800/30 shadow-xs transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 rounded-lg bg-sahyadri-50 text-sahyadri-800 flex items-center justify-center shrink-0">
+                      <Tent className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold leading-snug truncate">
+                        {nearbyCtaCopy.adventureTitle}
+                      </span>
+                      <span className="block text-[11px] text-ink-600 truncate">
+                        {nearbyCtaCopy.adventureSub}
+                      </span>
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-sahyadri-800 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
               </div>
 
@@ -846,6 +924,15 @@ export function DestinationDetailPage({ lang, slug, onNavigate }: DestinationDet
          ===================================================================== */}
       <section className="py-12 sm:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          {recommendedPremiumNear.length > 0 && (
+            <RecommendedPremiumStrip
+              lang={lang}
+              placeLabel={placeLabel}
+              businesses={recommendedPremiumNear}
+              onNavigate={onNavigate}
+            />
+          )}
+
           {nearby.length > 0 && (
             <div>
               <div className="flex items-end justify-between gap-4 mb-7">

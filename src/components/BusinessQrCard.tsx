@@ -130,7 +130,7 @@ export function BusinessQrCard({
   const origin =
     typeof window !== 'undefined' && window.location.origin
       ? window.location.origin
-      : 'https://bhatkantiexpress.in';
+      : 'https://boreal-sienna-wren-78.hostingersite.com';
 
   const qrTargetUrl = useMemo(
     () => buildBusinessQrUrl(origin, qrLang, business.slug),
@@ -300,11 +300,10 @@ export function BusinessQrCard({
   const handleNativeShare = async () => {
     if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return;
     try {
-      const tracked = `${directShareUrl}${directShareUrl.includes('?') ? '&' : '?'}utm_source=native_share&utm_medium=social_share`;
       await navigator.share({
         title: business.name[lang],
-        text: shareMessage ? shareMessage(tracked) : `${business.name[lang]} — ${business.location[lang]}`,
-        url: tracked,
+        text: shareMessage ? shareMessage(directShareUrl) : `${business.name[lang]} — ${business.location[lang]}`,
+        url: directShareUrl,
       });
       trackShareClick('native_share', `/${business.slug}`);
     } catch {
@@ -313,10 +312,9 @@ export function BusinessQrCard({
   };
 
   const whatsappShareHref = useMemo(() => {
-    const tracked = `${directShareUrl}${directShareUrl.includes('?') ? '&' : '?'}utm_source=whatsapp&utm_medium=social_share`;
     const text = shareMessage
-      ? shareMessage(tracked)
-      : `${business.name[lang]} — ${business.location[lang]}\n${tracked}`;
+      ? shareMessage(directShareUrl)
+      : `${business.name[lang]} — ${business.location[lang]}\n${directShareUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }, [directShareUrl, shareMessage, business.name, business.location, lang]);
 

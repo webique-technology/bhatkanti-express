@@ -17,7 +17,7 @@ const LABELS = {
     subtitle:
       'थेट स्थळावरून टिपलेले लहान व्हिडिओ. इंस्टाग्रामवर पाहण्यासाठी कोणत्याही रीलवर क्लिक करा.',
     watchOnInstagram: 'इंस्टाग्रामवर पहा',
-    followHandle: '@bhatkantiexpress फॉलो करा',
+    followHandle: '@bhatkanti.express फॉलो करा',
     openGuide: 'स्थळ माहिती पहा',
   },
   hi: {
@@ -26,7 +26,7 @@ const LABELS = {
     subtitle:
       'इस स्थान के संक्षिप्त वीडियो और झलकियाँ। इंस्टाग्राम पर देखने के लिए किसी भी रील पर क्लिक करें।',
     watchOnInstagram: 'इंस्टाग्राम पर देखें',
-    followHandle: '@bhatkantiexpress देखें',
+    followHandle: '@bhatkanti.express देखें',
     openGuide: 'स्थल गाइड पढ़ें',
   },
   en: {
@@ -35,7 +35,7 @@ const LABELS = {
     subtitle:
       'Short vertical field clips filmed around this destination. Open directly on Instagram with zero heavy iframe lag.',
     watchOnInstagram: 'Watch on Instagram',
-    followHandle: 'Follow @bhatkantiexpress',
+    followHandle: 'Follow @bhatkanti.express',
     openGuide: 'Open destination guide',
   },
 };
@@ -77,7 +77,7 @@ export function DestinationReelsSection({
         </div>
 
         <a
-          href="https://instagram.com/bhatkantiexpress?utm_source=bhatkanti_web&utm_medium=destination_reels"
+          href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
           target="_blank"
           rel="noopener noreferrer"
           className={`inline-flex items-center gap-2 text-sm font-semibold transition-colors shrink-0 ${
@@ -103,9 +103,7 @@ export function DestinationReelsSection({
         }`}
       >
         {reels.map((reel) => {
-          const externalHref = `${reel.instagramUrl}?utm_source=bhatkanti_web&utm_medium=reel_card&utm_campaign=${encodeURIComponent(
-            reel.utmCampaign
-          )}`;
+          const externalHref = reel.instagramUrl;
 
           return (
             <article

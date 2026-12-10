@@ -686,3 +686,146 @@ export async function fetchRecentBusinessRegistrations(
     };
   });
 }
+
+// =============================================================================
+// CONTACT US MESSAGES (CONTACT PAGE -> FIRESTORE + OWNER EMAIL)
+// =============================================================================
+
+export interface SubmitContactMessageInput {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  sourcePage: string;
+}
+
+export interface SubmitContactMessageResult {
+  messageId: string;
+  savedToFirestore: boolean;
+  emailSent: boolean;
+}
+
+export interface StoredContactMessage {
+  messageId: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  sourcePage: string;
+  createdAtLabel: string;
+}
+
+function generateContactMessageId(): string {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `MSG-${ts}-${rand}`;
+}
+
+/**
+ * Persists a Contact Us message in Firestore (`contactMessages/{messageId}`,
+ * readable only by verified owner `amolkate108@gmail.com`) AND emails it
+ * directly to `amolkate108@gmail.com`.
+ */
+export async function submitContactMessage(
+  input: SubmitContactMessageInput,
+): Promise<SubmitContactMessageResult> {
+  const messageId = generateContactMessageId();
+  const safeName = clampString(input.name, 120) || 'Visitor';
+  const safeEmail = clampString(input.email, 160);
+  const safeTopic = clampString(input.topic, 120) || 'General Enquiry';
+  const safeMessage = clampString(input.message, 2000) || '—';
+  const safeSource = clampString(input.sourcePage || '/contact', 200);
+
+  let savedToFirestore = false;
+  const msgPath = `contactMessages/${messageId}`;
+  try {
+    await setDoc(doc(db, 'contactMessages', messageId), {
+      messageId,
+      name: safeName,
+      email: safeEmail,
+      topic: safeTopic,
+      message: safeMessage,
+      sourcePage: safeSource,
+      createdAt: serverTimestamp(),
+    });
+    savedToFirestore = true;
+  } catch (error) {
+    reportErrorSafely(error, OperationType.CREATE, msgPath);
+  }
+
+  let emailSent = false;
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+
+    const response = await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(WEBSITE_OWNER_EMAIL)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          _subject: `[Bhatkanti Express Contact #${messageId}] ${safeTopic} - ${safeName}`,
+          _template: 'table',
+          _captcha: 'false',
+          ...(safeEmail ? { _replyto: safeEmail } : {}),
+          'Message ID': messageId,
+          'Sender Name': safeName,
+          'Sender Email': safeEmail || 'Not provided',
+          Topic: safeTopic,
+          Message: safeMessage,
+          'Source Page': safeSource,
+        }),
+      },
+    );
+
+    window.clearTimeout(timeoutId);
+    emailSent = response.ok;
+  } catch {
+    emailSent = false;
+  }
+
+  return { messageId, savedToFirestore, emailSent };
+}
+
+/**
+ * Admin-only query fetching recent Contact Us messages
+ * (requires verified sign-in as amolkate108@gmail.com).
+ */
+export async function fetchRecentContactMessages(
+  maxRows = 50,
+): Promise<StoredContactMessage[]> {
+  const q = query(
+    collection(db, 'contactMessages'),
+    orderBy('createdAt', 'desc'),
+    limit(maxRows),
+  );
+  const snap = await getDocs(q);
+
+  return snap.docs.map((docSnap) => {
+    const d = docSnap.data();
+    const ts = d.createdAt as Timestamp | undefined;
+    let createdAtLabel = '—';
+    if (ts && typeof ts.toDate === 'function') {
+      createdAtLabel = ts.toDate().toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    return {
+      messageId: String(d.messageId || docSnap.id),
+      name: String(d.name || ''),
+      email: String(d.email || ''),
+      topic: String(d.topic || ''),
+      message: String(d.message || ''),
+      sourcePage: String(d.sourcePage || ''),
+      createdAtLabel,
+    };
+  });
+}

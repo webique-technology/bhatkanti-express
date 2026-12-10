@@ -17,6 +17,7 @@ import {
   DEMO_BUSINESSES,
   FREE_PILOT_DURATION_MONTHS,
   FREE_PILOT_MAX_SLOTS,
+  INSTAGRAM_STORY_BENEFIT_BY_CYCLE,
   PACKAGE_REFERRAL_DISCOUNT,
   SUBSCRIPTION_PLANS,
   getApprovedBusinessStats,
@@ -25,12 +26,16 @@ import {
 import { UI } from '../data/i18n';
 import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
 import { hydrateClientContentInPlace } from '../seo/contentMerge';
-import type { BusinessListing, DistrictId, Language, SubscriptionTier } from '../types/content';
+import type {
+  BillingCycle,
+  BusinessListing,
+  DistrictId,
+  Language,
+  SubscriptionTier,
+} from '../types/content';
 import { submitBusinessRegistrationRequest } from '../utils/enquiries';
 import { subscribeWebsiteVisits, type WebsiteVisitSnapshot } from '../utils/visitors';
 import { BusinessDetailPage } from './BusinessDetailPage';
-
-type BillingCycle = 'monthly' | 'six_months' | 'yearly';
 
 interface ListBusinessPageProps {
   lang: Language;
@@ -620,67 +625,13 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                       </span>
                     </div>
 
-                    <div className="space-y-2">
-                      <div className="flex items-baseline gap-1.5 tabular-nums">
-                        <span className="text-3xl font-editorial font-bold">
-                          {getPlanPrice(plan, billing)}
-                        </span>
-                        <span className={`text-xs ${plan.recommended ? 'text-white/75' : 'text-ink-500'}`}>
-                          {billingUnitLabel(billing)}
-                        </span>
-                      </div>
-
-                      {/* All 3 Billing Tiers Quick Breakdown */}
-                      <div
-                        className={`grid grid-cols-3 gap-1.5 rounded-xl p-2 text-[11px] tabular-nums ${
-                          plan.recommended
-                            ? 'bg-white/10 border border-white/12'
-                            : 'bg-paper-50 border border-paper-200'
-                        }`}
-                      >
-                        <div
-                          className={`rounded-lg px-2 py-1.5 text-center ${
-                            billing === 'monthly'
-                              ? plan.recommended
-                                ? 'bg-white/20 font-bold text-white'
-                                : 'bg-white font-bold text-sahyadri-900 shadow-xs'
-                              : plan.recommended
-                                ? 'text-white/75'
-                                : 'text-ink-600'
-                          }`}
-                        >
-                          <span className="block text-[10px] opacity-80">{billingLabel('monthly')}</span>
-                          <span>{plan.monthlyPriceInr}</span>
-                        </div>
-                        <div
-                          className={`rounded-lg px-2 py-1.5 text-center ${
-                            billing === 'six_months'
-                              ? plan.recommended
-                                ? 'bg-ochre-400 font-bold text-sahyadri-950'
-                                : 'bg-sahyadri-900 font-bold text-white shadow-xs'
-                              : plan.recommended
-                                ? 'text-white/85'
-                                : 'text-ink-700'
-                          }`}
-                        >
-                          <span className="block text-[10px] opacity-90">{billingLabel('six_months')}</span>
-                          <span>{plan.sixMonthPriceInr}</span>
-                        </div>
-                        <div
-                          className={`rounded-lg px-2 py-1.5 text-center ${
-                            billing === 'yearly'
-                              ? plan.recommended
-                                ? 'bg-ochre-400 font-bold text-sahyadri-950'
-                                : 'bg-terracotta-700 font-bold text-white shadow-xs'
-                              : plan.recommended
-                                ? 'text-white/85'
-                                : 'text-ink-700'
-                          }`}
-                        >
-                          <span className="block text-[10px] opacity-90">{billingLabel('yearly')}</span>
-                          <span>{plan.yearlyPriceInr}</span>
-                        </div>
-                      </div>
+                    <div className="flex items-baseline gap-1.5 tabular-nums">
+                      <span className="text-3xl font-editorial font-bold">
+                        {getPlanPrice(plan, billing)}
+                      </span>
+                      <span className={`text-xs ${plan.recommended ? 'text-white/75' : 'text-ink-500'}`}>
+                        {billingUnitLabel(billing)}
+                      </span>
                     </div>
 
                     <p className={`text-xs leading-relaxed ${plan.recommended ? 'text-white/80' : 'text-ink-700'}`}>
@@ -696,6 +647,13 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                           <span>{feat[lang]}</span>
                         </li>
                       ))}
+                      <li className="flex items-start gap-2.5 font-semibold">
+                        <Check
+                          className={`w-4 h-4 shrink-0 mt-0.5 ${plan.recommended ? 'text-ochre-400' : 'text-terracotta-600'}`}
+                          aria-hidden="true"
+                        />
+                        <span>{INSTAGRAM_STORY_BENEFIT_BY_CYCLE[billing][lang]}</span>
+                      </li>
                     </ul>
                   </div>
 
@@ -919,13 +877,105 @@ export function ListBusinessPage({ lang, onNavigate }: ListBusinessPageProps) {
                         onChange={(e) => setCategory(e.target.value)}
                         className="w-full px-3.5 py-2.5 text-sm bg-white border border-paper-200 rounded-lg focus:outline-none focus:border-sahyadri-700"
                       >
-                        <option value="Hotels & Resorts">Hotels & Resorts</option>
-                        <option value="Homestay">Homestay</option>
-                        <option value="Restaurant">Restaurant</option>
-                        <option value="Cafe">Cafe</option>
-                        <option value="Taxi & Travel Service">Car / Taxi Rental & Travel Service</option>
-                        <option value="Tour Operator">Tour Operator</option>
-                        <option value="Adventure Activities & Camping">Adventure Activities & Camping</option>
+                        <optgroup
+                          label={
+                            lang === 'mr'
+                              ? 'निवास (हॉटेल्स, रिसॉर्ट्स व होमस्टे)'
+                              : lang === 'hi'
+                                ? 'निवास (होटल, रिसॉर्ट्स और होमस्टे)'
+                                : 'Stays (Hotels, Resorts & Homestays)'
+                          }
+                        >
+                          <option value="Hotels & Resorts">
+                            {lang === 'mr' ? 'हॉटेल्स व रिसॉर्ट्स' : lang === 'hi' ? 'होटल और रिसॉर्ट्स' : 'Hotels & Resorts'}
+                          </option>
+                          <option value="Homestay">
+                            {lang === 'mr' ? 'होमस्टे' : lang === 'hi' ? 'होमस्टे' : 'Homestay'}
+                          </option>
+                        </optgroup>
+
+                        <optgroup
+                          label={
+                            lang === 'mr'
+                              ? 'रेस्टॉरंट्स व कॅफे'
+                              : lang === 'hi'
+                                ? 'रेस्तरां और कैफ़े'
+                                : 'Restaurants & Cafes'
+                          }
+                        >
+                          <option value="Restaurants & Cafes – Restaurant">
+                            {lang === 'mr' ? 'रेस्टॉरंट' : lang === 'hi' ? 'रेस्तरां' : 'Restaurant'}
+                          </option>
+                          <option value="Restaurants & Cafes – Cafe">
+                            {lang === 'mr' ? 'कॅफे' : lang === 'hi' ? 'कैफ़े' : 'Cafe'}
+                          </option>
+                          <option value="Restaurants & Cafes – Dhaba">
+                            {lang === 'mr' ? 'ढाबा' : lang === 'hi' ? 'ढाबा' : 'Dhaba'}
+                          </option>
+                          <option value="Restaurants & Cafes – Family Restaurant">
+                            {lang === 'mr' ? 'फॅमिली रेस्टॉरंट' : lang === 'hi' ? 'फैमिली रेस्तरां' : 'Family Restaurant'}
+                          </option>
+                          <option value="Restaurants & Cafes – Other Dining">
+                            {lang === 'mr' ? 'इतर भोजन / डायनिंग व्यवसाय' : lang === 'hi' ? 'अन्य भोजन / डाइनिंग व्यवसाय' : 'Other Dining Business'}
+                          </option>
+                        </optgroup>
+
+                        <optgroup
+                          label={
+                            lang === 'mr'
+                              ? 'प्रवास व वाहन सेवा'
+                              : lang === 'hi'
+                                ? 'यात्रा और वाहन सेवाएं'
+                                : 'Travel & Transport Services'
+                          }
+                        >
+                          <option value="Taxi & Travel Service">
+                            {lang === 'mr'
+                              ? 'कार / टॅक्सी भाडे व ट्रॅव्हल सेवा'
+                              : lang === 'hi'
+                                ? 'कार / टैक्सी किराया और ट्रैवल सेवा'
+                                : 'Car / Taxi Rental & Travel Service'}
+                          </option>
+                          <option value="Tour Operator">
+                            {lang === 'mr' ? 'टूर ऑपरेटर / पॅकेजेस' : lang === 'hi' ? 'टूर ऑपरेटर / पैकेज' : 'Tour Operator'}
+                          </option>
+                        </optgroup>
+
+                        <optgroup
+                          label={
+                            lang === 'mr'
+                              ? 'ॲडव्हेंचर व अनुभव'
+                              : lang === 'hi'
+                                ? 'एडवेंचर और अनुभव'
+                                : 'Adventure & Experiences'
+                          }
+                        >
+                          <option value="Adventure & Experiences – Camping Site">
+                            {lang === 'mr' ? 'कॅम्पिंग साइट' : lang === 'hi' ? 'कैंपिंग साइट' : 'Camping Site'}
+                          </option>
+                          <option value="Adventure & Experiences – Trekking & Hiking">
+                            {lang === 'mr' ? 'ट्रेकिंग व हायकिंग' : lang === 'hi' ? 'ट्रेकिंग और हाइकिंग' : 'Trekking & Hiking'}
+                          </option>
+                          <option value="Adventure & Experiences – Adventure Activities">
+                            {lang === 'mr' ? 'ॲडव्हेंचर ॲक्टिव्हिटीज' : lang === 'hi' ? 'एडवेंचर एक्टिविटीज़' : 'Adventure Activities'}
+                          </option>
+                          <option value="Adventure & Experiences – Water Activities">
+                            {lang === 'mr' ? 'वॉटर ॲक्टिव्हिटीज / जलक्रीडा' : lang === 'hi' ? 'वाटर एक्टिविटीज़' : 'Water Activities'}
+                          </option>
+                          <option value="Adventure & Experiences – Adventure Park">
+                            {lang === 'mr' ? 'ॲडव्हेंचर पार्क' : lang === 'hi' ? 'एडवेंचर पार्क' : 'Adventure Park'}
+                          </option>
+                          <option value="Adventure & Experiences – Glamping">
+                            {lang === 'mr' ? 'ग्लॅम्पिंग' : lang === 'hi' ? 'ग्लैम्पिंग' : 'Glamping'}
+                          </option>
+                          <option value="Adventure & Experiences – Nature & Outdoor Experiences">
+                            {lang === 'mr'
+                              ? 'निसर्ग व आऊटडोअर अनुभव'
+                              : lang === 'hi'
+                                ? 'नेचर और आउटडोर अनुभव'
+                                : 'Nature & Outdoor Experiences'}
+                          </option>
+                        </optgroup>
                       </select>
                     </label>
                   </div>

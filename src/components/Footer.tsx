@@ -121,6 +121,24 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                   </a>
                 </li>
                 <li>
+                  <a href={`/${lang}/restaurants-cafes`} onClick={linkClick('/restaurants-cafes')} className="hover:text-ochre-400 transition-colors">
+                    {lang === 'mr'
+                      ? 'रेस्टॉरंट्स व कॅफे'
+                      : lang === 'hi'
+                        ? 'रेस्तरां और कैफ़े'
+                        : 'Restaurants & Cafes'}
+                  </a>
+                </li>
+                <li>
+                  <a href={`/${lang}/adventure-experiences`} onClick={linkClick('/adventure-experiences')} className="hover:text-ochre-400 transition-colors">
+                    {lang === 'mr'
+                      ? 'ॲडव्हेंचर व अनुभव'
+                      : lang === 'hi'
+                        ? 'एडवेंचर और अनुभव'
+                        : 'Adventure & Experiences'}
+                  </a>
+                </li>
+                <li>
                   <a href={`/${lang}/tour-packages`} onClick={linkClick('/tour-packages')} className="hover:text-ochre-400 transition-colors">
                     {t.nav.tourPackages}
                   </a>
@@ -179,12 +197,32 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                 </li>
                 <li>
                   <a
-                    href="https://instagram.com/bhatkantiexpress"
+                    href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-ochre-400 transition-colors"
                   >
                     Instagram
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.facebook.com/share/1A1vj2ryKD/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-ochre-400 transition-colors"
+                  >
+                    Facebook
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-ochre-400 transition-colors"
+                  >
+                    YouTube
                   </a>
                 </li>
               </ul>

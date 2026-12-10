@@ -1,14 +1,46 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Award, BedDouble, Car, Compass, Crown, Info, Layers, MapPin, Search, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  BedDouble,
+  Car,
+  Compass,
+  Crown,
+  Info,
+  Layers,
+  MapPin,
+  Search,
+  Tent,
+  Utensils,
+  X,
+} from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { DestinationContextBar, getNearbySectionHeading } from '../components/DestinationContextBar';
+import {
+  DestinationContextBar,
+  getExactDestinationHeading,
+  getNearbySectionHeading,
+  getNearbyTagPrefix,
+} from '../components/DestinationContextBar';
 import { DistrictFilterDropdown } from '../components/DistrictFilterDropdown';
 import { SectionWave } from '../components/SectionWaves';
-import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS } from '../data/businesses';
+import {
+  DEMO_BUSINESSES,
+  SUBSCRIPTION_TIER_LABELS,
+  SUBSCRIPTION_TIER_RANK,
+  isAdventureBusiness,
+  isDiningBusiness,
+  isStayBusiness,
+  isTravelBusiness,
+} from '../data/businesses';
+import { getDestinationBySlug } from '../data/destinations';
 import { UI } from '../data/i18n';
 import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
-import type { BusinessListing, DistrictId, Language } from '../types/content';
-import { partitionBusinessesByDestinationContext } from '../utils/localBusinessPriority';
+import type { BusinessDomain, BusinessListing, DistrictId, Language } from '../types/content';
+import {
+  formatContextLocationLine,
+  getBusinessNearbyLocationLabel,
+  partitionBusinessesByDestinationContext,
+} from '../utils/localBusinessPriority';
 
 interface DirectoryPageProps {
   lang: Language;
@@ -21,42 +53,60 @@ interface DirectoryPageProps {
 const HUB_COPY = {
   mr: {
     staysDoorTitle: 'हॉटेल्स, रिसॉर्ट्स आणि होमस्टे',
-    staysDoorDesc: 'नाशिक, इगतपुरी आणि कोकणातील स्वतंत्र निवासस्थळे (हेरिटेज हॉटेल, रिसॉर्ट, होमस्टे उपप्रकारांसह).',
+    staysDoorDesc: 'महाराष्ट्रातील स्वतंत्र हॉटेल्स, सह्याद्री रिसॉर्ट्स आणि होमस्टे उपप्रकारांसह.',
+    diningDoorTitle: 'रेस्टॉरंट्स व कॅफे',
+    diningDoorDesc: 'रेस्टॉरंट्स, कॅफे, ढाबे आणि फॅमिली डायनिंग — भोजन प्रकार, मेनू व लोकेशनसह.',
     travelDoorTitle: 'टॅक्सी सेवा आणि टूर पॅकेजेस',
-    travelDoorDesc: 'स्वतंत्र लोकल टॅक्सी, आंतरशहर कॅब्स, वारसा व कोकण टूर पॅकेजेस (नमुना).',
+    travelDoorDesc: 'स्वतंत्र लोकल टॅक्सी, आंतरशहर कॅब्स, वारसा व कोकण टूर पॅकेजेस.',
+    adventureDoorTitle: 'ॲडव्हेंचर व अनुभव',
+    adventureDoorDesc: 'कॅम्पिंग साईट्स, ट्रेकिंग, वॉटर अ‍ॅक्टिव्हिटीज, ग्लाम्पिंग व निसर्ग अनुभव.',
     openSection: 'स्वतंत्र विभाग पहा',
-    allLabel: 'सर्व नमुना नोंदी',
-    staysOnly: 'फक्त निवास',
-    travelOnly: 'फक्त प्रवास सेवा',
+    allLabel: 'सर्व व्यवसाय',
+    staysOnly: 'हॉटेल्स व निवास',
+    diningOnly: 'रेस्टॉरंट्स व कॅफे',
+    travelOnly: 'प्रवास व कॅब सेवा',
+    adventureOnly: 'ॲडव्हेंचर व अनुभव',
     districtLabel: 'जिल्हा निवडा',
     allDistricts: 'सर्व ३६ जिल्हे',
-    searchPlaceholder: 'व्यवसाय, हॉटेल, ट्रॅव्हल्स, शहर किंवा जिल्हा शोधा...',
+    searchPlaceholder: 'व्यवसाय, हॉटेल, रेस्टॉरंट, कॅम्पिंग, ट्रॅव्हल्स, शहर किंवा जिल्हा शोधा...',
   },
   hi: {
     staysDoorTitle: 'होटल, रिसॉर्ट्स और होमस्टे',
-    staysDoorDesc: 'नाशिक, इगतपुरी और कोंकण के स्वतंत्र निवास विकल्प (उप-श्रेणियों सहित)।',
+    staysDoorDesc: 'महाराष्ट्र के स्वतंत्र होटल, सह्याद्रि रिसॉर्ट्स और होमस्टे उप-श्रेणियों सहित।',
+    diningDoorTitle: 'रेस्तरां व कैफ़े',
+    diningDoorDesc: 'रेस्तरां, कैफ़े, ढाबे और फैमिली रेस्तरां — भोजन प्रकार, मेनू व लोकेशन के साथ।',
     travelDoorTitle: 'टैक्सी सेवाएं और टूर पैकेज',
-    travelDoorDesc: 'स्वतंत्र लोकल टैक्सी, इंटरसिटी कैब्स, विरासत व कोंकण टूर पैकेज (नमूना)।',
+    travelDoorDesc: 'स्वतंत्र लोकल टैक्सी, इंटरसिटी कैब्स, विरासत व कोंकण टूर पैकेज।',
+    adventureDoorTitle: 'एडवेंचर व अनुभव',
+    adventureDoorDesc: 'कैंपिंग साइट्स, ट्रेकिंग, वाटर एक्टिविटीज, ग्लैंपिंग व आउटडोर अनुभव।',
     openSection: 'समर्पित अनुभाग देखें',
-    allLabel: 'सभी नमूना सूचियाँ',
-    staysOnly: 'केवल निवास',
-    travelOnly: 'केवल यात्रा सेवाएं',
+    allLabel: 'सभी व्यवसाय',
+    staysOnly: 'होटल व निवास',
+    diningOnly: 'रेस्तरां व कैफ़े',
+    travelOnly: 'यात्रा व कैब सेवाएं',
+    adventureOnly: 'एडवेंचर व अनुभव',
     districtLabel: 'जिला चुनें',
     allDistricts: 'सभी ३६ जिले',
-    searchPlaceholder: 'व्यवसाय, होटल, ट्रैवल्स, शहर या जिला खोजें...',
+    searchPlaceholder: 'व्यवसाय, होटल, रेस्तरां, कैंपिंग, ट्रैवल्स, शहर या जिला खोजें...',
   },
   en: {
     staysDoorTitle: 'Hotels, Resorts & Homestays',
     staysDoorDesc: 'Browse independent stays by Heritage Hotels, Sahyadri Resorts, and Homestays.',
+    diningDoorTitle: 'Restaurants & Cafes',
+    diningDoorDesc: 'Discover Restaurants, Cafes, Dhabas & Family Dining with cuisine, food type & menus.',
     travelDoorTitle: 'Travel Services & Tour Packages',
     travelDoorDesc: 'Explore independent Local Taxis, Outstation Cabs, Heritage & Coastal Packages.',
+    adventureDoorTitle: 'Adventure & Experiences',
+    adventureDoorDesc: 'Camping Sites, Trekking, Water Activities, Glamping & Nature Outdoor Experiences.',
     openSection: 'Open Dedicated Section',
-    allLabel: 'All Demo Listings',
-    staysOnly: 'Stays Only',
-    travelOnly: 'Travel & Packages Only',
+    allLabel: 'All Businesses',
+    staysOnly: 'Hotels & Stays',
+    diningOnly: 'Restaurants & Cafes',
+    travelOnly: 'Travel & Cabs',
+    adventureOnly: 'Adventure & Experiences',
     districtLabel: 'District',
     allDistricts: 'All 36 Districts',
-    searchPlaceholder: 'Search business, hotel, travels, city, or district...',
+    searchPlaceholder: 'Search hotel, restaurant, camping, travels, city, or district...',
   },
 };
 
@@ -76,7 +126,7 @@ export function DirectoryPage({
     return 'all';
   };
   const hasIncomingContext = Boolean(initialTaluka || initialFrom);
-  const [domainFilter, setDomainFilter] = useState<'all' | 'stay' | 'travel'>('all');
+  const [domainFilter, setDomainFilter] = useState<'all' | BusinessDomain>('all');
   const [selectedDistrict, setSelectedDistrict] = useState<'all' | DistrictId>(resolveDistrict);
   const [contextDismissed, setContextDismissed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -90,18 +140,36 @@ export function DirectoryPage({
   const isDestinationContextActive = hasIncomingContext && !contextDismissed;
   const resolvedContextDistrict = selectedDistrict !== 'all' ? selectedDistrict : undefined;
 
+  const activeDestination = useMemo(
+    () => (initialFrom && !contextDismissed ? getDestinationBySlug(initialFrom) : undefined),
+    [initialFrom, contextDismissed],
+  );
+
+  const sortedBusinesses = useMemo(
+    () =>
+      [...DEMO_BUSINESSES].sort(
+        (a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier],
+      ),
+    [],
+  );
+
   const districtCounts = useMemo(() => {
     const counts: Partial<Record<DistrictId, number>> = {};
-    for (const b of DEMO_BUSINESSES) {
+    for (const b of sortedBusinesses) {
       counts[b.district] = (counts[b.district] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [sortedBusinesses]);
 
   const baseFiltered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return DEMO_BUSINESSES.filter((b) => {
-      const domainOk = domainFilter === 'all' || b.domain === domainFilter;
+    return sortedBusinesses.filter((b) => {
+      const domainOk =
+        domainFilter === 'all' ||
+        (domainFilter === 'stay' && isStayBusiness(b)) ||
+        (domainFilter === 'dining' && isDiningBusiness(b)) ||
+        (domainFilter === 'travel' && isTravelBusiness(b)) ||
+        (domainFilter === 'adventure' && isAdventureBusiness(b));
       const distOk =
         isDestinationContextActive ||
         selectedDistrict === 'all' ||
@@ -123,12 +191,14 @@ export function DirectoryPage({
         distInfo?.name.mr || '',
         distInfo?.name.hi || '',
         ...b.services.flatMap((s) => [s.en, s.mr, s.hi]),
+        ...(b.cuisineTypes?.flatMap((c) => [c.en, c.mr, c.hi]) || []),
+        ...(b.activityTypes?.flatMap((a) => [a.en, a.mr, a.hi]) || []),
       ]
         .join(' ')
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [domainFilter, selectedDistrict, isDestinationContextActive, searchQuery]);
+  }, [sortedBusinesses, domainFilter, selectedDistrict, isDestinationContextActive, searchQuery]);
 
   const prioritized = useMemo(
     () =>
@@ -137,12 +207,19 @@ export function DirectoryPage({
         districtId: resolvedContextDistrict,
         talukaSlug: initialTaluka,
         destinationSlug: initialFrom,
+        nearbyDestinationSlugs: activeDestination?.nearbySlugs,
       }),
-    [baseFiltered, isDestinationContextActive, resolvedContextDistrict, initialTaluka, initialFrom],
+    [baseFiltered, isDestinationContextActive, resolvedContextDistrict, initialTaluka, initialFrom, activeDestination],
   );
 
   const filtered = prioritized.localItems;
   const nearbyListings = prioritized.nearbyItems;
+
+  const activePlaceLabel = useMemo(() => {
+    if (activeDestination) return activeDestination.name[lang];
+    const locLine = formatContextLocationLine(resolvedContextDistrict, initialTaluka, lang);
+    return locLine || (lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra');
+  }, [activeDestination, resolvedContextDistrict, initialTaluka, lang]);
 
   const handleDistrictChange = (next: 'all' | DistrictId) => {
     setContextDismissed(true);
@@ -194,15 +271,15 @@ export function DirectoryPage({
 
       <section className="py-10 sm:py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Two Dedicated Entry Doors: Stays vs. Travel Services */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Four Dedicated Entry Doors: Stays, Restaurants & Cafes, Travel, Adventure & Experiences */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <a
               href={`/${lang}/hotels-resorts`}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/hotels-resorts');
               }}
-              className="group p-7 rounded-2xl bg-terracotta-700 text-white card-hover-lift flex flex-col justify-between gap-6"
+              className="group p-6 sm:p-7 rounded-2xl bg-terracotta-700 text-white card-hover-lift flex flex-col justify-between gap-5"
             >
               <div className="space-y-3">
                 <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-ochre-400">
@@ -218,12 +295,33 @@ export function DirectoryPage({
             </a>
 
             <a
+              href={`/${lang}/restaurants-cafes`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/restaurants-cafes');
+              }}
+              className="group p-6 sm:p-7 rounded-2xl bg-[#8C3B2B] text-white card-hover-lift flex flex-col justify-between gap-5"
+            >
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-ochre-400">
+                  <Utensils className="w-5 h-5" />
+                </div>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-bold">{hub.diningDoorTitle}</h2>
+                <p className="text-sm text-white/85 leading-relaxed">{hub.diningDoorDesc}</p>
+              </div>
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-ochre-400 group-hover:text-white transition-colors">
+                <span>{hub.openSection}</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </a>
+
+            <a
               href={`/${lang}/travel-services`}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/travel-services');
               }}
-              className="group p-7 rounded-2xl bg-monsoon-950 text-white card-hover-lift flex flex-col justify-between gap-6"
+              className="group p-6 sm:p-7 rounded-2xl bg-monsoon-950 text-white card-hover-lift flex flex-col justify-between gap-5"
             >
               <div className="space-y-3">
                 <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-ochre-400">
@@ -231,6 +329,27 @@ export function DirectoryPage({
                 </div>
                 <h2 className="font-editorial text-2xl sm:text-3xl font-bold">{hub.travelDoorTitle}</h2>
                 <p className="text-sm text-white/85 leading-relaxed">{hub.travelDoorDesc}</p>
+              </div>
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-ochre-400 group-hover:text-white transition-colors">
+                <span>{hub.openSection}</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </a>
+
+            <a
+              href={`/${lang}/adventure-experiences`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/adventure-experiences');
+              }}
+              className="group p-6 sm:p-7 rounded-2xl bg-sahyadri-900 text-white card-hover-lift flex flex-col justify-between gap-5"
+            >
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-ochre-400">
+                  <Tent className="w-5 h-5" />
+                </div>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-bold">{hub.adventureDoorTitle}</h2>
+                <p className="text-sm text-white/85 leading-relaxed">{hub.adventureDoorDesc}</p>
               </div>
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-ochre-400 group-hover:text-white transition-colors">
                 <span>{hub.openSection}</span>
@@ -258,7 +377,9 @@ export function DirectoryPage({
                   [
                     { id: 'all', label: hub.allLabel },
                     { id: 'stay', label: hub.staysOnly },
+                    { id: 'dining', label: hub.diningOnly },
                     { id: 'travel', label: hub.travelOnly },
+                    { id: 'adventure', label: hub.adventureOnly },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -340,7 +461,7 @@ export function DirectoryPage({
 
           {/* Complete Grid */}
           {(() => {
-            const renderBizCard = (biz: BusinessListing) => (
+            const renderBizCard = (biz: BusinessListing, isNearbyCard = false) => (
               <a
                 key={biz.id}
                 href={`/${lang}/businesses/${biz.slug}`}
@@ -360,9 +481,11 @@ export function DirectoryPage({
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                  <p className="absolute bottom-3 inset-x-4 text-[11px] font-semibold uppercase tracking-wider text-ochre-400">
-                    {t.common.demoLabel}
-                  </p>
+                  {biz.isDemo && (
+                    <p className="absolute bottom-3 inset-x-4 text-[11px] font-semibold uppercase tracking-wider text-ochre-400">
+                      {t.common.demoLabel}
+                    </p>
+                  )}
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-2">
@@ -384,6 +507,16 @@ export function DirectoryPage({
                       )}
                       <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
                     </p>
+
+                    {isNearbyCard && (
+                      <p className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper-100 border border-paper-200 text-[11px] font-semibold text-sahyadri-900">
+                        <MapPin className="w-3 h-3 text-terracotta-600 shrink-0" aria-hidden="true" />
+                        <span>
+                          {getNearbyTagPrefix(lang)} {getBusinessNearbyLocationLabel(biz, lang)}
+                        </span>
+                      </p>
+                    )}
+
                     <p className="text-xs text-ink-500 flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" />
                       <span className="truncate">
@@ -426,18 +559,25 @@ export function DirectoryPage({
             return (
               <div className="space-y-12">
                 {filtered.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filtered.map(renderBizCard)}
+                  <div className="space-y-6">
+                    {isDestinationContextActive && (
+                      <h2 className="font-editorial text-2xl font-bold text-ink-900">
+                        {getExactDestinationHeading(activePlaceLabel, lang)}
+                      </h2>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {filtered.map((biz) => renderBizCard(biz, false))}
+                    </div>
                   </div>
                 )}
 
                 {isDestinationContextActive && nearbyListings.length > 0 && (
                   <div className="space-y-6 pt-6 border-t border-paper-200">
                     <h2 className="font-editorial text-2xl font-bold text-ink-900">
-                      {getNearbySectionHeading(lang)}
+                      {getNearbySectionHeading(lang, activePlaceLabel)}
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {nearbyListings.map(renderBizCard)}
+                      {nearbyListings.map((biz) => renderBizCard(biz, true))}
                     </div>
                   </div>
                 )}

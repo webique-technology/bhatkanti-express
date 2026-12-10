@@ -3,11 +3,13 @@ import { DEMO_BUSINESSES } from '../data/businesses';
 import { DESTINATIONS } from '../data/destinations';
 import { IMAGES } from '../data/images';
 import type {
+  AdventureActivityItem,
   BlogArticle,
   BusinessListing,
   Destination,
   GalleryPhoto,
   LocalizedText,
+  SpecialMenuItem,
 } from '../types/content';
 
 export interface LiveContentOverrides {
@@ -81,6 +83,66 @@ function normalizeGallery(value: unknown, fallback: GalleryPhoto[] = []): Galler
       src,
       caption: normalizeLocalized(item.caption),
       ...(item.alt ? { alt: normalizeLocalized(item.alt) } : {}),
+    });
+  }
+  return result;
+}
+
+function normalizeSpecialMenuItems(
+  value: unknown,
+  fallback: SpecialMenuItem[] = [],
+): SpecialMenuItem[] {
+  if (!Array.isArray(value)) return fallback;
+  const result: SpecialMenuItem[] = [];
+  for (let i = 0; i < value.length; i += 1) {
+    const item = value[i];
+    if (!isRecord(item)) continue;
+    const image = sanitizeAssetUrl(item.image, '');
+    const name = normalizeLocalized(item.name);
+    if (!image || (!name.en && !name.mr && !name.hi)) continue;
+    const id =
+      typeof item.id === 'string' && item.id.trim()
+        ? item.id.trim()
+        : `menu-item-${i + 1}`;
+    const foodTag =
+      item.foodTag === 'veg' || item.foodTag === 'non-veg' || item.foodTag === 'both'
+        ? item.foodTag
+        : undefined;
+    result.push({
+      id,
+      name,
+      image,
+      ...(item.description !== undefined ? { description: normalizeLocalized(item.description) } : {}),
+      ...(item.priceNote !== undefined ? { priceNote: normalizeLocalized(item.priceNote) } : {}),
+      ...(foodTag ? { foodTag } : {}),
+    });
+  }
+  return result;
+}
+
+function normalizeAdventureActivities(
+  value: unknown,
+  fallback: AdventureActivityItem[] = [],
+): AdventureActivityItem[] {
+  if (!Array.isArray(value)) return fallback;
+  const result: AdventureActivityItem[] = [];
+  for (let i = 0; i < value.length; i += 1) {
+    const item = value[i];
+    if (!isRecord(item)) continue;
+    const image = sanitizeAssetUrl(item.image, '');
+    const title = normalizeLocalized(item.title ?? item.name);
+    if (!image || (!title.en && !title.mr && !title.hi)) continue;
+    const id =
+      typeof item.id === 'string' && item.id.trim()
+        ? item.id.trim()
+        : `activity-item-${i + 1}`;
+    result.push({
+      id,
+      title,
+      image,
+      ...(item.safetyNote !== undefined
+        ? { safetyNote: normalizeLocalized(item.safetyNote) }
+        : {}),
     });
   }
   return result;
@@ -259,8 +321,31 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
   const name = normalizeLocalized(raw.name, existing?.name);
   if (!name.en && !name.mr && !name.hi) return null;
 
-  const domain = raw.domain === 'stay' || raw.domain === 'travel' ? raw.domain : existing?.domain || 'stay';
+  const domain: BusinessListing['domain'] =
+    raw.domain === 'stay' ||
+    raw.domain === 'travel' ||
+    raw.domain === 'dining' ||
+    raw.domain === 'adventure'
+      ? raw.domain
+      : raw.category === 'restaurants-cafes' || raw.category === 'restaurants'
+        ? 'dining'
+        : raw.category === 'adventure-experiences'
+          ? 'adventure'
+          : existing?.domain || 'stay';
   const rawContact = isRecord(raw.contactDisplay) ? raw.contactDisplay : {};
+
+  const defaultSubByDomain: Record<BusinessListing['domain'], BusinessListing['subCategory']> = {
+    stay: 'sahyadri-resort',
+    travel: 'outstation-cab',
+    dining: 'restaurant',
+    adventure: 'camping-site',
+  };
+  const defaultCategoryByDomain: Record<BusinessListing['domain'], BusinessListing['category']> = {
+    stay: 'hotels-resorts',
+    travel: 'taxi-travel-services',
+    dining: 'restaurants-cafes',
+    adventure: 'adventure-experiences',
+  };
 
   const merged: BusinessListing = {
     ...(existing || {}),
@@ -281,13 +366,27 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
     domain,
     subCategory: (typeof raw.subCategory === 'string'
       ? raw.subCategory
-      : existing?.subCategory || (domain === 'stay' ? 'sahyadri-resort' : 'outstation-cab')) as BusinessListing['subCategory'],
+      : existing?.subCategory || defaultSubByDomain[domain]) as BusinessListing['subCategory'],
     name,
     category: (typeof raw.category === 'string'
       ? raw.category
-      : existing?.category || (domain === 'stay' ? 'hotels-resorts' : 'taxi-travel-services')) as BusinessListing['category'],
+      : existing?.category || defaultCategoryByDomain[domain]) as BusinessListing['category'],
     region: (typeof raw.region === 'string' ? raw.region : existing?.region || 'pune-region') as BusinessListing['region'],
     district: (typeof raw.district === 'string' ? raw.district : existing?.district || 'pune') as BusinessListing['district'],
+    ...(typeof raw.talukaSlug === 'string' && raw.talukaSlug.trim()
+      ? { talukaSlug: raw.talukaSlug.trim().toLowerCase() }
+      : existing?.talukaSlug
+        ? { talukaSlug: existing.talukaSlug }
+        : {}),
+    ...(Array.isArray(raw.destinationSlugs)
+      ? {
+          destinationSlugs: raw.destinationSlugs
+            .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+            .map((s) => s.trim()),
+        }
+      : existing?.destinationSlugs
+        ? { destinationSlugs: existing.destinationSlugs }
+        : {}),
     location: normalizeLocalized(raw.location, existing?.location || { mr: 'महाराष्ट्र', hi: 'महाराष्ट्र', en: 'Maharashtra' }),
     planTier:
       raw.planTier === 'basic' || raw.planTier === 'standard' || raw.planTier === 'premium'
@@ -338,15 +437,110 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
       : existing?.propertyAmenities
         ? { propertyAmenities: existing.propertyAmenities }
         : {}),
+    ...(raw.foodType === 'veg' || raw.foodType === 'non-veg' || raw.foodType === 'both'
+      ? { foodType: raw.foodType }
+      : existing?.foodType
+        ? { foodType: existing.foodType }
+        : {}),
+    ...(raw.cuisineTypes !== undefined
+      ? { cuisineTypes: normalizeLocalizedArray(raw.cuisineTypes, existing?.cuisineTypes || []) }
+      : existing?.cuisineTypes
+        ? { cuisineTypes: existing.cuisineTypes }
+        : {}),
+    ...(raw.menuPhotos !== undefined
+      ? { menuPhotos: normalizeGallery(raw.menuPhotos, existing?.menuPhotos || []) }
+      : existing?.menuPhotos
+        ? { menuPhotos: existing.menuPhotos }
+        : {}),
+    ...(raw.specialMenuItems !== undefined
+      ? {
+          specialMenuItems: normalizeSpecialMenuItems(
+            raw.specialMenuItems,
+            existing?.specialMenuItems || [],
+          ),
+        }
+      : existing?.specialMenuItems
+        ? { specialMenuItems: existing.specialMenuItems }
+        : {}),
+    ...(raw.tableBookingImages !== undefined
+      ? {
+          tableBookingImages: normalizeGallery(
+            raw.tableBookingImages,
+            existing?.tableBookingImages || [],
+          ),
+        }
+      : existing?.tableBookingImages
+        ? { tableBookingImages: existing.tableBookingImages }
+        : {}),
     ...(raw.diningSpecialties !== undefined
       ? { diningSpecialties: normalizeLocalizedArray(raw.diningSpecialties, existing?.diningSpecialties || []) }
       : existing?.diningSpecialties
         ? { diningSpecialties: existing.diningSpecialties }
         : {}),
+    ...(raw.approxCostPerPerson !== undefined
+      ? { approxCostPerPerson: normalizeLocalized(raw.approxCostPerPerson, existing?.approxCostPerPerson) }
+      : existing?.approxCostPerPerson
+        ? { approxCostPerPerson: existing.approxCostPerPerson }
+        : {}),
     ...(raw.operatingHours !== undefined
       ? { operatingHours: normalizeLocalized(raw.operatingHours, existing?.operatingHours) }
       : existing?.operatingHours
         ? { operatingHours: existing.operatingHours }
+        : {}),
+    ...(raw.weeklyOff !== undefined
+      ? { weeklyOff: normalizeLocalized(raw.weeklyOff, existing?.weeklyOff) }
+      : existing?.weeklyOff
+        ? { weeklyOff: existing.weeklyOff }
+        : {}),
+    ...(raw.diningFacilities !== undefined
+      ? { diningFacilities: normalizeLocalizedArray(raw.diningFacilities, existing?.diningFacilities || []) }
+      : existing?.diningFacilities
+        ? { diningFacilities: existing.diningFacilities }
+        : {}),
+    ...(raw.activityTypes !== undefined
+      ? { activityTypes: normalizeLocalizedArray(raw.activityTypes, existing?.activityTypes || []) }
+      : existing?.activityTypes
+        ? { activityTypes: existing.activityTypes }
+        : {}),
+    ...(raw.adventureActivities !== undefined
+      ? {
+          adventureActivities: normalizeAdventureActivities(
+            raw.adventureActivities,
+            existing?.adventureActivities || [],
+          ),
+        }
+      : existing?.adventureActivities
+        ? { adventureActivities: existing.adventureActivities }
+        : {}),
+    ...(raw.activityDuration !== undefined
+      ? { activityDuration: normalizeLocalized(raw.activityDuration, existing?.activityDuration) }
+      : existing?.activityDuration
+        ? { activityDuration: existing.activityDuration }
+        : {}),
+    ...(raw.approxPricing !== undefined
+      ? { approxPricing: normalizeLocalized(raw.approxPricing, existing?.approxPricing) }
+      : existing?.approxPricing
+        ? { approxPricing: existing.approxPricing }
+        : {}),
+    ...(raw.availableDatesAndTimings !== undefined
+      ? { availableDatesAndTimings: normalizeLocalized(raw.availableDatesAndTimings, existing?.availableDatesAndTimings) }
+      : existing?.availableDatesAndTimings
+        ? { availableDatesAndTimings: existing.availableDatesAndTimings }
+        : {}),
+    ...(raw.ageAndFitnessRequirements !== undefined
+      ? { ageAndFitnessRequirements: normalizeLocalized(raw.ageAndFitnessRequirements, existing?.ageAndFitnessRequirements) }
+      : existing?.ageAndFitnessRequirements
+        ? { ageAndFitnessRequirements: existing.ageAndFitnessRequirements }
+        : {}),
+    ...(raw.adventureInclusions !== undefined
+      ? { adventureInclusions: normalizeLocalizedArray(raw.adventureInclusions, existing?.adventureInclusions || []) }
+      : existing?.adventureInclusions
+        ? { adventureInclusions: existing.adventureInclusions }
+        : {}),
+    ...(raw.safetyInformation !== undefined
+      ? { safetyInformation: normalizeLocalized(raw.safetyInformation, existing?.safetyInformation) }
+      : existing?.safetyInformation
+        ? { safetyInformation: existing.safetyInformation }
         : {}),
     ...(Array.isArray(raw.availableVehicles)
       ? { availableVehicles: raw.availableVehicles as BusinessListing['availableVehicles'] }
@@ -408,7 +602,7 @@ function normalizeBusiness(raw: Record<string, unknown>, existing?: BusinessList
       instagramHandle:
         typeof rawContact.instagramHandle === 'string'
           ? rawContact.instagramHandle
-          : existing?.contactDisplay?.instagramHandle || '@bhatkantiexpress',
+          : existing?.contactDisplay?.instagramHandle || '',
     },
     sampleTariffNote: normalizeLocalized(raw.sampleTariffNote, existing?.sampleTariffNote),
   };

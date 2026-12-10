@@ -239,9 +239,9 @@ export const UI: Record<Language, UIStrings> = {
     },
     welcome: {
       kicker: 'महाराष्ट्र प्रवास माहिती आणि वारसा व्यासपीठ',
-      title: 'सह्याद्रीच्या वाटा, मंदिरांचा इतिहास आणि अस्सल महाराष्ट्राची ओळख',
+      title: 'भटकंती एक्सप्रेसमध्ये आपले स्वागत आहे!',
       body1:
-        'भटकंती एक्सप्रेस हे महाराष्ट्रातील पर्यटन स्थळे, ऐतिहासिक किल्ले, प्राचीन मंदिरे, निसर्ग आणि प्रवास अनुभव वाचकांपर्यंत पोहोचवणारे स्वतंत्र माहिती व्यासपीठ आहे. नाशिकपासून सुरू होऊन महाराष्ट्राच्या सातही विभागांतील उपयुक्त, पडताळलेली माहिती येथे सहज वाचता येते.',
+        'भटकंती एक्सप्रेस हे महाराष्ट्रातील पर्यटनस्थळे, ऐतिहासिक वारसा आणि निसर्गरम्य ठिकाणे एक्सप्लोर करण्यासाठीचे तुमचे प्रवास व्यासपीठ आहे. येथे तुम्हाला पर्यटनस्थळांची माहिती, Tours & Travels, Hotels, Restaurants, Camping आणि Adventure Services एकाच ठिकाणी शोधता येतील. तुमचा पुढील प्रवास अधिक सोपा आणि आनंददायी करण्यासाठी भटकंती एक्सप्रेससोबत महाराष्ट्राची भटकंती करा!',
       body2:
         'आम्ही प्रवासी आणि स्वतंत्र स्थानिक व्यवसाय यांच्यात माहितीचा पूल तयार करत आहोत—जेणेकरून वाचकांना अचूक मार्गदर्शक माहिती मिळेल आणि स्थानिक हॉटेल्स, होमस्टे किंवा टॅक्सी सेवांना थेट ओळख मिळेल.',
       disclaimerTitle: 'स्पष्ट सूचना',
@@ -279,7 +279,7 @@ export const UI: Record<Language, UIStrings> = {
       instagramKicker: 'इंस्टाग्रामवरून वाचनाकडे',
       instagramTitle: 'भटकंती एक्सप्रेस रील्स आणि प्रवास नोंदी',
       instagramSubtitle: 'आमच्या रील्समध्ये पाहिलेली ठिकाणे—त्यांचा सविस्तर इतिहास, मार्ग आणि प्रवास माहिती थेट संबंधित लेखात वाचा.',
-      followInstagram: '@bhatkantiexpress ला भेट द्या',
+      followInstagram: '@bhatkanti.express ला भेट द्या',
       readLinkedArticle: 'संबंधित माहिती वाचा',
     },
     common: {
@@ -484,9 +484,9 @@ export const UI: Record<Language, UIStrings> = {
     },
     welcome: {
       kicker: 'महाराष्ट्र यात्रा सूचना और विरासत मंच',
-      title: 'सह्याद्रि के दुर्ग, प्राचीन मंदिर और प्रामाणिक महाराष्ट्र की यात्रा',
+      title: 'भटकंती एक्सप्रेस में आपका स्वागत है!',
       body1:
-        'भटकंती एक्सप्रेस महाराष्ट्र के पर्यटन स्थलों, ऐतिहासिक किलों, मंदिरों, प्रकृति और क्षेत्रीय यात्रा ब्लॉग्स को एक स्थान पर प्रस्तुत करने वाला स्वतंत्र सूचना मंच है। नाशिक से शुरू होकर महाराष्ट्र के सभी सात क्षेत्रों की उपयोगी और सत्यापित जानकारी यहाँ तीन भाषाओं में उपलब्ध है।',
+        'भटकंती एक्सप्रेस महाराष्ट्र के पर्यटन स्थलों, ऐतिहासिक विरासत और प्राकृतिक सौंदर्य को एक्सप्लोर करने का आपका यात्रा मंच है। यहाँ आपको पर्यटन स्थलों की जानकारी, Tours & Travels, Hotels, Restaurants, Camping और Adventure Services एक ही स्थान पर मिलेंगी। अपनी अगली यात्रा को आसान और यादगार बनाने के लिए भटकंती एक्सप्रेस के साथ महाराष्ट्र की सैर करें!',
       body2:
         'हम यात्रियों के लिए विश्वसनीय मार्गदर्शिका और भविष्य में स्वतंत्र स्थानीय व्यवसायों के लिए पारदर्शी खोज मंच तैयार कर रहे हैं।',
       disclaimerTitle: 'स्पष्ट सूचना',
@@ -524,7 +524,7 @@ export const UI: Record<Language, UIStrings> = {
       instagramKicker: 'इंस्टाग्राम से विस्तृत गाइड तक',
       instagramTitle: 'भटकंती एक्सप्रेस रील्स और यात्रा झलकियाँ',
       instagramSubtitle: 'इंस्टाग्राम रील्स में देखे गए स्थानों का पूरा इतिहास, मार्ग और व्यावहारिक जानकारी सीधे संबंधित लेख में पढ़ें।',
-      followInstagram: '@bhatkantiexpress देखें',
+      followInstagram: '@bhatkanti.express देखें',
       readLinkedArticle: 'संबंधित गाइड पढ़ें',
     },
     common: {
@@ -729,9 +729,9 @@ export const UI: Record<Language, UIStrings> = {
     },
     welcome: {
       kicker: 'Maharashtra Travel Information & Heritage Platform',
-      title: 'Sahyadri trails, stone temples, and honest travel guides across Maharashtra',
+      title: 'Welcome to Bhatkanti Express!',
       body1:
-        'Bhatkanti Express is an independent travel information and discovery publication dedicated to Maharashtra. Beginning with Nashik and expanding across all seven regions of the state, we publish clear, factual destination guides and heritage stories in Marathi, Hindi, and English.',
+        'Bhatkanti Express is your travel discovery platform to explore Maharashtra’s tourist destinations, historical heritage, and scenic nature. Find destination guides alongside Tours & Travels, Hotels, Restaurants, Camping, and Adventure Services all in one place. Make your next journey simpler and more enjoyable by exploring Maharashtra with Bhatkanti Express!',
       body2:
         'As our readership grows, we are building a transparent directory where travelers can discover independent hotels, homestays, taxi operators, and tour services directly.',
       disclaimerTitle: 'Platform Role',
@@ -769,7 +769,7 @@ export const UI: Record<Language, UIStrings> = {
       instagramKicker: 'From Reels to Full Guides',
       instagramTitle: 'On Instagram with Bhatkanti Express',
       instagramSubtitle: 'Every Reel connects directly to its corresponding destination article with routes, history, and visitor notes.',
-      followInstagram: 'Follow @bhatkantiexpress',
+      followInstagram: 'Follow @bhatkanti.express',
       readLinkedArticle: 'Read destination guide',
     },
     common: {

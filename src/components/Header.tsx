@@ -41,20 +41,25 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
   }, []);
 
   const toursNavLabel =
-    lang === 'mr' ? 'टूर्स आणि ट्रॅव्हल्स' : lang === 'hi' ? 'टूर्स और ट्रैवल्स' : 'Tours & Travels';
+    lang === 'mr' ? 'ट्रॅव्हल्स' : lang === 'hi' ? 'ट्रैवल्स' : 'Travels';
   const hotelsNavLabel = lang === 'mr' ? 'हॉटेल्स' : lang === 'hi' ? 'होटल्स' : 'Hotels';
-  const maharashtraNavLabel =
-    lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra';
+  const diningNavLabel = lang === 'mr' ? 'रेस्टॉरंट्स' : lang === 'hi' ? 'रेस्तरां' : 'Dining';
+  const diningMobileLabel =
+    lang === 'mr' ? 'रेस्टॉरंट्स व कॅफे' : lang === 'hi' ? 'रेस्तरां और कैफ़े' : 'Restaurants & Cafes';
+  const adventureNavLabel = lang === 'mr' ? 'ॲडव्हेंचर' : lang === 'hi' ? 'एडवेंचर' : 'Adventure';
+  const adventureMobileLabel =
+    lang === 'mr' ? 'ॲडव्हेंचर व अनुभव' : lang === 'hi' ? 'एडवेंचर और अनुभव' : 'Adventure & Experiences';
   const kumbhNavLabel =
-    lang === 'mr' ? 'सिंहस्थ कुंभ 2027' : lang === 'hi' ? 'सिंहस्थ कुंभ 2027' : 'Kumbh 2027';
+    lang === 'mr' ? 'कुंभ 2027' : lang === 'hi' ? 'कुंभ 2027' : 'Kumbh 2027';
 
   const navItems = [
-    { subpath: '/destinations', label: t.nav.destinations },
-    { subpath: '/travel-services', label: toursNavLabel },
-    { subpath: '/hotels-resorts', label: hotelsNavLabel },
-    { subpath: '/maharashtra-regions', label: maharashtraNavLabel },
-    { subpath: KUMBH_SUBPATH, label: kumbhNavLabel },
-    { subpath: '/blog', label: t.nav.blog },
+    { subpath: '/destinations', label: t.nav.destinations, mobileLabel: t.nav.destinations },
+    { subpath: '/travel-services', label: toursNavLabel, mobileLabel: t.nav.travelServices },
+    { subpath: '/hotels-resorts', label: hotelsNavLabel, mobileLabel: t.nav.hotelsResorts },
+    { subpath: '/restaurants-cafes', label: diningNavLabel, mobileLabel: diningMobileLabel },
+    { subpath: '/adventure-experiences', label: adventureNavLabel, mobileLabel: adventureMobileLabel },
+    { subpath: KUMBH_SUBPATH, label: kumbhNavLabel, mobileLabel: lang === 'mr' ? 'सिंहस्थ कुंभ 2027' : lang === 'hi' ? 'सिंहस्थ कुंभ 2027' : 'Simhastha Kumbh 2027' },
+    { subpath: '/blog', label: t.nav.blog, mobileLabel: t.nav.blog },
   ];
 
   const isNavActive = (subpath: string) => {
@@ -64,8 +69,11 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
     if (subpath === '/hotels-resorts') {
       return activeSubpath === '/hotels-resorts';
     }
-    if (subpath === '/maharashtra-regions') {
-      return activeSubpath === '/maharashtra-regions' || activeSubpath.startsWith('/region/');
+    if (subpath === '/restaurants-cafes') {
+      return activeSubpath === '/restaurants-cafes';
+    }
+    if (subpath === '/adventure-experiences') {
+      return activeSubpath === '/adventure-experiences';
     }
     if (subpath === '/destinations') {
       return (
@@ -155,7 +163,7 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
                     e.preventDefault();
                     onNavigate(item.subpath);
                   }}
-                  className={`relative px-3 xl:px-4 py-2 text-xs xl:text-sm font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                  className={`relative px-2.5 xl:px-3 py-2 text-xs xl:text-[13px] font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
                     isHeroOverlay
                       ? active
                         ? 'text-sahyadri-950 font-semibold'
@@ -280,7 +288,8 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
           <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
             {[
               { subpath: '/', label: t.nav.home },
-              ...navItems,
+              ...navItems.map((i) => ({ subpath: i.subpath, label: i.mobileLabel })),
+              { subpath: '/businesses', label: t.nav.directory },
               { subpath: '/about', label: t.nav.about },
               { subpath: '/list-your-business', label: t.nav.listBusiness },
               { subpath: '/contact', label: t.nav.contact },

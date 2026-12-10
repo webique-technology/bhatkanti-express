@@ -1,15 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Award, Car, CheckCircle2, Compass, Crown, Layers, MapPin, Search, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { DestinationContextBar, getNearbySectionHeading } from '../components/DestinationContextBar';
+import {
+  DestinationContextBar,
+  getExactDestinationHeading,
+  getNearbySectionHeading,
+  getNearbyTagPrefix,
+} from '../components/DestinationContextBar';
 import { DistrictFilterDropdown } from '../components/DistrictFilterDropdown';
 import { SectionWave } from '../components/SectionWaves';
-import { DEMO_BUSINESSES, SUBSCRIPTION_TIER_LABELS, SUBSCRIPTION_TIER_RANK } from '../data/businesses';
+import {
+  DEMO_BUSINESSES,
+  SUBSCRIPTION_TIER_LABELS,
+  SUBSCRIPTION_TIER_RANK,
+  isTravelBusiness,
+} from '../data/businesses';
+import { getDestinationBySlug } from '../data/destinations';
 import { UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
 import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
 import type { BusinessListing, DistrictId, Language, TravelSubCategory } from '../types/content';
-import { partitionBusinessesByDestinationContext } from '../utils/localBusinessPriority';
+import {
+  detectPlaceContextFromSearch,
+  formatContextLocationLine,
+  getBusinessNearbyLocationLabel,
+  partitionBusinessesByDestinationContext,
+} from '../utils/localBusinessPriority';
 
 interface TravelServicesPageProps {
   lang: Language;
@@ -148,7 +164,7 @@ export function TravelServicesPage({
     return 'all';
   };
 
-  const hasIncomingContext = Boolean(initialTaluka || initialFrom);
+  const hasIncomingContext = Boolean(initialTaluka || initialFrom || initialDistrict);
   const [activeSub, setActiveSub] = useState<TravelFilter>(resolveInitialFilter);
   const [selectedDistrict, setSelectedDistrict] = useState<'all' | DistrictId>(resolveInitialDistrict);
   const [contextDismissed, setContextDismissed] = useState(false);
@@ -165,12 +181,30 @@ export function TravelServicesPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialDistrict, initialTaluka, initialFrom]);
 
-  const isDestinationContextActive = hasIncomingContext && !contextDismissed;
-  const resolvedContextDistrict = selectedDistrict !== 'all' ? selectedDistrict : undefined;
+  const searchPlaceContext = useMemo(
+    () => detectPlaceContextFromSearch(searchQuery),
+    [searchQuery],
+  );
+
+  const isDestinationContextActive =
+    (hasIncomingContext && !contextDismissed) || Boolean(searchPlaceContext);
+
+  const resolvedContextDistrict: DistrictId | undefined =
+    searchPlaceContext?.districtId ||
+    (selectedDistrict !== 'all' ? selectedDistrict : undefined);
+  const resolvedContextTaluka: string | undefined =
+    searchPlaceContext?.talukaSlug || (!contextDismissed ? initialTaluka : undefined);
+  const resolvedContextFrom: string | undefined =
+    !searchPlaceContext && !contextDismissed ? initialFrom : undefined;
+
+  const activeDestination = useMemo(
+    () => (resolvedContextFrom ? getDestinationBySlug(resolvedContextFrom) : undefined),
+    [resolvedContextFrom],
+  );
 
   const travelListings = useMemo(
     () =>
-      DEMO_BUSINESSES.filter((b) => b.domain === 'travel').sort(
+      DEMO_BUSINESSES.filter(isTravelBusiness).sort(
         (a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier],
       ),
     [],
@@ -196,7 +230,7 @@ export function TravelServicesPage({
         selectedDistrict === 'all' ||
         item.district === selectedDistrict;
       if (!subOk || !distOk) return false;
-      if (!q) return true;
+      if (!q || searchPlaceContext) return true;
       const distInfo = MAHARASHTRA_DISTRICTS.find((d) => d.id === item.district);
       const haystack = [
         item.name.en,
@@ -225,21 +259,35 @@ export function TravelServicesPage({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [travelListings, activeSub, selectedDistrict, isDestinationContextActive, searchQuery]);
+  }, [travelListings, activeSub, selectedDistrict, isDestinationContextActive, searchQuery, searchPlaceContext]);
 
   const prioritized = useMemo(
     () =>
       partitionBusinessesByDestinationContext(baseFiltered, {
         active: isDestinationContextActive,
         districtId: resolvedContextDistrict,
-        talukaSlug: initialTaluka,
-        destinationSlug: initialFrom,
+        talukaSlug: resolvedContextTaluka,
+        destinationSlug: resolvedContextFrom,
+        nearbyDestinationSlugs: activeDestination?.nearbySlugs,
       }),
-    [baseFiltered, isDestinationContextActive, resolvedContextDistrict, initialTaluka, initialFrom],
+    [
+      baseFiltered,
+      isDestinationContextActive,
+      resolvedContextDistrict,
+      resolvedContextTaluka,
+      resolvedContextFrom,
+      activeDestination,
+    ],
   );
 
   const filtered = prioritized.localItems;
   const nearbyListings = prioritized.nearbyItems;
+
+  const activePlaceLabel = useMemo(() => {
+    if (activeDestination) return activeDestination.name[lang];
+    const locLine = formatContextLocationLine(resolvedContextDistrict, resolvedContextTaluka, lang);
+    return locLine || (lang === 'mr' ? 'महाराष्ट्र' : lang === 'hi' ? 'महाराष्ट्र' : 'Maharashtra');
+  }, [activeDestination, resolvedContextDistrict, resolvedContextTaluka, lang]);
 
   const handleDistrictChange = (next: 'all' | DistrictId) => {
     setContextDismissed(true);
@@ -358,17 +406,20 @@ export function TravelServicesPage({
               <DestinationContextBar
                 lang={lang}
                 districtId={resolvedContextDistrict}
-                talukaSlug={initialTaluka}
-                destinationSlug={initialFrom}
+                talukaSlug={resolvedContextTaluka}
+                destinationSlug={resolvedContextFrom}
                 localCount={filtered.length}
-                onReset={handleResetDestinationContext}
+                onReset={() => {
+                  setSearchQuery('');
+                  handleResetDestinationContext();
+                }}
               />
             )}
           </div>
 
-          {/* Streamlined Tour Cards: Image, Title, Vehicle Type, Service, Location, Detail Btn */}
+          {/* Streamlined Tour Cards: Strict Priority 1 (Exact Destination) -> Priority 2 (Nearby) */}
           {(() => {
-            const renderTravelCard = (svc: BusinessListing) => (
+            const renderTravelCard = (svc: BusinessListing, isNearbyCard = false) => (
               <article
                 key={svc.id}
                 className="group rounded-2xl overflow-hidden border border-paper-200 bg-white shadow-xs hover:shadow-xl card-hover-lift flex flex-col justify-between"
@@ -413,6 +464,15 @@ export function TravelServicesPage({
                       )}
                       <span>{SUBSCRIPTION_TIER_LABELS[svc.planTier][lang]}</span>
                     </p>
+
+                    {isNearbyCard && (
+                      <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-paper-100 border border-paper-200 text-[11px] font-semibold text-sahyadri-900">
+                        <MapPin className="w-3 h-3 text-terracotta-600 shrink-0" aria-hidden="true" />
+                        <span>
+                          {getNearbyTagPrefix(lang)} {getBusinessNearbyLocationLabel(svc, lang)}
+                        </span>
+                      </p>
+                    )}
 
                     {/* 2. Title */}
                     <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-sahyadri-800 transition-colors leading-snug">
@@ -496,18 +556,25 @@ export function TravelServicesPage({
             return (
               <div className="space-y-12">
                 {filtered.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-                    {filtered.map(renderTravelCard)}
+                  <div className="space-y-6">
+                    {isDestinationContextActive && (
+                      <h2 className="font-editorial text-2xl font-bold text-ink-900">
+                        {getExactDestinationHeading(activePlaceLabel, lang)}
+                      </h2>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                      {filtered.map((svc) => renderTravelCard(svc, false))}
+                    </div>
                   </div>
                 )}
 
                 {isDestinationContextActive && nearbyListings.length > 0 && (
                   <div className="space-y-6 pt-6 border-t border-paper-200">
                     <h2 className="font-editorial text-2xl font-bold text-ink-900">
-                      {getNearbySectionHeading(lang)}
+                      {getNearbySectionHeading(lang, activePlaceLabel)}
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-                      {nearbyListings.map(renderTravelCard)}
+                      {nearbyListings.map((svc) => renderTravelCard(svc, true))}
                     </div>
                   </div>
                 )}

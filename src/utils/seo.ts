@@ -1,6 +1,6 @@
 import { LANGUAGE_META } from '../data/i18n';
 import { IMAGES } from '../data/images';
-import { inferOgImageMimeType, SUPPORTED_LANGUAGES, toAbsoluteAssetUrl } from '../seo/routeMeta';
+import { inferOgImageMimeType, SUPPORTED_LANGUAGES, toAbsoluteOgImageUrl } from '../seo/routeMeta';
 import type { Language } from '../types/content';
 
 export interface SEOConfig {
@@ -86,7 +86,7 @@ export function applySEO(config: SEOConfig) {
   upsertMeta('name', 'twitter:title', config.title);
   upsertMeta('name', 'twitter:description', config.description);
 
-  const absImg = toAbsoluteAssetUrl(origin, config.image || IMAGES.sahyadriFort);
+  const absImg = toAbsoluteOgImageUrl(origin, config.image || IMAGES.sahyadriFort);
   upsertMeta('property', 'og:image', absImg);
   upsertMeta('property', 'og:image:secure_url', absImg);
   upsertMeta('property', 'og:image:type', inferOgImageMimeType(absImg));

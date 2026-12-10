@@ -18,4 +18,3 @@ View your app in AI Studio: https://ai.studio/apps/c098a89e-40ef-426e-9030-8610d
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
-# bhatkanti-express

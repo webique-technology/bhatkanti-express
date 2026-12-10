@@ -1,6 +1,6 @@
 import { SUBSCRIPTION_TIER_RANK } from '../data/businesses';
 import { MAHARASHTRA_DISTRICTS, getDistrictLabel } from '../data/maharashtraRegions';
-import type { BusinessListing, Destination, DistrictId, Language, LocalizedText, RegionId } from '../types/content';
+import type { BusinessListing, Destination, DistrictId, Language, LocalizedText } from '../types/content';
 
 export interface DestinationLocationContext {
   districtId?: DistrictId;
@@ -118,9 +118,23 @@ const DESTINATION_LOCATION_MAP: Record<string, { districtId: DistrictId; talukaS
 const ADJACENT_DISTRICTS: Partial<Record<DistrictId, DistrictId[]>> = {
   nashik: ['ahilyanagar', 'pune', 'thane', 'palghar', 'dhule', 'jalgaon', 'chhatrapati-sambhajinagar'],
   raigad: ['pune', 'thane', 'mumbai-suburban', 'mumbai-city', 'ratnagiri', 'satara'],
-  sindhudurg: ['ratnagiri', 'kolhapur', 'raigad', 'satara'],
+  sindhudurg: ['ratnagiri', 'kolhapur'],
   pune: ['nashik', 'raigad', 'satara', 'ahilyanagar', 'thane', 'solapur'],
   ratnagiri: ['sindhudurg', 'raigad', 'satara', 'kolhapur', 'sangli'],
+  satara: ['pune', 'raigad', 'ratnagiri', 'sangli', 'solapur'],
+  kolhapur: ['sindhudurg', 'ratnagiri', 'sangli'],
+  sangli: ['satara', 'kolhapur', 'solapur', 'ratnagiri'],
+  thane: ['mumbai-suburban', 'mumbai-city', 'palghar', 'nashik', 'pune', 'raigad', 'ahilyanagar'],
+  palghar: ['thane', 'nashik'],
+  'mumbai-city': ['mumbai-suburban', 'thane', 'raigad'],
+  'mumbai-suburban': ['mumbai-city', 'thane', 'raigad', 'palghar'],
+  ahilyanagar: ['nashik', 'pune', 'solapur', 'beed', 'chhatrapati-sambhajinagar', 'thane'],
+  'chhatrapati-sambhajinagar': ['nashik', 'jalgaon', 'jalna', 'beed', 'ahilyanagar'],
+  dhule: ['nashik', 'nandurbar', 'jalgaon'],
+  jalgaon: ['nashik', 'dhule', 'chhatrapati-sambhajinagar', 'jalna', 'buldhana'],
+  nandurbar: ['dhule'],
+  nagpur: ['wardha', 'amravati', 'bhandara', 'chandrapur'],
+  amravati: ['akola', 'washim', 'yavatmal', 'wardha', 'nagpur'],
 };
 
 const LEGACY_DISTRICT_ALIASES: Record<string, DistrictId> = {
@@ -221,7 +235,12 @@ export function resolveDestinationLocationContext(destination: Destination): Des
 }
 
 export function buildDestinationBusinessUrl(
-  targetPath: '/hotels-resorts' | '/travel-services' | '/businesses',
+  targetPath:
+    | '/hotels-resorts'
+    | '/restaurants-cafes'
+    | '/travel-services'
+    | '/adventure-experiences'
+    | '/businesses',
   destination: Destination,
   extraParams?: Record<string, string | undefined>,
 ): string {
@@ -249,10 +268,22 @@ export function getTalukaDisplayLabel(talukaSlug: string | undefined, lang: Lang
     .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+function matchesExactDestination(business: BusinessListing, destinationSlug?: string): boolean {
+  if (!destinationSlug) return false;
+  if (business.destinationSlugs && business.destinationSlugs.includes(destinationSlug)) {
+    return true;
+  }
+  return false;
+}
+
 function matchesTaluka(business: BusinessListing, talukaSlug: string, districtId?: DistrictId): boolean {
   const cleanTaluka = normalizeToken(talukaSlug);
   if (!cleanTaluka) return false;
   if (districtId && business.district !== districtId) return false;
+
+  if (business.talukaSlug) {
+    return normalizeToken(business.talukaSlug) === cleanTaluka;
+  }
 
   const known = TALUKA_DIRECTORY[cleanTaluka];
   const tokens = known
@@ -280,38 +311,25 @@ function matchesTaluka(business: BusinessListing, talukaSlug: string, districtId
   return tokens.some((tok) => tok && haystack.includes(tok.toLowerCase()));
 }
 
-function getDistrictRegion(districtId?: DistrictId): RegionId | undefined {
-  if (!districtId) return undefined;
-  const dist = MAHARASHTRA_DISTRICTS.find((d) => d.id === districtId);
-  if (!dist) return undefined;
-  switch (dist.divisionId) {
-    case 'konkan-division':
-      return districtId === 'mumbai-city' || districtId === 'mumbai-suburban' || districtId === 'thane' || districtId === 'palghar'
-        ? 'mumbai-region'
-        : 'konkan';
-    case 'nashik-division':
-      return 'north-maharashtra';
-    case 'pune-division':
-      return districtId === 'pune' ? 'pune-region' : 'western-maharashtra';
-    case 'sambhajinagar-division':
-      return 'marathwada';
-    case 'amravati-division':
-    case 'nagpur-division':
-      return 'vidarbha';
-    default:
-      return undefined;
-  }
-}
-
 function getTierRank(planTier: BusinessListing['planTier']): number {
   return SUBSCRIPTION_TIER_RANK[planTier] ?? 0;
 }
 
+/**
+ * Destination-Based Business Listing Priority:
+ * - Priority 1 (localItems): Businesses directly associated with the selected destination or its
+ *   relevant taluka (or exact district when no taluka is specified).
+ *   Sorted strictly: Premium -> Standard -> Basic (with exact destinationSlug match as tiebreaker).
+ * - Priority 2 (nearbyItems): Businesses from genuinely nearby locations (other talukas in the same
+ *   district, businesses serving explicit nearby destination slugs, or geographically adjacent districts).
+ *   Sorted strictly: Premium -> Standard -> Basic (with closer same-district match as tiebreaker).
+ * - Unrelated distant businesses are strictly excluded when destination context is active.
+ */
 export function partitionBusinessesByDestinationContext(
   items: BusinessListing[],
-  context: DestinationBusinessFilterContext,
+  context: DestinationBusinessFilterContext & { nearbyDestinationSlugs?: string[] },
 ): PrioritizedBusinessResult {
-  if (!context.active || (!context.districtId && !context.talukaSlug)) {
+  if (!context.active || (!context.districtId && !context.talukaSlug && !context.destinationSlug)) {
     const sorted = [...items].sort((a, b) => getTierRank(b.planTier) - getTierRank(a.planTier));
     return {
       localItems: sorted,
@@ -324,54 +342,92 @@ export function partitionBusinessesByDestinationContext(
 
   const targetDistrict = context.districtId;
   const targetTaluka = context.talukaSlug ? normalizeToken(context.talukaSlug) : undefined;
-  const targetRegion = getDistrictRegion(targetDistrict);
+  const targetDestSlug = context.destinationSlug;
   const adjacentList = targetDistrict ? ADJACENT_DISTRICTS[targetDistrict] || [] : [];
+  const nearbySlugSet = new Set<string>(context.nearbyDestinationSlugs || []);
 
-  const talukaMatches: BusinessListing[] = [];
-  const districtMatches: BusinessListing[] = [];
-  const regionalNearby: BusinessListing[] = [];
-  const otherNearby: BusinessListing[] = [];
+  const exactDestinationMatches: BusinessListing[] = [];
+  const nearbyMatches: Array<{ item: BusinessListing; closeness: number }> = [];
   const talukaMatchIds = new Set<string>();
+  let districtMatchCount = 0;
 
   for (const item of items) {
+    const isDirectDestination = matchesExactDestination(item, targetDestSlug);
     const isTalukaMatch = targetTaluka ? matchesTaluka(item, targetTaluka, targetDistrict) : false;
-    if (isTalukaMatch) {
-      talukaMatches.push(item);
+
+    if (isDirectDestination || isTalukaMatch) {
+      exactDestinationMatches.push(item);
       talukaMatchIds.add(item.id);
+      if (targetDistrict && item.district === targetDistrict) {
+        districtMatchCount += 1;
+      }
       continue;
     }
+
+    // When only a district context is active (no specific taluka), same-district items are Priority 1
+    if (!targetTaluka && targetDistrict && item.district === targetDistrict) {
+      exactDestinationMatches.push(item);
+      districtMatchCount += 1;
+      continue;
+    }
+
+    // Priority 2: Nearby Destination Businesses (strictly exclude unrelated distant locations)
+    const matchesExplicitNearbySlug =
+      nearbySlugSet.size > 0 &&
+      Boolean(item.destinationSlugs?.some((slug) => nearbySlugSet.has(slug)));
 
     if (targetDistrict && item.district === targetDistrict) {
-      districtMatches.push(item);
+      // Same district, nearby taluka/corridor
+      districtMatchCount += 1;
+      nearbyMatches.push({ item, closeness: matchesExplicitNearbySlug ? 3 : 2 });
       continue;
     }
 
-    const isNearby =
-      (targetDistrict && adjacentList.includes(item.district)) ||
-      (targetRegion && item.region === targetRegion);
-
-    if (isNearby) {
-      regionalNearby.push(item);
-    } else {
-      otherNearby.push(item);
+    if (matchesExplicitNearbySlug) {
+      nearbyMatches.push({ item, closeness: 2 });
+      continue;
     }
+
+    if (targetDistrict && adjacentList.includes(item.district)) {
+      nearbyMatches.push({ item, closeness: 1 });
+      continue;
+    }
+
+    // Unrelated distant district -> intentionally excluded from destination results
   }
 
-  const byPackage = (a: BusinessListing, b: BusinessListing) =>
-    getTierRank(b.planTier) - getTierRank(a.planTier);
+  // Priority 1 sort: Premium -> Standard -> Basic (exact destinationSlug tiebreaker within same tier)
+  exactDestinationMatches.sort((a, b) => {
+    const tierDiff = getTierRank(b.planTier) - getTierRank(a.planTier);
+    if (tierDiff !== 0) return tierDiff;
+    const aDirect = matchesExactDestination(a, targetDestSlug) ? 1 : 0;
+    const bDirect = matchesExactDestination(b, targetDestSlug) ? 1 : 0;
+    return bDirect - aDirect;
+  });
 
-  talukaMatches.sort(byPackage);
-  districtMatches.sort(byPackage);
-  regionalNearby.sort(byPackage);
-  otherNearby.sort(byPackage);
+  // Priority 2 sort: Premium -> Standard -> Basic (closer nearby location tiebreaker within same tier)
+  nearbyMatches.sort((a, b) => {
+    const tierDiff = getTierRank(b.item.planTier) - getTierRank(a.item.planTier);
+    if (tierDiff !== 0) return tierDiff;
+    return b.closeness - a.closeness;
+  });
 
   return {
-    localItems: [...talukaMatches, ...districtMatches],
-    nearbyItems: [...regionalNearby, ...otherNearby],
+    localItems: exactDestinationMatches,
+    nearbyItems: nearbyMatches.map((entry) => entry.item),
     talukaMatchIds,
-    talukaMatchCount: talukaMatches.length,
-    districtMatchCount: districtMatches.length,
+    talukaMatchCount: talukaMatchIds.size,
+    districtMatchCount,
   };
+}
+
+export function getBusinessNearbyLocationLabel(business: BusinessListing, lang: Language): string {
+  const taluka = getTalukaDisplayLabel(business.talukaSlug, lang);
+  const district = getDistrictLabel(business.district, lang);
+  if (taluka && district && taluka.toLowerCase() !== district.toLowerCase()) {
+    return `${taluka}, ${district}`;
+  }
+  return business.location[lang] || district;
 }
 
 export function formatContextLocationLine(
@@ -386,3 +442,100 @@ export function formatContextLocationLine(
   }
   return taluka || district;
 }
+
+const TALUKA_TO_DISTRICT: Record<string, DistrictId> = {
+  sinnar: 'nashik',
+  trimbakeshwar: 'nashik',
+  igatpuri: 'nashik',
+  niphad: 'nashik',
+  nashik: 'nashik',
+  mahad: 'raigad',
+  malvan: 'sindhudurg',
+};
+
+/**
+ * Detects whether a user's free-text search query refers to a Maharashtra destination,
+ * taluka, or district so category pages can automatically surface exact & nearby businesses.
+ */
+export function detectPlaceContextFromSearch(query: string): DestinationLocationContext | null {
+  const q = query.trim().toLowerCase();
+  if (q.length < 3) return null;
+
+  for (const [talukaSlug, info] of Object.entries(TALUKA_DIRECTORY)) {
+    const matched =
+      talukaSlug === q ||
+      info.label.en.toLowerCase().includes(q) ||
+      info.label.mr.toLowerCase().includes(q) ||
+      info.label.hi.toLowerCase().includes(q) ||
+      info.aliases.some((alias) => {
+        const a = alias.toLowerCase();
+        return a.length >= 3 && (q.includes(a) || a.includes(q));
+      });
+    if (matched) {
+      return {
+        districtId: TALUKA_TO_DISTRICT[talukaSlug],
+        talukaSlug,
+        talukaLabel: info.label,
+      };
+    }
+  }
+
+  const districtId = resolveDistrictIdFromText(q);
+  if (districtId) {
+    return { districtId };
+  }
+
+  return null;
+}
+
+export interface RecommendedPremiumOptions {
+  preferredDomain?: 'stay' | 'travel' | 'dining' | 'adventure';
+  preferredSubCategory?: string;
+  limit?: number;
+}
+
+/**
+ * Returns the nearest Premium-tier package businesses for a destination/place context,
+ * strictly respecting Priority 1 (exact destination/taluka) before Priority 2 (nearby locations)
+ * and excluding unrelated distant districts.
+ */
+export function getRecommendedPremiumNearPlace(
+  allBusinesses: BusinessListing[],
+  context: DestinationBusinessFilterContext & { nearbyDestinationSlugs?: string[] },
+  options: RecommendedPremiumOptions = {},
+): BusinessListing[] {
+  const { preferredDomain, preferredSubCategory, limit = 3 } = options;
+  const premiumOnly = allBusinesses.filter((b) => b.planTier === 'premium');
+  if (premiumOnly.length === 0) return [];
+
+  const partitioned = partitionBusinessesByDestinationContext(premiumOnly, {
+    ...context,
+    active: Boolean(context.districtId || context.talukaSlug || context.destinationSlug),
+  });
+
+  const scorePreference = (b: BusinessListing): number => {
+    let score = 0;
+    if (preferredSubCategory && b.subCategory === preferredSubCategory) score += 4;
+    if (preferredDomain && b.domain === preferredDomain) score += 2;
+    return score;
+  };
+
+  const localSorted = [...partitioned.localItems].sort(
+    (a, b) => scorePreference(b) - scorePreference(a),
+  );
+  const nearbySorted = [...partitioned.nearbyItems].sort(
+    (a, b) => scorePreference(b) - scorePreference(a),
+  );
+
+  const combined: BusinessListing[] = [];
+  const seen = new Set<string>();
+  for (const item of [...localSorted, ...nearbySorted]) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    combined.push(item);
+    if (combined.length >= limit) break;
+  }
+
+  return combined;
+}
+

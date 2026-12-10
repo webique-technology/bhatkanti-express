@@ -227,6 +227,36 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    // Validation Blueprint: ContactMessage (PII-isolated Contact Us submission)
+    function isValidContactMessage(data, messageId) {
+      return data.keys().hasAll([
+          'messageId',
+          'name',
+          'email',
+          'topic',
+          'message',
+          'sourcePage',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'messageId',
+          'name',
+          'email',
+          'topic',
+          'message',
+          'sourcePage',
+          'createdAt'
+        ])
+        && isValidId(data.messageId, 64)
+        && data.messageId == messageId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.sourcePage is string && data.sourcePage.size() >= 1 && data.sourcePage.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
     // Website Monthly, Overall & Unique Visitor Traffic Counters
     match /siteStats/{statId} {
       allow get: if isAllowedSiteStatId(statId);
@@ -359,6 +389,19 @@ service cloud.firestore {
 
       allow create: if isValidId(registrationId, 64)
         && isValidBusinessRegistration(incoming(), registrationId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Private Contact Us Messages (Write-once for visitors, Admin-only Read)
+    match /contactMessages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId, 64);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(messageId, 64)
+        && isValidContactMessage(incoming(), messageId)
         && incoming().createdAt == request.time;
 
       allow update: if false;

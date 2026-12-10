@@ -18,7 +18,7 @@ import {
   generateUnifiedSitemapXml,
 } from './src/seo/sitemap';
 
-const DEFAULT_SSG_ORIGIN = 'https://bhatkantiexpress.in';
+const DEFAULT_SSG_ORIGIN = 'https://boreal-sienna-wren-78.hostingersite.com';
 
 export default defineConfig(() => {
   return {
@@ -59,9 +59,12 @@ export default defineConfig(() => {
             return;
           }
           const baseTemplate = fs.readFileSync(templatePath, 'utf-8');
+          const envAppUrl = (process.env.APP_URL || '').trim();
+          const isInternalPreviewUrl =
+            /https?:\/\/ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9.-]+\.run\.app/i.test(envAppUrl);
           const buildOrigin = (
-            process.env.APP_URL ||
             process.env.VITE_SITE_URL ||
+            (!isInternalPreviewUrl && envAppUrl ? envAppUrl : '') ||
             DEFAULT_SSG_ORIGIN
           ).replace(/\/$/, '');
           const buildDate = new Date().toISOString().slice(0, 10);

@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { BRAND_SOCIALS } from '../data/brandSocials';
 import type { Language } from '../types/content';
 import { SectionWave } from './SectionWaves';
 
@@ -15,23 +16,23 @@ const COPY = {
       {
         id: 'instagram',
         name: 'Instagram',
-        handle: '@bhatkantiexpress',
+        handle: BRAND_SOCIALS.instagramHandle,
         cta: 'फॉलो करा',
-        href: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
+        href: BRAND_SOCIALS.instagram,
       },
       {
         id: 'youtube',
         name: 'YouTube',
-        handle: 'Bhatkanti Express',
+        handle: BRAND_SOCIALS.youtubeHandle,
         cta: 'सबस्क्राईब',
-        href: 'https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe',
+        href: BRAND_SOCIALS.youtube,
       },
       {
         id: 'facebook',
         name: 'Facebook',
-        handle: 'Bhatkanti Page',
+        handle: BRAND_SOCIALS.facebookLabel,
         cta: 'फॉलो करा',
-        href: 'https://www.facebook.com/share/1A1vj2ryKD/',
+        href: BRAND_SOCIALS.facebook,
       },
       {
         id: 'whatsapp',
@@ -49,23 +50,23 @@ const COPY = {
       {
         id: 'instagram',
         name: 'Instagram',
-        handle: '@bhatkantiexpress',
+        handle: BRAND_SOCIALS.instagramHandle,
         cta: 'फॉलो करें',
-        href: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
+        href: BRAND_SOCIALS.instagram,
       },
       {
         id: 'youtube',
         name: 'YouTube',
-        handle: 'Bhatkanti Express',
+        handle: BRAND_SOCIALS.youtubeHandle,
         cta: 'सब्सक्राइब',
-        href: 'https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe',
+        href: BRAND_SOCIALS.youtube,
       },
       {
         id: 'facebook',
         name: 'Facebook',
-        handle: 'Bhatkanti Page',
+        handle: BRAND_SOCIALS.facebookLabel,
         cta: 'फॉलो करें',
-        href: 'https://www.facebook.com/share/1A1vj2ryKD/',
+        href: BRAND_SOCIALS.facebook,
       },
       {
         id: 'whatsapp',
@@ -83,23 +84,23 @@ const COPY = {
       {
         id: 'instagram',
         name: 'Instagram',
-        handle: '@bhatkantiexpress',
+        handle: BRAND_SOCIALS.instagramHandle,
         cta: 'Follow',
-        href: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
+        href: BRAND_SOCIALS.instagram,
       },
       {
         id: 'youtube',
         name: 'YouTube',
-        handle: 'Bhatkanti Express',
+        handle: BRAND_SOCIALS.youtubeHandle,
         cta: 'Subscribe',
-        href: 'https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe',
+        href: BRAND_SOCIALS.youtube,
       },
       {
         id: 'facebook',
         name: 'Facebook',
-        handle: 'Bhatkanti Page',
+        handle: BRAND_SOCIALS.facebookLabel,
         cta: 'Follow',
-        href: 'https://www.facebook.com/share/1A1vj2ryKD/',
+        href: BRAND_SOCIALS.facebook,
       },
       {
         id: 'whatsapp',

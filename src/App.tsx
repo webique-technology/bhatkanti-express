@@ -5,12 +5,19 @@ import { Header } from './components/Header';
 import { LanguageSuggestionBar } from './components/LanguageSuggestionBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { BLOG_ARTICLES, getBlogBySlug } from './data/blogs';
-import { DEMO_BUSINESSES } from './data/businesses';
+import {
+  DEMO_BUSINESSES,
+  isAdventureBusiness,
+  isDiningBusiness,
+  isStayBusiness,
+  isTravelBusiness,
+} from './data/businesses';
 import { DESTINATIONS, getDestinationBySlug } from './data/destinations';
 import { UI } from './data/i18n';
 import { IMAGES } from './data/images';
 import { CATEGORIES, REGIONS } from './data/regionsAndCategories';
 import { AboutPage } from './pages/AboutPage';
+import { ADVENTURE_SEO_FAQS, AdventureExperiencesPage } from './pages/AdventureExperiencesPage';
 import { BlogDetailPage } from './pages/BlogDetailPage';
 import { BlogListPage } from './pages/BlogListPage';
 import { BusinessDetailPage } from './pages/BusinessDetailPage';
@@ -23,9 +30,10 @@ import { HomePage } from './pages/HomePage';
 import { HOTELS_SEO_FAQS, HotelsStaysPage } from './pages/HotelsStaysPage';
 import { LegalPage } from './pages/LegalPage';
 import { ListBusinessPage } from './pages/ListBusinessPage';
-import { MaharashtraRegionsPage } from './pages/maharashtraRegions';
+import { MaharashtraRegionsPage } from './pages/MaharashtraRegionsPage';
 import { OwnerEnquiriesPage } from './pages/OwnerEnquiriesPage';
 import { RegionPage } from './pages/RegionPage';
+import { RESTAURANTS_SEO_FAQS, RestaurantsCafesPage } from './pages/RestaurantsCafesPage';
 import { SimhasthaKumbhPage } from './pages/SimhasthaKumbhPage';
 import { TRAVEL_SEO_FAQS, TravelServicesPage } from './pages/TravelServicesPage';
 import { buildKumbhSeoData, KUMBH_ROUTE_SLUG } from './data/kumbhMela2027';
@@ -45,7 +53,7 @@ import {
   resolveStaticRouteOgImage,
 } from './seo/routeMeta';
 import { applySEO } from './utils/seo';
-import { buildBusinessSharePayload } from './utils/shareMeta';
+import { buildBusinessSharePayload, buildWebsiteOgDescription } from './utils/shareMeta';
 import { recordWebsitePageView } from './utils/visitors';
 
 export default function App() {
@@ -380,18 +388,18 @@ export default function App() {
     } else if (segments[0] === 'hotels-resorts') {
       title =
         lang === 'mr'
-          ? `महाराष्ट्रातील हॉटेल्स, रिसॉर्ट्स, होमस्टे व रेस्टॉरंट्स | ${brand}`
+          ? `महाराष्ट्रातील हॉटेल्स, रिसॉर्ट्स व होमस्टे | ${brand}`
           : lang === 'hi'
-            ? `महाराष्ट्र के होटल, रिसॉर्ट्स, होमस्टे और रेस्तरां | ${brand}`
-            : `Hotels, Resorts, Homestays & Restaurants in Maharashtra | ${brand}`;
+            ? `महाराष्ट्र के होटल, रिसॉर्ट्स और होमस्टे | ${brand}`
+            : `Hotels, Resorts & Homestays in Maharashtra | ${brand}`;
       description =
         lang === 'mr'
-          ? 'नाशिक, इगतपुरी, त्र्यंबकेश्वर आणि कोकणातील स्वतंत्र हॉटेल्स, रिसॉर्ट्स, होमस्टे आणि अस्सल महाराष्ट्रीयन रेस्टॉरंट्सची खोली तपशील व थेट चौकशी निर्देशिका.'
+          ? 'नाशिक, इगतपुरी, त्र्यंबकेश्वर आणि कोकणातील स्वतंत्र हॉटेल्स, रिसॉर्ट्स आणि होमस्टेची खोली तपशील व थेट चौकशी निर्देशिका.'
           : lang === 'hi'
-            ? 'नाशिक, इगतपुरी, त्र्यंबकेश्वर और कोंकण के स्वतंत्र होटल, रिसॉर्ट्स, होमस्टे और पारंपरिक रेस्तरां के कमरे व सीधी पूछताछ निर्देशिका।'
-            : 'Discover independent hotels, Sahyadri resorts, coastal homestays, and Maharashtrian restaurants across Nashik, Igatpuri & Konkan with room details and 0% commission enquiries.';
+            ? 'नाशिक, इगतपुरी, त्र्यंबकेश्वर और कोंकण के स्वतंत्र होटल, रिसॉर्ट्स और होमस्टे के कमरे व सीधी पूछताछ निर्देशिका।'
+            : 'Discover independent hotels, Sahyadri resorts, and coastal homestays across Maharashtra with room details and 0% commission direct enquiries.';
       image = resolveStaticRouteOgImage('hotels-resorts');
-      const stayItems = DEMO_BUSINESSES.filter((b) => b.domain === 'stay');
+      const stayItems = DEMO_BUSINESSES.filter(isStayBusiness);
       breadcrumbItems = [
         { label: t.nav.home, subpath: '/' },
         { label: t.nav.directory, subpath: '/businesses' },
@@ -421,6 +429,98 @@ export default function App() {
           acceptedAnswer: { '@type': 'Answer', text: faq.a },
         })),
       });
+    } else if (segments[0] === 'restaurants-cafes') {
+      const diningLabel =
+        lang === 'mr' ? 'रेस्टॉरंट्स व कॅफे' : lang === 'hi' ? 'रेस्तरां और कैफ़े' : 'Restaurants & Cafes';
+      title =
+        lang === 'mr'
+          ? `महाराष्ट्रातील रेस्टॉरंट्स, कॅफे, ढाबे व फॅमिली डायनिंग | ${brand}`
+          : lang === 'hi'
+            ? `महाराष्ट्र के रेस्तरां, कैफ़े, ढाबे और फैमिली डाइनिंग | ${brand}`
+            : `Restaurants, Cafes, Dhabas & Family Dining in Maharashtra | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'नाशिक, इगतपुरी, पुणे, कोकण आणि संपूर्ण महाराष्ट्रातील शाकाहारी, मांसाहारी रेस्टॉरंट्स, कॅफे, महामार्ग ढाबे आणि कुटुंब भोजनालयांची थेट माहिती.'
+          : lang === 'hi'
+            ? 'नाशिक, इगतपुरी, पुणे, कोंकण और संपूर्ण महाराष्ट्र के शाकाहारी, मांसाहारी रेस्तरां, कैफ़े, हाईवे ढाबे और फैमिली रेस्तरां की सीधी जानकारी।'
+            : 'Explore restaurants, cafes, highway dhabas, and family dining across Maharashtra with food types, cuisines, specialties, hours, and direct enquiries.';
+      image = resolveStaticRouteOgImage('restaurants-cafes');
+      const diningItems = DEMO_BUSINESSES.filter(isDiningBusiness);
+      breadcrumbItems = [
+        { label: t.nav.home, subpath: '/' },
+        { label: t.nav.directory, subpath: '/businesses' },
+        { label: diningLabel },
+      ];
+      primarySchema = {
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        inLanguage: lang,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: diningItems.length,
+          itemListElement: diningItems.map((b, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: b.name[lang],
+            url: `${origin}${buildBusinessProfilePath(lang, b.slug)}`,
+          })),
+        },
+      };
+      extraSchemas.push({
+        '@type': 'FAQPage',
+        mainEntity: RESTAURANTS_SEO_FAQS[lang].map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: { '@type': 'Answer', text: faq.a },
+        })),
+      });
+    } else if (segments[0] === 'adventure-experiences') {
+      const advLabel =
+        lang === 'mr' ? 'ॲडव्हेंचर व अनुभव' : lang === 'hi' ? 'एडवेंचर और अनुभव' : 'Adventure & Experiences';
+      title =
+        lang === 'mr'
+          ? `महाराष्ट्रातील कॅम्पिंग, ट्रेकिंग, जलक्रीडा व ॲडव्हेंचर अनुभव | ${brand}`
+          : lang === 'hi'
+            ? `महाराष्ट्र के कैंपिंग, ट्रेकिंग, वाटर एक्टिविटी और एडवेंचर अनुभव | ${brand}`
+            : `Camping, Trekking, Water Activities & Adventure Experiences in Maharashtra | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'सह्याद्रीतील कॅम्पिंग साइट्स, ट्रेकिंग व हायकिंग, ॲडव्हेंचर पार्क्स, वॉटर ॲक्टिव्हिटीज, ग्लॅम्पिंग आणि निसर्ग अनुभवांची थेट चौकशी निर्देशिका.'
+          : lang === 'hi'
+            ? 'सह्याद्रि में कैंपिंग साइट्स, ट्रेकिंग व हाइकिंग, एडवेंचर पार्क, वाटर एक्टिविटी, ग्लैम्पिंग और नेचर अनुभवों की सीधी पूछताछ निर्देशिका।'
+            : 'Discover Maharashtra camping sites, Sahyadri trekking, water activities, adventure parks, glamping, and outdoor nature experiences with direct enquiries.';
+      image = resolveStaticRouteOgImage('adventure-experiences');
+      const adventureItems = DEMO_BUSINESSES.filter(isAdventureBusiness);
+      breadcrumbItems = [
+        { label: t.nav.home, subpath: '/' },
+        { label: t.nav.directory, subpath: '/businesses' },
+        { label: advLabel },
+      ];
+      primarySchema = {
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        inLanguage: lang,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: adventureItems.length,
+          itemListElement: adventureItems.map((b, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: b.name[lang],
+            url: `${origin}${buildBusinessProfilePath(lang, b.slug)}`,
+          })),
+        },
+      };
+      extraSchemas.push({
+        '@type': 'FAQPage',
+        mainEntity: ADVENTURE_SEO_FAQS[lang].map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: { '@type': 'Answer', text: faq.a },
+        })),
+      });
     } else if (segments[0] === 'travel-services' || segments[0] === 'tour-packages') {
       const label = segments[0] === 'tour-packages' ? t.nav.tourPackages : t.nav.travelServices;
       title =
@@ -436,7 +536,7 @@ export default function App() {
             ? 'नाशिक, त्र्यंबकेश्वर, पुणे, मुंबई और कोंकण के लिए स्वतंत्र टैक्सी, इनोवा एसयूवी, टेम्पो ट्रैवलर और टूर पैकेज की सीधी पूछताछ निर्देशिका।'
             : 'Compare independent Maharashtra cab operators, AC Sedans, Innova SUVs, Tempo Travellers, and heritage tour packages with direct enquiries and zero booking commissions.';
       image = resolveStaticRouteOgImage(segments[0]);
-      const travelItems = DEMO_BUSINESSES.filter((b) => b.domain === 'travel');
+      const travelItems = DEMO_BUSINESSES.filter(isTravelBusiness);
       breadcrumbItems = [
         { label: t.nav.home, subpath: '/' },
         { label: t.nav.directory, subpath: '/businesses' },
@@ -469,8 +569,9 @@ export default function App() {
     } else if (segments[0] === 'businesses' && segments[1]) {
       const biz = DEMO_BUSINESSES.find((b) => b.slug === segments[1]);
       if (biz) {
-        const isStayBiz = biz.domain === 'stay';
-        const isRestBiz = biz.subCategory === 'restaurant';
+        const isDiningBiz = isDiningBusiness(biz);
+        const isAdvBiz = isAdventureBusiness(biz);
+        const isStayBiz = isStayBusiness(biz);
         const shareMeta = buildBusinessSharePayload(biz, lang);
         const directProfilePath = buildBusinessProfilePath(lang, biz.slug);
         canonicalPathOverride = directProfilePath;
@@ -483,52 +584,97 @@ export default function App() {
         title = shareMeta.ogTitle;
         description = shareMeta.ogDescription;
         image = biz.coverImage;
+        const parentCrumb = isDiningBiz
+          ? {
+              label:
+                lang === 'mr' ? 'रेस्टॉरंट्स व कॅफे' : lang === 'hi' ? 'रेस्तरां और कैफ़े' : 'Restaurants & Cafes',
+              subpath: '/restaurants-cafes',
+            }
+          : isAdvBiz
+            ? {
+                label:
+                  lang === 'mr' ? 'ॲडव्हेंचर व अनुभव' : lang === 'hi' ? 'एडवेंचर और अनुभव' : 'Adventure & Experiences',
+                subpath: '/adventure-experiences',
+              }
+            : isStayBiz
+              ? { label: t.nav.hotelsResorts, subpath: '/hotels-resorts' }
+              : { label: t.nav.travelServices, subpath: '/travel-services' };
         breadcrumbItems = [
           { label: t.nav.home, subpath: '/' },
           { label: t.nav.directory, subpath: '/businesses' },
-          {
-            label: isStayBiz ? t.nav.hotelsResorts : t.nav.travelServices,
-            subpath: isStayBiz ? '/hotels-resorts' : '/travel-services',
-          },
+          parentCrumb,
           { label: biz.name[lang] },
         ];
-        primarySchema = isRestBiz
+        const basePostal = {
+          '@type': 'PostalAddress',
+          ...(biz.address?.[lang] ? { streetAddress: biz.address[lang] } : {}),
+          addressLocality: biz.location[lang],
+          addressRegion: 'Maharashtra',
+          addressCountry: 'IN',
+        };
+        primarySchema = isDiningBiz
           ? {
               '@type': 'Restaurant',
               name: biz.name[lang],
               description: biz.description[lang],
               url: `${origin}${directProfilePath}`,
-              servesCuisine: 'Maharashtrian',
-              address: { '@type': 'PostalAddress', addressLocality: biz.location[lang], addressRegion: 'Maharashtra', addressCountry: 'IN' },
+              ...(biz.cuisineTypes && biz.cuisineTypes.length > 0
+                ? { servesCuisine: biz.cuisineTypes.map((c) => c[lang]) }
+                : {}),
+              ...(biz.approxCostPerPerson?.[lang] ? { priceRange: biz.approxCostPerPerson[lang] } : {}),
+              ...(biz.operatingHours?.[lang] ? { openingHours: biz.operatingHours[lang] } : {}),
+              ...(biz.googleMapsUrl ? { hasMap: biz.googleMapsUrl } : {}),
+              address: basePostal,
               inLanguage: lang,
             }
-          : isStayBiz
+          : isAdvBiz
             ? {
-                '@type': 'LodgingBusiness',
+                '@type': ['LocalBusiness', 'SportsActivityLocation'],
                 name: biz.name[lang],
                 description: biz.description[lang],
                 url: `${origin}${directProfilePath}`,
-                address: { '@type': 'PostalAddress', addressLocality: biz.location[lang], addressRegion: 'Maharashtra', addressCountry: 'IN' },
-                amenityFeature: (biz.propertyAmenities || []).map((am) => ({
-                  '@type': 'LocationFeatureSpecification',
-                  name: am[lang],
-                  value: true,
-                })),
+                ...(biz.approxPricing?.[lang] ? { priceRange: biz.approxPricing[lang] } : {}),
+                ...(biz.googleMapsUrl ? { hasMap: biz.googleMapsUrl } : {}),
+                address: basePostal,
+                ...(biz.activityTypes && biz.activityTypes.length > 0
+                  ? {
+                      makesOffer: biz.activityTypes.map((act) => ({
+                        '@type': 'Offer',
+                        itemOffered: { '@type': 'Service', name: act[lang] },
+                      })),
+                    }
+                  : {}),
                 inLanguage: lang,
               }
-            : {
-                '@type': 'TravelAgency',
-                name: biz.name[lang],
-                description: biz.description[lang],
-                url: `${origin}${directProfilePath}`,
-                areaServed: 'Maharashtra, India',
-                address: { '@type': 'PostalAddress', addressLocality: biz.location[lang], addressRegion: 'Maharashtra', addressCountry: 'IN' },
-                makesOffer: (biz.availableVehicles || []).map((v) => ({
-                  '@type': 'Offer',
-                  itemOffered: { '@type': 'Service', name: `${v.name[lang]} (${v.seating[lang]})` },
-                })),
-                inLanguage: lang,
-              };
+            : isStayBiz
+              ? {
+                  '@type': 'LodgingBusiness',
+                  name: biz.name[lang],
+                  description: biz.description[lang],
+                  url: `${origin}${directProfilePath}`,
+                  ...(biz.googleMapsUrl ? { hasMap: biz.googleMapsUrl } : {}),
+                  address: basePostal,
+                  amenityFeature: (biz.propertyAmenities || []).map((am) => ({
+                    '@type': 'LocationFeatureSpecification',
+                    name: am[lang],
+                    value: true,
+                  })),
+                  inLanguage: lang,
+                }
+              : {
+                  '@type': 'TravelAgency',
+                  name: biz.name[lang],
+                  description: biz.description[lang],
+                  url: `${origin}${directProfilePath}`,
+                  areaServed: 'Maharashtra, India',
+                  ...(biz.googleMapsUrl ? { hasMap: biz.googleMapsUrl } : {}),
+                  address: basePostal,
+                  makesOffer: (biz.availableVehicles || []).map((v) => ({
+                    '@type': 'Offer',
+                    itemOffered: { '@type': 'Service', name: `${v.name[lang]} (${v.seating[lang]})` },
+                  })),
+                  inLanguage: lang,
+                };
       } else {
         applyNotFound();
       }
@@ -686,9 +832,15 @@ export default function App() {
       ],
     };
 
+    const isBusinessDetailRoute = Boolean(canonicalPathOverride);
+    const resolvedDescription =
+      isBusinessDetailRoute || isNotFound
+        ? description
+        : buildWebsiteOgDescription(lang, description);
+
     applySEO({
       title,
-      description,
+      description: resolvedDescription,
       lang,
       routePathWithoutLang: subpath === '/' ? '' : subpath,
       type,
@@ -777,6 +929,32 @@ export default function App() {
     if (first === 'hotels-resorts') {
       return (
         <HotelsStaysPage
+          lang={lang}
+          initialSub={query.get('sub') || undefined}
+          initialDistrict={query.get('district') || undefined}
+          initialTaluka={query.get('taluka') || undefined}
+          initialFrom={query.get('from') || undefined}
+          onNavigate={navigate}
+        />
+      );
+    }
+
+    if (first === 'restaurants-cafes') {
+      return (
+        <RestaurantsCafesPage
+          lang={lang}
+          initialSub={query.get('sub') || undefined}
+          initialDistrict={query.get('district') || undefined}
+          initialTaluka={query.get('taluka') || undefined}
+          initialFrom={query.get('from') || undefined}
+          onNavigate={navigate}
+        />
+      );
+    }
+
+    if (first === 'adventure-experiences') {
+      return (
+        <AdventureExperiencesPage
           lang={lang}
           initialSub={query.get('sub') || undefined}
           initialDistrict={query.get('district') || undefined}

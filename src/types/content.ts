@@ -170,12 +170,16 @@ export interface BlogArticle {
   practicalChecklist: LocalizedText[];
 }
 
+export type BusinessDomain = 'stay' | 'travel' | 'dining' | 'adventure';
+
 export type BusinessCategory =
   | 'hotels-resorts'
   | 'homestays'
   | 'tour-packages'
   | 'taxi-travel-services'
-  | 'restaurants';
+  | 'restaurants'
+  | 'restaurants-cafes'
+  | 'adventure-experiences';
 
 export type StaySubCategory =
   | 'heritage-hotel'
@@ -184,11 +188,29 @@ export type StaySubCategory =
   | 'pilgrim-stay'
   | 'restaurant';
 
+export type DiningSubCategory =
+  | 'restaurant'
+  | 'cafe'
+  | 'dhaba'
+  | 'family-restaurant'
+  | 'other-dining';
+
 export type TravelSubCategory =
   | 'local-taxi'
   | 'outstation-cab'
   | 'heritage-package'
   | 'coastal-package';
+
+export type AdventureSubCategory =
+  | 'camping-site'
+  | 'trekking-hiking'
+  | 'adventure-activity'
+  | 'water-activity'
+  | 'adventure-park'
+  | 'glamping'
+  | 'nature-outdoor';
+
+export type FoodType = 'veg' | 'non-veg' | 'both';
 
 export type SubscriptionTier = 'basic' | 'standard' | 'premium';
 
@@ -217,6 +239,22 @@ export interface VehicleOption {
   sampleRateNote: LocalizedText;
 }
 
+export interface SpecialMenuItem {
+  id: string;
+  name: LocalizedText;
+  image: string;
+  description?: LocalizedText;
+  priceNote?: LocalizedText;
+  foodTag?: FoodType;
+}
+
+export interface AdventureActivityItem {
+  id: string;
+  title: LocalizedText;
+  image: string;
+  safetyNote?: LocalizedText;
+}
+
 export type BusinessApprovalStatus = 'approved' | 'pending' | 'rejected' | 'deleted';
 
 export interface BusinessListing {
@@ -230,12 +268,16 @@ export interface BusinessListing {
   isFreePilot?: boolean;
   /** Optional ISO timestamp of when the business registration was approved. */
   registeredAt?: string;
-  domain: 'stay' | 'travel';
-  subCategory: StaySubCategory | TravelSubCategory;
+  domain: BusinessDomain;
+  subCategory: StaySubCategory | TravelSubCategory | DiningSubCategory | AdventureSubCategory;
   name: LocalizedText;
   category: BusinessCategory;
   region: RegionId;
   district: DistrictId;
+  /** Optional explicit taluka slug for exact destination-to-business priority matching */
+  talukaSlug?: string;
+  /** Optional explicit destination slugs directly served by this business */
+  destinationSlugs?: string[];
   location: LocalizedText;
   planTier: SubscriptionTier;
   /** Optional opt-in/opt-out for the plan-linked customer referral discount (defaults to opted-in unless explicitly false). */
@@ -252,9 +294,26 @@ export interface BusinessListing {
   roomTypes?: RoomTypeOption[];
   checkInOut?: LocalizedText;
   propertyAmenities?: LocalizedText[];
-  /** Restaurant specific structured details */
+  /** Restaurants & Cafes specific structured details */
+  foodType?: FoodType;
+  cuisineTypes?: LocalizedText[];
+  menuPhotos?: GalleryPhoto[];
+  specialMenuItems?: SpecialMenuItem[];
+  tableBookingImages?: GalleryPhoto[];
   diningSpecialties?: LocalizedText[];
+  approxCostPerPerson?: LocalizedText;
   operatingHours?: LocalizedText;
+  weeklyOff?: LocalizedText;
+  diningFacilities?: LocalizedText[];
+  /** Adventure & Experiences specific structured details */
+  activityTypes?: LocalizedText[];
+  adventureActivities?: AdventureActivityItem[];
+  activityDuration?: LocalizedText;
+  approxPricing?: LocalizedText;
+  availableDatesAndTimings?: LocalizedText;
+  ageAndFitnessRequirements?: LocalizedText;
+  adventureInclusions?: LocalizedText[];
+  safetyInformation?: LocalizedText;
   /** Tours / Cabs / Packages specific structured details (shown conditionally by subscription tier) */
   availableVehicles?: VehicleOption[];
   pickupHubs?: LocalizedText;
@@ -305,11 +364,19 @@ export interface LeadEnquiry {
     vehiclePreference?: string;
     passengers?: string;
   };
+  /** Optional rich adventure & experience enquiry payload */
+  adventureDetails?: {
+    activityPreference?: string;
+    preferredDate?: string;
+    participants?: string;
+  };
   enquiryDate: string;
   sourcePage: string;
   utmSource: string;
   status: 'new_demo_recorded';
 }
+
+export type BillingCycle = 'monthly' | 'six_months' | 'yearly';
 
 export interface SubscriptionPlan {
   id: SubscriptionTier;

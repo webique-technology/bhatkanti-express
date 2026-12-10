@@ -1,5 +1,11 @@
 import { IMAGES } from './images';
-import type { BusinessListing, InstagramReel, SubscriptionPlan } from '../types/content';
+import type {
+  BillingCycle,
+  BusinessListing,
+  InstagramReel,
+  LocalizedText,
+  SubscriptionPlan,
+} from '../types/content';
 
 export const DEMO_BUSINESSES: BusinessListing[] = [
   // =========================================================================
@@ -409,20 +415,25 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       en: 'Sample listing — seasonal availability is confirmed directly with the independent host.',
     },
   },
+  // =========================================================================
+  // RESTAURANTS & CAFES (STRICTLY DEMO / SAMPLE PREVIEWS)
+  // =========================================================================
   {
     id: 'DEMO-REST-001',
     slug: 'demo-sahyadri-thali-bhojanalay-nashik',
     isDemo: true,
-    domain: 'stay',
-    subCategory: 'restaurant',
+    domain: 'dining',
+    subCategory: 'family-restaurant',
     name: {
-      mr: 'सह्याद्री अस्सल महाराष्ट्रीयन थाळी व भोजनालय (नमुना नोंद)',
-      hi: 'सह्याद्रि महाराष्ट्रीयन थाली व भोजनालय (नमूना प्रविष्टि)',
-      en: 'Sahyadri Traditional Maharashtrian Thali & Dining (Demo Listing)',
+      mr: 'सह्याद्री अस्सल महाराष्ट्रीयन थाळी व फॅमिली रेस्टॉरंट (नमुना नोंद)',
+      hi: 'सह्याद्रि महाराष्ट्रीयन थाली व फैमिली रेस्तरां (नमूना प्रविष्टि)',
+      en: 'Sahyadri Traditional Maharashtrian Thali & Family Restaurant (Demo Listing)',
     },
-    category: 'restaurants',
+    category: 'restaurants-cafes',
     region: 'north-maharashtra',
     district: 'nashik',
+    talukaSlug: 'nashik',
+    destinationSlugs: ['panchavati-nashik', 'ramkund-nashik', 'gangapur-dam-nashik'],
     location: {
       mr: 'गंगापूर रोड – पंचवटी मार्ग, नाशिक',
       hi: 'गंगापुर रोड – पंचवटी मार्ग, नाशिक',
@@ -433,38 +444,121 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
     galleryImages: [
       {
         src: IMAGES.panchavatiGhats,
-        caption: { mr: 'नाशिक शहर व गोदावरी परिसर संदर्भ (नमुना)', hi: 'नाशिक शहर व गोदावरी संदर्भ (नमूना)', en: 'Nashik heritage neighborhood context (Sample)' },
+        caption: { mr: 'नाशिक शहर व गोदावरी परिसर संदर्भ (नमुना)', hi: 'नाशिक शहर व गोदावरी संदर्भ (नमूना)', en: 'Nashik heritage neighborhood dining context (Sample)' },
+      },
+      {
+        src: IMAGES.roomDeluxeCourtyard,
+        caption: { mr: 'कुटुंब बैठक व्यवस्था संदर्भ (नमुना)', hi: 'पारिवारिक डाइनिंग हॉल संदर्भ (नमूना)', en: 'Family dining hall ambience (Sample)' },
+      },
+    ],
+    menuPhotos: [
+      {
+        src: '/src/assets/images/maharashtrian_special_thali_1796917986869.jpg',
+        caption: { mr: 'अस्सल महाराष्ट्रीयन थाळी मेनू (नमुना)', hi: 'पारंपरिक महाराष्ट्रीयन थाली मेनू (नमूना)', en: 'Authentic Maharashtrian Thali menu (Sample)' },
+      },
+      {
+        src: '/src/assets/images/nashik_spicy_misal_pav_1796917985828.jpg',
+        caption: { mr: 'नाशिक स्पेशल झणझणीत मिसळ पाव (नमुना)', hi: 'नाशिक स्पेशल मिसल पाव (नमूना)', en: 'Nashik Special Spicy Misal Pav (Sample)' },
+      },
+    ],
+    specialMenuItems: [
+      {
+        id: 'menu-maharashtrian-thali',
+        name: {
+          mr: 'स्पेशल पुरणपोळी व भाकरी महाराष्ट्रीयन थाळी',
+          hi: 'स्पेशल पूरनपोली व भाकरी महाराष्ट्रीयन थाली',
+          en: 'Special Puranpoli & Bhakri Maharashtrian Thali',
+        },
+        image: '/src/assets/images/maharashtrian_special_thali_1796917986869.jpg',
+        foodTag: 'veg',
+      },
+      {
+        id: 'menu-nashik-misal',
+        name: {
+          mr: 'नाशिक स्पेशल झणझणीत तर्री मिसळ पाव',
+          hi: 'नाशिक स्पेशल झनझनीत तरी मिसल पाव',
+          en: 'Nashik Special Spicy Tarri Misal Pav',
+        },
+        image: '/src/assets/images/nashik_spicy_misal_pav_1796917985828.jpg',
+        foodTag: 'veg',
+      },
+    ],
+    tableBookingImages: [
+      {
+        src: '/src/assets/images/family_restaurant_dining_tables_1796917987359.jpg',
+        caption: {
+          mr: 'एसी फॅमिली डायनिंग हॉल — ४ ते ८ व्यक्तींच्या टेबल बुकिंगसाठी (नमुना)',
+          hi: 'एसी फैमिली डाइनिंग हॉल — ४ से ८ मेहमानों की टेबल बुकिंग हेतु (नमूना)',
+          en: 'AC Family Dining Hall — 4 to 8 guest table seating (Sample)',
+        },
+      },
+      {
+        src: '/src/assets/images/outdoor_garden_dining_tables_1796917987432.jpg',
+        caption: {
+          mr: 'संध्याकाळची गार्डन व अंगण बैठक व्यवस्था — कुटुंब व गटांसाठी (नमुना)',
+          hi: 'शाम की आउटडोर गार्डन सीटिंग — परिवार व समूहों के लिए (नमूना)',
+          en: 'Evening Outdoor Garden Courtyard Tables — family & group dining (Sample)',
+        },
       },
     ],
     shortSummary: {
       mr: 'पर्यटकांसाठी अस्सल महाराष्ट्रीयन थाळी, मिसळ आणि कुटुंब भोजनगृहांच्या प्रोफाइलचा नमुना.',
       hi: 'पर्यटकों के लिए पारंपरिक महाराष्ट्रीयन थाली और पारिवारिक रेस्तरां प्रोफाइल का नमूना।',
-      en: 'Sample listing showing how authentic Maharashtrian thali houses and family restaurants will present menus and group dining enquiries.',
+      en: 'Sample dining profile showing how authentic Maharashtrian thali houses and family restaurants present food type, cuisines, specialties, and group dining enquiries.',
     },
     description: {
-      mr: 'ही नमुना रेस्टॉरंट प्रोफाइल आहे. भविष्यात महाराष्ट्रातील स्थानिक भोजनगृहे व मिसळ हाऊसेस त्यांच्या वेळा, थाळी प्रकार आणि कुटुंब बैठक व्यवस्थेची माहिती येथे देऊ शकतील.',
-      hi: 'यह एक नमूना रेस्तरां सूची है। भविष्य में स्थानीय रेस्तरां अपनी वास्तविक मेनू जानकारी व समय यहाँ प्रकाशित करेंगे।',
-      en: 'Demonstration dining profile only. Independent restaurants and regional eateries can list seating, specialties, and group meal enquiries via fixed subscriptions.',
+      mr: 'ही नमुना रेस्टॉरंट प्रोफाइल आहे. महाराष्ट्रातील स्थानिक भोजनगृहे, फॅमिली रेस्टॉरंट्स आणि मिसळ हाऊसेस त्यांच्या वेळा, शाकाहारी/मांसाहारी पर्याय, खास पदार्थ आणि कुटुंब बैठक व्यवस्थेची माहिती येथे देऊ शकतात.',
+      hi: 'यह एक नमूना रेस्तरां प्रोफाइल है। स्थानीय रेस्तरां और पारिवारिक भोजनालय अपनी वास्तविक मेनू जानकारी, भोजन प्रकार, समय और सुविधाएँ यहाँ प्रकाशित कर सकते हैं।',
+      en: 'Demonstration dining profile only. Independent restaurants, cafes, dhabas, and family eateries can present cuisines, signature dishes, approximate per-person cost, opening hours, and direct table enquiries.',
     },
+    foodType: 'veg',
+    cuisineTypes: [
+      { mr: 'अस्सल महाराष्ट्रीयन', hi: 'पारंपरिक महाराष्ट्रीयन', en: 'Authentic Maharashtrian' },
+      { mr: 'नाशिक स्पेशल मिसळ व स्नॅक्स', hi: 'नाशिक स्पेशल मिसल व स्नैक्स', en: 'Nashik Misal & Local Snacks' },
+      { mr: 'उत्तर भारतीय शाकाहारी', hi: 'उत्तर भारतीय शाकाहारी', en: 'North Indian Vegetarian' },
+    ],
+    diningSpecialties: [
+      { mr: 'पुरणपोळी व भाकरी थाळी (नमुना)', hi: 'पूरनपोली व भाकरी थाली (नमूना)', en: 'Puranpoli & Bhakri Thali (Sample)' },
+      { mr: 'नाशिक स्टाईल झणझणीत मिसळ (नमुना)', hi: 'नाशिक स्टाइल मिसल (नमूना)', en: 'Nashik-style Spicy Misal (Sample)' },
+      { mr: 'कोकम सरबत, सोलकढी व ताक (नमुना)', hi: 'कोकम शरबत, सोलकढ़ी व छाछ (नमूना)', en: 'Sol Kadhi, Kokum & Buttermilk (Sample)' },
+      { mr: 'उकडीचे मोदक (हंगामी नमुना)', hi: 'उकड़ीचे मोदक (मौसमी नमूना)', en: 'Ukadiche Modak (Seasonal Sample)' },
+    ],
+    approxCostPerPerson: {
+      mr: '₹250 – ₹450 प्रति व्यक्ती (अंदाजे नमुना)',
+      hi: '₹250 – ₹450 प्रति व्यक्ति (अनुमानित नमूना)',
+      en: '₹250 – ₹450 per person (Approx. sample)',
+    },
+    operatingHours: {
+      mr: 'सकाळी ८:३० ते रात्री १०:३० (नमुना वेळ)',
+      hi: 'सुबह ८:३० से रात १०:३० (नमूना समय)',
+      en: '8:30 AM – 10:30 PM (Sample hours)',
+    },
+    weeklyOff: {
+      mr: 'आठवड्याचे सर्व दिवस सुरू (सुट्टी नाही)',
+      hi: 'सप्ताह के सभी दिन खुला (कोई साप्ताहिक अवकाश नहीं)',
+      en: 'Open all 7 days (No weekly off)',
+    },
+    diningFacilities: [
+      { mr: 'स्वतंत्र वाहन पार्किंग', hi: 'निजी वाहन पार्किंग', en: 'Dedicated Car & Bus Parking' },
+      { mr: 'एसी फॅमिली डायनिंग हॉल', hi: 'एसी फैमिली डाइनिंग हॉल', en: 'AC Family Dining Hall' },
+      { mr: 'गार्डन / आउटडोअर बैठक व्यवस्था', hi: 'आउटडोर गार्डन सीटिंग', en: 'Outdoor Garden Seating' },
+      { mr: 'स्वच्छ प्रसाधनगृह व पिण्याचे पाणी', hi: 'स्वच्छ वॉशरूम व शुद्ध पेयजल', en: 'Clean Washrooms & RO Water' },
+    ],
     services: [
       { mr: 'पारंपरिक शाकाहारी महाराष्ट्रीयन थाळी (नमुना)', hi: 'पारंपरिक शाकाहारी महाराष्ट्रीयन थाली (नमूना)', en: 'Traditional vegetarian Maharashtrian Thali (Sample)' },
       { mr: 'कुटुंब व प्रवासी समूहांसाठी आगाऊ टेबल चौकशी (नमुना)', hi: 'समूह भोजन हेतु पूर्व पूछताछ (नमूना)', en: 'Group dining & family seating enquiries (Sample)' },
       { mr: 'स्वच्छ वाहन पार्किंग व प्रसाधनगृह सुविधा (नमुना)', hi: 'पार्किंग व स्वच्छ सुविधाएँ (नमूना)', en: 'Traveler parking & clean washrooms (Sample)' },
     ],
     highlights: [
-      { mr: 'नाशिक शहर व महामार्ग प्रवेश (नमुना)', hi: 'नाशिक मुख्य मार्ग (नमूना)', en: 'Easy Nashik sightseeing stop (Sample)' },
+      { mr: 'नाशिक शहर व पंचवटी प्रवेश (नमुना)', hi: 'नाशिक मुख्य मार्ग (नमूना)', en: 'Easy Nashik sightseeing stop (Sample)' },
       { mr: 'थेट रेस्टॉरंट संपर्क', hi: 'सीधे रेस्तरां से संपर्क', en: 'Direct restaurant contact' },
     ],
-    diningSpecialties: [
-      { mr: 'पुरणपोळी व भाकरी थाळी (नमुना)', hi: 'पूरनपोली व भाकरी थाली (नमूना)', en: 'Puranpoli & Bhakri Thali (Sample)' },
-      { mr: 'नाशिक स्टाईल झणझणीत मिसळ (नमुना)', hi: 'नाशिक स्टाइल मिसल (नमूना)', en: 'Nashik-style Misal (Sample)' },
-      { mr: 'कोकम सरबत व ताक (नमुना)', hi: 'कोकम शरबत व छाछ (नमूना)', en: 'Sol Kadhi, Kokum & Buttermilk (Sample)' },
-    ],
-    operatingHours: {
-      mr: 'सकाळी ८:३० ते रात्री १०:३० (नमुना वेळ — प्रत्यक्ष वेळ मालकाकडून तपासा)',
-      hi: 'सुबह ८:३० से रात १०:३० (नमूना समय)',
-      en: '8:30 AM – 10:30 PM (Sample hours — confirm live hours directly)',
+    address: {
+      mr: 'गंगापूर रोड, पंचवटी लिंक कॉरिडॉर, नाशिक ४२२००५ (नमुना पत्ता)',
+      hi: 'गंगापुर रोड, पंचवटी लिंक कॉरिडोर, नाशिक ४२२००५ (नमूना पता)',
+      en: 'Gangapur Road, Panchavati Link Corridor, Nashik 422005 (Sample Address)',
     },
+    googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Gangapur+Road+Nashik+Maharashtra',
     contactDisplay: {
       phonePlaceholder: '+91 98220 10005 (Demo)',
       whatsappNumber: '919822010005',
@@ -476,6 +570,674 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       mr: 'नमुना नोंद — प्रत्यक्ष दर व मेनू रेस्टॉरंटमध्ये उपलब्ध असतील.',
       hi: 'नमूना प्रविष्टि — वास्तविक मेनू दरें सीधे रेस्तरां में उपलब्ध होंगी।',
       en: 'Demo listing — live menu prices are confirmed directly at the independent restaurant.',
+    },
+  },
+  {
+    id: 'DEMO-CAFE-001',
+    slug: 'demo-misty-valley-cafe-bistro-igatpuri',
+    isDemo: true,
+    domain: 'dining',
+    subCategory: 'cafe',
+    name: {
+      mr: 'मिस्टी व्हॅली कॅफे अँड हिल बिस्ट्रो, इगतपुरी (नमुना नोंद)',
+      hi: 'मिस्टी वैली कैफ़े एंड हिल बिस्ट्रो, इगतपुरी (नमूना प्रविष्टि)',
+      en: 'Misty Valley Cafe & Hill Bistro, Igatpuri (Demo Listing)',
+    },
+    category: 'restaurants-cafes',
+    region: 'north-maharashtra',
+    district: 'nashik',
+    talukaSlug: 'igatpuri',
+    destinationSlugs: ['myanmar-gate-igatpuri'],
+    location: {
+      mr: 'इगतपुरी – कसारा घाट परिसर, जि. नाशिक',
+      hi: 'इगतपुरी – कसारा घाट क्षेत्र, जिला नाशिक',
+      en: 'Igatpuri – Kasara Ghat Stretch, Nashik District',
+    },
+    planTier: 'premium',
+    coverImage: IMAGES.myanmarGate,
+    galleryImages: [
+      {
+        src: IMAGES.myanmarGate,
+        caption: { mr: 'इगतपुरी दरी दृश्य कॅफे संदर्भ (नमुना)', hi: 'इगतपुरी घाटी दृश्य कैफ़े संदर्भ (नमूना)', en: 'Igatpuri valley view cafe setting (Sample)' },
+      },
+      {
+        src: IMAGES.roomDeluxeCourtyard,
+        caption: { mr: 'इनडोअर व आउटडोअर कॅफे बैठक (नमुना)', hi: 'इनडोर व आउटडोर कैफ़े सीटिंग (नमूना)', en: 'Indoor & open-deck cafe seating (Sample)' },
+      },
+    ],
+    menuPhotos: [
+      {
+        src: '/src/assets/images/sahyadri_cafe_platter_1796917988771.jpg',
+        caption: { mr: 'फिल्टर कॉफी, वुड-फायर्ड पिझ्झा व मान्सून स्नॅक्स मेनू (नमुना)', hi: 'फिल्टर कॉफी, वुड-फायर्ड पिज़्ज़ा व मानसून स्नैक्स मेनू (नमूना)', en: 'Filter coffee, wood-fired pizza & monsoon snacks menu (Sample)' },
+      },
+    ],
+    specialMenuItems: [
+      {
+        id: 'menu-sahyadri-platter',
+        name: {
+          mr: 'सह्याद्री फिल्टर कॉफी, वुड-फायर्ड पिझ्झा व कांदा भजी प्लॅटर',
+          hi: 'सह्याद्रि फिल्टर कॉफी, वुड-फायर्ड पिज़्ज़ा व कांदा भजी प्लैटर',
+          en: 'Sahyadri Filter Coffee, Wood-Fired Pizza & Bhajji Platter',
+        },
+        image: '/src/assets/images/sahyadri_cafe_platter_1796917988771.jpg',
+        foodTag: 'both',
+      },
+      {
+        id: 'menu-cafe-misal',
+        name: {
+          mr: 'घाट स्पेशल झणझणीत मिसळ पाव',
+          hi: 'घाट स्पेशल मसालेदार मिसल पाव',
+          en: 'Ghat Special Spicy Misal Pav',
+        },
+        image: '/src/assets/images/nashik_spicy_misal_pav_1796917985828.jpg',
+        foodTag: 'veg',
+      },
+    ],
+    tableBookingImages: [
+      {
+        src: '/src/assets/images/outdoor_garden_dining_tables_1796917987432.jpg',
+        caption: {
+          mr: 'संध्याकाळची आउटडोअर कोर्टयार्ड टेबल व्यवस्था (नमुना)',
+          hi: 'शाम की आउटडोर कोर्टयार्ड टेबल बैठक (नमूना)',
+          en: 'Twilight Outdoor Courtyard Table Seating (Sample)',
+        },
+      },
+      {
+        src: '/src/assets/images/family_restaurant_dining_tables_1796917987359.jpg',
+        caption: {
+          mr: 'इनडोअर फॅमिली व ग्रुप टेबल बुकिंग विभाग (नमुना)',
+          hi: 'इनडोर फैमिली व ग्रुप टेबल बुकिंग क्षेत्र (नमूना)',
+          en: 'Indoor Family & Group Table Booking Area (Sample)',
+        },
+      },
+    ],
+    shortSummary: {
+      mr: 'इगतपुरी व महामार्गावरील प्रवाशांसाठी व्हेज-नॉनव्हेज कॅफे, कॉफी व कुटुंब बैठकीचा प्रीमियम नमुना.',
+      hi: 'इगतपुरी और हाईवे यात्रियों के लिए वेज-नॉनवेज कैफ़े, कॉफी और आउटडोर सीटिंग का प्रीमियम नमूना।',
+      en: 'Premium sample cafe listing showcasing hill-view coffee, multi-cuisine snacks, outdoor seating, and direct group table enquiries near Igatpuri.',
+    },
+    description: {
+      mr: 'ही इगतपुरी परिसरातील प्रीमियम कॅफे व रेस्टॉरंट प्रोफाइलची नमुना नोंद आहे. येथे प्रवासी दरीच्या दृश्यासोबत कॉफी, स्थानिक नाश्ता, पिझ्झा, सँडविच आणि कुटुंब भोजनाची माहिती पाहू शकतात.',
+      hi: 'यह इगतपुरी क्षेत्र की एक प्रीमियम कैफ़े व रेस्तरां प्रोफाइल का नमूना है। यात्री यहाँ भोजन प्रकार, व्यंजन, अनुमानित खर्च, समय और गूगल मैप्स लोकेशन देख सकते हैं।',
+      en: 'Premium sample profile for cafes and hill-view bistros near Igatpuri, presenting food type, cuisines, signature plates, outdoor terrace seating, and direct enquiries.',
+    },
+    foodType: 'both',
+    cuisineTypes: [
+      { mr: 'कॅफे व कॉफी', hi: 'कैफ़े एवं कॉफी', en: 'Cafe & Specialty Coffee' },
+      { mr: 'कॉन्टिनेंटल व इटालियन', hi: 'कॉन्टिनेंटल व इटालियन', en: 'Continental & Italian' },
+      { mr: 'महाराष्ट्रीयन नाश्ता', hi: 'महाराष्ट्रीयन नाश्ता', en: 'Maharashtrian Breakfast' },
+    ],
+    diningSpecialties: [
+      { mr: 'हँड-ब्रूड सह्याद्री फिल्टर कॉफी (नमुना)', hi: 'सह्याद्रि फिल्टर कॉफी (नमूना)', en: 'Sahyadri Estate Filter Coffee (Sample)' },
+      { mr: 'वुड-फायर्ड पनीर व चिकन पिझ्झा (नमुना)', hi: 'वुड-फायर्ड पिज़्ज़ा (नमूना)', en: 'Wood-Fired Veg & Chicken Pizza (Sample)' },
+      { mr: 'कांदा भजी व गरमागरम चहा कॉम्बो (नमुना)', hi: 'कांदा भजी व चाय कॉम्बो (नमूना)', en: 'Monsoon Bhajji & Masala Chai Platter (Sample)' },
+    ],
+    approxCostPerPerson: {
+      mr: '₹350 – ₹600 प्रति व्यक्ती (अंदाजे नमुना)',
+      hi: '₹350 – ₹600 प्रति व्यक्ति (अनुमानित नमूना)',
+      en: '₹350 – ₹600 per person (Approx. sample)',
+    },
+    operatingHours: {
+      mr: 'सकाळी ८:०० ते रात्री ११:०० (नमुना वेळ)',
+      hi: 'सुबह ८:०० से रात ११:०० (नमूना समय)',
+      en: '8:00 AM – 11:00 PM (Sample hours)',
+    },
+    weeklyOff: {
+      mr: 'मंगळवार दुपारी २ ते ५ बंद · इतर सर्व दिवस सुरू (नमुना)',
+      hi: 'सभी दिन खुला · मंगलवार दोपहर सीमित सेवा (नमूना)',
+      en: 'Open daily (No weekly off)',
+    },
+    diningFacilities: [
+      { mr: 'विस्तृत कार व बाइक पार्किंग', hi: 'पर्याप्त कार व बाइक पार्किंग', en: 'Ample Car & Bike Parking' },
+      { mr: 'व्हॅली-व्ह्यू आउटडोअर डेक', hi: 'वैली-व्यू आउटडोर डेक', en: 'Valley-View Outdoor Deck' },
+      { mr: 'फॅमिली डायनिंग झोन', hi: 'फैमिली डाइनिंग ज़ोन', en: 'Family Dining Zone' },
+      { mr: 'फ्री वाय-फाय व ईव्ही चार्जिंग पॉईंट', hi: 'फ्री वाई-फाई व चार्जिंग पॉइंट', en: 'Free Wi-Fi & Charging Points' },
+    ],
+    services: [
+      { mr: 'व्हॅली-व्ह्यू कॅफे व फॅमिली डायनिंग (नमुना)', hi: 'वैली-व्यू कैफ़े व फैमिली डाइनिंग (नमूना)', en: 'Valley-view cafe & family dining (Sample)' },
+      { mr: 'रोड-ट्रिप ग्रुप ब्रेकफास्ट व प्री-ऑर्डर (नमुना)', hi: 'रोड-ट्रिप ग्रुप ब्रेकफास्ट (नमूना)', en: 'Road-trip group breakfast & pre-orders (Sample)' },
+      { mr: 'व्हेज आणि नॉन-व्हेज स्वतंत्र किचन (नमुना)', hi: 'वेज व नॉन-वेज अलग किचन (नमूना)', en: 'Separate Veg & Non-Veg kitchen sections (Sample)' },
+    ],
+    highlights: [
+      { mr: 'इगतपुरी व म्यानमार गेट जवळ (नमुना)', hi: 'इगतपुरी व म्यांमार गेट के पास (नमूना)', en: 'Near Igatpuri & Myanmar Gate (Sample)' },
+    ],
+    address: {
+      mr: 'धम्मगिरी रोड, इगतपुरी, जि. नाशिक ४२२४०३ (नमुना पत्ता)',
+      hi: 'धम्मगिरी रोड, इगतपुरी, जिला नाशिक ४२२४०३ (नमूना पता)',
+      en: 'Dhammagiri Road, Igatpuri, Nashik 422403 (Sample Address)',
+    },
+    googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Igatpuri+Nashik+Maharashtra',
+    contactDisplay: {
+      phonePlaceholder: '+91 98220 10009 (Demo)',
+      whatsappNumber: '919822010009',
+      ownerEmail: 'misty.valley.cafe.demo@bhatkantiexpress.in',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_misty_valley_cafe',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष मेनू व दर कॅफेमध्ये उपलब्ध असतील.',
+      hi: 'नमूना प्रविष्टि — वास्तविक मेनू और दरें कैफ़े में उपलब्ध होंगी।',
+      en: 'Demo listing — live menu prices are confirmed directly at the cafe.',
+    },
+  },
+  {
+    id: 'DEMO-DHABA-001',
+    slug: 'demo-trimbak-highway-dhaba-nashik',
+    isDemo: true,
+    domain: 'dining',
+    subCategory: 'dhaba',
+    name: {
+      mr: 'ब्रह्मगिरी हायवे फॅमिली ढाबा, त्र्यंबकेश्वर रोड (नमुना नोंद)',
+      hi: 'ब्रह्मगिरी हाईवे फैमिली ढाबा, त्र्यंबकेश्वर रोड (नमूना प्रविष्टि)',
+      en: 'Brahmagiri Highway Family Dhaba, Trimbakeshwar Road (Demo Listing)',
+    },
+    category: 'restaurants-cafes',
+    region: 'north-maharashtra',
+    district: 'nashik',
+    talukaSlug: 'trimbakeshwar',
+    destinationSlugs: ['trimbakeshwar-jyotirlinga', 'anjaneri-hills-nashik'],
+    location: {
+      mr: 'अंजनेरी फाटा, त्र्यंबकेश्वर रोड, जि. नाशिक',
+      hi: 'अंजनेरी फाटा, त्र्यंबकेश्वर रोड, जिला नाशिक',
+      en: 'Anjaneri Phata, Trimbakeshwar Road, Nashik District',
+    },
+    planTier: 'basic',
+    coverImage: IMAGES.anjaneriPlateau,
+    galleryImages: [
+      {
+        src: IMAGES.anjaneriPlateau,
+        caption: { mr: 'त्र्यंबकेश्वर – अंजनेरी महामार्ग परिसर (नमुना)', hi: 'त्र्यंबकेश्वर – अंजनेरी मार्ग संदर्भ (नमूना)', en: 'Trimbakeshwar – Anjaneri highway setting (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'त्र्यंबकेश्वर व अंजनेरी यात्रेकरूंसाठी गावरान चुलीवरचे जेवण व हायवे ढाब्याचा बेसिक नमुना.',
+      hi: 'त्र्यंबकेश्वर व अंजनेरी यात्रियों के लिए देसी चूल्हे का भोजन और फैमिली ढाबा (बेसिक नमूना)।',
+      en: 'Basic demo dhaba profile for pilgrims and weekend travelers along the Trimbakeshwar–Anjaneri highway.',
+    },
+    description: {
+      mr: 'अंजनेरी व त्र्यंबकेश्वर मार्गावरील प्रवाशांसाठी गावरान जेवण, झुणका-भाकरी, पिठलं आणि कुटुंबासाठी स्वतंत्र बैठक व्यवस्था दाखवणारी नमुना ढाबा प्रोफाइल.',
+      hi: 'त्र्यंबकेश्वर व अंजनेरी मार्ग के यात्रियों के लिए देसी महाराष्ट्रीयन भोजन व पारिवारिक बैठक दिखाने वाली नमूना ढाबा प्रोफाइल।',
+      en: 'Sample highway dhaba profile featuring rustic Maharashtrian bhakri meals, family seating, and convenient pilgrim bus parking.',
+    },
+    foodType: 'veg',
+    cuisineTypes: [
+      { mr: 'गावरान महाराष्ट्रीयन', hi: 'देसी महाराष्ट्रीयन', en: 'Rustic Maharashtrian' },
+      { mr: 'पंजाबी ढाबा', hi: 'पंजाबी ढाबा', en: 'Punjabi Dhaba' },
+    ],
+    diningSpecialties: [
+      { mr: 'चुलीवरची बाजरीची भाकरी व पिठलं (नमुना)', hi: 'चूल्हे की बाजरा भाकरी व पिठला (नमूना)', en: 'Wood-Fire Bajra Bhakri & Pithla (Sample)' },
+      { mr: 'शेव भाजी व काळा मसाला करी (नमुना)', hi: 'शेव भाजी व काला मसाला करी (नमूना)', en: 'Khandeshi Shev Bhaji (Sample)' },
+    ],
+    specialMenuItems: [
+      {
+        id: 'menu-dhaba-bhakri-thali',
+        name: {
+          mr: 'चुलीवरची गावरान भाकरी व पिठलं थाळी',
+          hi: 'चूल्हे की देसी भाकरी व पिठला थाली',
+          en: 'Chulha Rustic Bhakri & Pithla Special Thali',
+        },
+        image: '/src/assets/images/maharashtrian_special_thali_1796917986869.jpg',
+        foodTag: 'veg',
+      },
+    ],
+    tableBookingImages: [
+      {
+        src: '/src/assets/images/outdoor_garden_dining_tables_1796917987432.jpg',
+        caption: {
+          mr: 'कुटुंबासाठी स्वतंत्र अंगण व गार्डन टेबल व्यवस्था (नमुना)',
+          hi: 'परिवार के लिए अलग आँगन व गार्डन टेबल व्यवस्था (नमूना)',
+          en: 'Dedicated Family Courtyard & Garden Tables (Sample)',
+        },
+      },
+    ],
+    approxCostPerPerson: {
+      mr: '₹180 – ₹320 प्रति व्यक्ती (अंदाजे नमुना)',
+      hi: '₹180 – ₹320 प्रति व्यक्ति (अनुमानित नमूना)',
+      en: '₹180 – ₹320 per person (Approx. sample)',
+    },
+    operatingHours: {
+      mr: 'सकाळी ७:३० ते रात्री ११:०० (नमुना वेळ)',
+      hi: 'सुबह ७:३० से रात ११:०० (नमूना समय)',
+      en: '7:30 AM – 11:00 PM (Sample hours)',
+    },
+    diningFacilities: [
+      { mr: 'मोठे बस व कार पार्किंग', hi: 'बस व कार पार्किंग', en: 'Large Bus & Car Parking' },
+      { mr: 'स्वतंत्र फॅमिली सेक्शन', hi: 'अलग फैमिली सेक्शन', en: 'Dedicated Family Section' },
+    ],
+    services: [
+      { mr: 'चुलीवरचे गावरान थाळी भोजन (नमुना)', hi: 'चूल्हे का देसी भोजन (नमूना)', en: 'Chulha-cooked rustic thali meals (Sample)' },
+      { mr: 'यात्रेकरू समूहांसाठी जलद सेवा (नमुना)', hi: 'तीर्थयात्री समूहों के लिए त्वरित सेवा (नमूना)', en: 'Quick service for pilgrim groups (Sample)' },
+    ],
+    highlights: [
+      { mr: 'त्र्यंबकेश्वर – अंजनेरी महामार्गावर', hi: 'त्र्यंबकेश्वर – अंजनेरी हाईवे पर', en: 'On Trimbakeshwar – Anjaneri Highway' },
+    ],
+    googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Trimbakeshwar+Road+Anjaneri+Nashik',
+    contactDisplay: {
+      phonePlaceholder: '+91 98220 10010 (Demo)',
+      whatsappNumber: '919822010010',
+      ownerEmail: 'trimbak.dhaba.demo@bhatkantiexpress.in',
+      whatsappAvailable: true,
+      instagramHandle: '',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष दर ढाब्यावर उपलब्ध असतील.',
+      hi: 'नमूना प्रविष्टि — वास्तविक दरें ढाबे पर उपलब्ध होंगी।',
+      en: 'Demo listing — live menu prices are confirmed directly at the dhaba.',
+    },
+  },
+
+  // =========================================================================
+  // ADVENTURE & EXPERIENCES (STRICTLY DEMO / SAMPLE PREVIEWS)
+  // =========================================================================
+  {
+    id: 'DEMO-ADV-001',
+    slug: 'demo-sahyadri-stargaze-camping-igatpuri',
+    isDemo: true,
+    domain: 'adventure',
+    subCategory: 'camping-site',
+    name: {
+      mr: 'सह्याद्री स्टारगेझ लेकसाइड कॅम्पिंग व ग्लॅम्पिंग, इगतपुरी (नमुना नोंद)',
+      hi: 'सह्याद्रि स्टारगेज़ लेकसाइड कैंपिंग व ग्लैम्पिंग, इगतपुरी (नमूना प्रविष्टि)',
+      en: 'Sahyadri Stargaze Lakeside Camping & Glamping, Igatpuri (Demo Listing)',
+    },
+    category: 'adventure-experiences',
+    region: 'north-maharashtra',
+    district: 'nashik',
+    talukaSlug: 'igatpuri',
+    destinationSlugs: ['myanmar-gate-igatpuri'],
+    location: {
+      mr: 'भावली – वैतरणा तलाव परिसर, इगतपुरी, जि. नाशिक',
+      hi: 'भावली – वैतरणा झील क्षेत्र, इगतपुरी, जिला नाशिक',
+      en: 'Bhavali – Vaitarna Lakefront, Igatpuri, Nashik District',
+    },
+    planTier: 'premium',
+    coverImage: IMAGES.anjaneriPlateau,
+    galleryImages: [
+      {
+        src: IMAGES.anjaneriPlateau,
+        caption: { mr: 'सह्याद्री तलावकिनारी कॅम्पिंग परिसर (नमुना)', hi: 'सह्याद्रि झील किनारे कैंपिंग स्थल (नमूना)', en: 'Sahyadri lakeside camping meadow (Sample)' },
+      },
+      {
+        src: IMAGES.myanmarGate,
+        caption: { mr: 'सकाळची धुक्याची निसर्ग भटकंती (नमुना)', hi: 'सुबह की प्रकृति सैर और धुंध (नमूना)', en: 'Misty morning nature trail around Igatpuri (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'इगतपुरीतील तलावकिनारी कॅम्पिंग, ग्लॅम्पिंग तंबू, बोनफायर, कयाकिंग आणि निसर्ग अनुभवांची प्रीमियम नमुना नोंद.',
+      hi: 'इगतपुरी में लेकसाइड कैंपिंग, ग्लैम्पिंग टेंट, बोनफायर, कयाकिंग और आउटडोर अनुभव का प्रीमियम नमूना।',
+      en: 'Premium sample adventure profile showcasing lakeside tent camping, glamping domes, kayaking, stargazing, and safety-first outdoor hosting near Igatpuri.',
+    },
+    description: {
+      mr: 'ही ॲडव्हेंचर व कॅम्पिंग श्रेणीची प्रीमियम नमुना प्रोफाइल आहे. महाराष्ट्रातील कॅम्पिंग साइट्स, ग्लॅम्पिंग रिसॉर्ट्स आणि आउटडोअर ऑपरेटर्स त्यांचे अनुभव, कालावधी, अंदाजे शुल्क, वयोमर्यादा, सुरक्षा माहिती आणि उपलब्ध तारखा येथे स्पष्टपणे देऊ शकतात.',
+      hi: 'यह एडवेंचर और कैंपिंग श्रेणी की एक प्रीमियम नमूना प्रोफाइल है। कैंपिंग साइट्स, ग्लैम्पिंग और आउटडोर ऑपरेटर अपनी गतिविधियाँ, अवधि, शुल्क, सुरक्षा नियम और समय यहाँ साझा कर सकते हैं।',
+      en: 'Premium demonstration listing for Maharashtra camping sites and outdoor hosts. Present experience types, duration, approximate pricing, batch timings, age/fitness guidance, inclusions, and verified safety practices.',
+    },
+    activityTypes: [
+      { mr: 'लेकसाइड टेंट कॅम्पिंग', hi: 'लेकसाइड टेंट कैंपिंग', en: 'Lakeside Tent Camping' },
+      { mr: 'लक्झरी ग्लॅम्पिंग डोम्स', hi: 'लग्ज़री ग्लैम्पिंग डोम्स', en: 'Luxury Glamping Domes' },
+      { mr: 'सकाळची निसर्ग व धबधबा भटकंती', hi: 'सुबह की नेचर ट्रेल व हाइकिंग', en: 'Guided Nature Trail & Sunrise Walk' },
+      { mr: 'कयाकिंग व बोनफायर स्टारगेझिंग', hi: 'कयाकिंग व बोनफायर स्टारगेज़िंग', en: 'Lakeside Kayaking & Stargazing' },
+    ],
+    adventureActivities: [
+      {
+        id: 'adv-igatpuri-camping',
+        title: {
+          mr: 'लेकसाइड टेंट कॅम्पिंग, ग्लॅम्पिंग व बोनफायर',
+          hi: 'लेकसाइड टेंट कैंपिंग, ग्लैम्पिंग व बोनफायर',
+          en: 'Lakeside Tent Camping, Glamping & Bonfire',
+        },
+        image: '/src/assets/images/lakeside_tent_camping_1796920166166.jpg',
+        safetyNote: {
+          mr: 'पूर्ण कुंपण असलेले सुरक्षित कॅम्पिंग क्षेत्र, २४×७ सुरक्षा कर्मचारी, रात्रीची प्रकाश व्यवस्था, नियंत्रित बोनफायर रिंग आणि साइटवर प्रथमोपचार पेटी उपलब्ध.',
+          hi: 'सुरक्षित घेराबंदी वाला कैंपसाइट, 24×7 स्टाफ, रात्रि प्रकाश व्यवस्था, नियंत्रित बोनफायर रिंग और प्राथमिक उपचार किट उपलब्ध।',
+          en: 'Fenced lakeside campsite with 24×7 caretakers, night lighting, controlled stone bonfire ring, and on-site first-aid kit.',
+        },
+      },
+      {
+        id: 'adv-igatpuri-kayaking',
+        title: {
+          mr: 'तलावकिनारी मार्गदर्शित कयाकिंग',
+          hi: 'झील किनारे गाइडेड कयाकिंग',
+          en: 'Guided Lakeside Kayaking',
+        },
+        image: '/src/assets/images/lakeside_kayaking_adventure_1796920165379.jpg',
+        safetyNote: {
+          mr: 'प्रमाणित लाइफ जॅकेट अनिवार्य; प्रशिक्षित मार्गदर्शकाच्या देखरेखीखाली शांत पाण्यातच कयाकिंग (किमान वय १० वर्षे; खराब हवामानात बंद).',
+          hi: 'प्रमाणित लाइफ जैकेट अनिवार्य; प्रशिक्षित इंस्ट्रक्टर की देखरेख में शांत जल क्षेत्र में ही संचालन (न्यूनतम आयु 10 वर्ष; खराब मौसम में बंद)।',
+          en: 'Certified life jacket mandatory for all participants; operated only in calm zones under instructor supervision (min. age 10; paused in bad weather).',
+        },
+      },
+      {
+        id: 'adv-igatpuri-trail',
+        title: {
+          mr: 'सकाळची सह्याद्री निसर्ग भटकंती व ट्रेल',
+          hi: 'सुबह की सह्याद्रि नेचर ट्रेल व हाइकिंग',
+          en: 'Morning Sahyadri Nature Trail & Guided Walk',
+        },
+        image: '/src/assets/images/sahyadri_fort_trekking_1796920164664.jpg',
+        safetyNote: {
+          mr: 'चांगली पकड असलेले बंद शूज परिधान करा, पिण्याचे पाणी सोबत ठेवा आणि नेहमी मार्गदर्शकाच्या सूचनांनुसार ठरलेल्या वाटेनेच चाला.',
+          hi: 'अच्छी ग्रिप वाले बंद जूते पहनें, पीने का पानी साथ रखें और हमेशा गाइड के निर्देशों व तय मार्ग का पालन करें।',
+          en: 'Wear sturdy closed-toe grip shoes, carry drinking water, and stay with the certified trail guide along marked paths.',
+        },
+      },
+    ],
+    activityDuration: {
+      mr: '१ रात्र / २ दिवस (दुपारी ४:०० ते दुसऱ्या दिवशी सकाळी ११:००) · अर्धा दिवस कयाकिंग सत्र उपलब्ध',
+      hi: '1 रात / 2 दिन (शाम 4:00 से अगले दिन सुबह 11:00) · हाफ-डे सेशन उपलब्ध',
+      en: '1 Night / 2 Days (4:00 PM check-in to 11:00 AM next day) · Half-day sessions available',
+    },
+    approxPricing: {
+      mr: '₹1,499 – ₹2,799 प्रति व्यक्ती (अंदाजे नमुना · जेवण व कॅम्पिंगसह)',
+      hi: '₹1,499 – ₹2,799 प्रति व्यक्ति (अनुमानित नमूना · भोजन व कैंपिंग सहित)',
+      en: '₹1,499 – ₹2,799 per person (Approx. sample · incl. tent stay & meals)',
+    },
+    availableDatesAndTimings: {
+      mr: 'शुक्रवार, शनिवार व रविवार नियमित बॅचेस · ऑक्टोबर ते मे (खाजगी गटांसाठी आठवड्याचे सर्व दिवस)',
+      hi: 'शुक्रवार, शनिवार व रविवार नियमित बैच · अक्टूबर से मई (प्राइवेट ग्रुप हेतु सभी दिन)',
+      en: 'Every Fri, Sat & Sun · Oct to May (Custom weekday slots for families & corporate groups)',
+    },
+    ageAndFitnessRequirements: {
+      mr: 'वय ५ वर्षे ते ६५ वर्षांपर्यंत सर्वांसाठी उपयुक्त · सामान्य चालण्याची क्षमता पुरेशी (कयाकिंगसाठी किमान वय १० वर्षे)',
+      hi: '5 से 65 वर्ष के सभी आयु वर्ग के लिए उपयुक्त · सामान्य फिटनेस पर्याप्त (कयाकिंग हेतु न्यूनतम 10 वर्ष)',
+      en: 'Suitable for ages 5–65 · Beginner friendly (Minimum age 10 years for lakeside kayaking)',
+    },
+    adventureInclusions: [
+      { mr: 'वॉटरप्रूफ टेंट, मॅट्रेस, उशी व ब्लँकेट', hi: 'वॉटरप्रूफ टेंट, मैट्रेस व ब्लैंकेट', en: 'Weatherproof Tents, Foam Bedding & Blankets' },
+      { mr: 'संध्याकाळचा नाश्ता, बारबेक्यू, रात्रीचे जेवण व सकाळचा नाश्ता', hi: 'शाम का नाश्ता, बारबेक्यू, डिनर व ब्रेकफास्ट', en: 'Evening Tea/Snacks, BBQ, Dinner & Breakfast' },
+      { mr: 'स्वच्छ पाश्चात्य प्रसाधनगृहे व २४×७ सुरक्षा कर्मचारी', hi: 'स्वच्छ वॉशरूम व 24×7 सुरक्षा स्टाफ', en: 'Clean Western Washrooms & 24×7 Site Caretakers' },
+      { mr: 'प्रशिक्षित कयाकिंग व निसर्ग मार्गदर्शक', hi: 'प्रशिक्षित गाइड व कयाकिंग इंस्ट्रक्टर', en: 'Certified Outdoor & Kayaking Instructors' },
+    ],
+    safetyInformation: {
+      mr: 'पाण्यातील सर्व खेळांसाठी प्रमाणित लाइफ जॅकेट अनिवार्य. साइटवर प्रथमोपचार पेटी, आपत्कालीन वाहन आणि रात्री पूर्ण कुंपण व प्रकाश व्यवस्था उपलब्ध. खराब हवामानात जलक्रीडा स्थगित ठेवल्या जातात.',
+      hi: 'जल गतिविधियों के दौरान प्रमाणित लाइफ जैकेट अनिवार्य। साइट पर प्राथमिक उपचार किट, आपातकालीन सहायता और सुरक्षित घेराबंदी उपलब्ध। खराब मौसम में वॉटर एक्टिविटी रोकी जाती हैं।',
+      en: 'Certified life jackets are mandatory for all water activities. Fenced campsite with night lighting, first-aid kit, trained marshals, and strict weather-safety protocols.',
+    },
+    services: [
+      { mr: 'लेकसाइड टेंट कॅम्पिंग व ग्लॅम्पिंग (नमुना)', hi: 'लेकसाइड टेंट कैंपिंग व ग्लैम्पिंग (नमूना)', en: 'Lakeside tent camping & glamping domes (Sample)' },
+      { mr: 'कयाकिंग, बोनफायर व मार्गदर्शित निसर्ग सफर (नमुना)', hi: 'कयाकिंग, बोनफायर व नेचर वॉक (नमूना)', en: 'Kayaking, bonfire & guided nature walk (Sample)' },
+      { mr: 'कुटुंब व मित्रांसाठी खाजगी ग्रुप कॅम्पिंग (नमुना)', hi: 'परिवार व दोस्तों के लिए प्राइवेट ग्रुप कैंप (नमूना)', en: 'Private family & group camping batches (Sample)' },
+    ],
+    highlights: [
+      { mr: 'इगतपुरी स्टेशनपासून १५ किमी (नमुना)', hi: 'इगतपुरी स्टेशन से १५ किमी (नमूना)', en: '15 km from Igatpuri Railway Station (Sample)' },
+    ],
+    address: {
+      mr: 'भावली धरण परिसर, इगतपुरी, जि. नाशिक ४२२४०३ (नमुना पत्ता)',
+      hi: 'भावली डैम क्षेत्र, इगतपुरी, जिला नाशिक ४२२४०३ (नमूना पता)',
+      en: 'Bhavali Dam Shore, Igatpuri, Nashik 422403 (Sample Address)',
+    },
+    googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Bhavali+Dam+Igatpuri+Nashik',
+    videoUrl: 'https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe',
+    videoTitle: {
+      mr: 'इगतपुरी लेकसाइड कॅम्पिंग व सह्याद्री अनुभव व्हिडिओ (नमुना)',
+      hi: 'इगतपुरी लेकसाइड कैंपिंग व सह्याद्रि अनुभव वीडियो (नमूना)',
+      en: 'Igatpuri Lakeside Camping & Sahyadri Outdoors Video Preview (Sample)',
+    },
+    contactDisplay: {
+      phonePlaceholder: '+91 98220 10011 (Demo)',
+      whatsappNumber: '919822010011',
+      ownerEmail: 'sahyadri.camping.demo@bhatkantiexpress.in',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_sahyadri_stargaze',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष बॅच तारखा व दर थेट आयोजकांकडून निश्चित करा.',
+      hi: 'नमूना प्रविष्टि — वास्तविक बैच तिथियाँ और शुल्क आयोजक से पुष्टि करें।',
+      en: 'Demo listing — live batch schedules and tariffs are confirmed directly with the outdoor host.',
+    },
+  },
+  {
+    id: 'DEMO-ADV-002',
+    slug: 'demo-anjaneri-trail-treks-trimbakeshwar',
+    isDemo: true,
+    domain: 'adventure',
+    subCategory: 'trekking-hiking',
+    name: {
+      mr: 'अंजनेरी व ब्रह्मगिरी ट्रेकिंग अँड हायकिंग एक्सपिडिशन (नमुना नोंद)',
+      hi: 'अंजनेरी व ब्रह्मगिरी ट्रेकिंग एंड हाइकिंग एक्सपीडिशन (नमूना प्रविष्टि)',
+      en: 'Anjaneri & Brahmagiri Trekking & Hiking Expeditions (Demo Listing)',
+    },
+    category: 'adventure-experiences',
+    region: 'north-maharashtra',
+    district: 'nashik',
+    talukaSlug: 'trimbakeshwar',
+    destinationSlugs: ['anjaneri-hills-nashik', 'trimbakeshwar-jyotirlinga'],
+    location: {
+      mr: 'अंजनेरी गाव व त्र्यंबकेश्वर बेस, जि. नाशिक',
+      hi: 'अंजनेरी गाँव व त्र्यंबकेश्वर बेस, जिला नाशिक',
+      en: 'Anjaneri Base Village & Trimbakeshwar, Nashik District',
+    },
+    planTier: 'standard',
+    coverImage: IMAGES.sahyadriFort,
+    galleryImages: [
+      {
+        src: IMAGES.sahyadriFort,
+        caption: { mr: 'सह्याद्री गड-किल्ले ट्रेक मार्ग (नमुना)', hi: 'सह्याद्रि किला ट्रेक मार्ग (नमूना)', en: 'Sahyadri fort ridge trekking route (Sample)' },
+      },
+      {
+        src: IMAGES.anjaneriPlateau,
+        caption: { mr: 'अंजनेरी पठार व डोंगररांग (नमुना)', hi: 'अंजनेरी पठार व पहाड़ी दृश्य (नमूना)', en: 'Anjaneri plateau hike view (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'अंजनेरी, ब्रह्मगिरी व हरिहरगडसाठी स्थानिक प्रमाणित ट्रेक लीडर्ससह सुरक्षित गडभटकंतीचा नमुना.',
+      hi: 'अंजनेरी, ब्रह्मगिरी और हरिहर किले के लिए स्थानीय प्रमाणित ट्रेक लीडर्स के साथ सुरक्षित ट्रेकिंग का नमूना।',
+      en: 'Standard sample trekking profile for guided Sahyadri fort hikes around Anjaneri, Brahmagiri, and Harihar Fort.',
+    },
+    description: {
+      mr: 'त्र्यंबकेश्वर व अंजनेरी परिसरातील गड-किल्ले आणि निसर्ग ट्रेकसाठी स्थानिक अनुभवी ट्रेक लीडर्सची सेवा दाखवणारी ही नमुना नोंद आहे.',
+      hi: 'त्र्यंबकेश्वर और अंजनेरी क्षेत्र के किलों व पहाड़ी ट्रेक के लिए स्थानीय अनुभवी गाइड्स की नमूना प्रोफाइल।',
+      en: 'Sample profile for local Sahyadri trekking and hiking guides operating guided morning batches in the Trimbakeshwar–Anjaneri range.',
+    },
+    activityTypes: [
+      { mr: 'अंजनेरी किल्ला सकाळचा ट्रेक', hi: 'अंजनेरी किला मॉर्निंग ट्रेक', en: 'Anjaneri Fort Sunrise Trek' },
+      { mr: 'ब्रह्मगिरी निसर्ग हायकिंग', hi: 'ब्रह्मगिरी नेचर हाइकिंग', en: 'Brahmagiri Heritage Hike' },
+      { mr: 'हरिहरगड मार्गदर्शित चढाई', hi: 'हरिहरगड गाइडेड ट्रेक', en: 'Harihar Fort Guided Climb' },
+    ],
+    adventureActivities: [
+      {
+        id: 'adv-anjaneri-trek',
+        title: {
+          mr: 'अंजनेरी व ब्रह्मगिरी सूर्योदय गड ट्रेक',
+          hi: 'अंजनेरी व ब्रह्मगिरी सूर्योदय किला ट्रेक',
+          en: 'Anjaneri & Brahmagiri Sunrise Fort Trek',
+        },
+        image: '/src/assets/images/sahyadri_fort_trekking_1796920164664.jpg',
+        safetyNote: {
+          mr: 'अँटी-स्लिप ट्रेकिंग शूज अनिवार्य. प्रमाणित ट्रेक लीडर (१:१० प्रमाण), प्रथमोपचार पेटी आणि प्रस्थानापूर्वी हवामान तपासणी केली जाते.',
+          hi: 'नॉन-स्लिप ट्रेकिंग जूते अनिवार्य। प्रमाणित ट्रेक लीडर (1:10 अनुपात), फर्स्ट-एड किट और मौसम जाँच के बाद ही चढ़ाई शुरू होती है।',
+          en: 'Sturdy non-slip trekking shoes mandatory. Certified trek leaders (1:10 ratio), first-aid kit, and pre-climb weather checks on every batch.',
+        },
+      },
+      {
+        id: 'adv-anjaneri-basecamp',
+        title: {
+          mr: 'सह्याद्री पायथा कॅम्पिंग व निसर्ग भटकंती',
+          hi: 'सह्याद्रि बेस कैंपिंग व नेचर वॉक',
+          en: 'Sahyadri Foothill Base Camping & Nature Walk',
+        },
+        image: '/src/assets/images/lakeside_tent_camping_1796920166166.jpg',
+        safetyNote: {
+          mr: 'मद्यपान व धूम्रपान सक्त मनाई. वनविभाग नियम पाळणे बंधनकारक असून गटापासून दूर न जाण्याची व कचरा न करण्याची सूचना पाळावी.',
+          hi: 'धूम्रपान व मद्यपान पूर्णतः वर्जित। वन विभाग नियमों का पालन करें, समूह के साथ रहें और कचरा न फैलाएँ।',
+          en: 'Strictly alcohol- and smoke-free batches. Follow forest department rules, stay with the group, and leave no litter behind.',
+        },
+      },
+    ],
+    activityDuration: {
+      mr: '४ ते ६ तास (सकाळी ६:०० ते दुपारी १२:००)',
+      hi: '4 से 6 घंटे (सुबह 6:00 से दोपहर 12:00)',
+      en: '4 to 6 Hours (6:00 AM – 12:00 PM)',
+    },
+    approxPricing: {
+      mr: '₹699 – ₹1,199 प्रति व्यक्ती (अंदाजे नमुना · नाश्ता व गाईडसह)',
+      hi: '₹699 – ₹1,199 प्रति व्यक्ति (अनुमानित नमूना · नाश्ता व गाइड सहित)',
+      en: '₹699 – ₹1,199 per person (Approx. sample · incl. breakfast & trek leader)',
+    },
+    availableDatesAndTimings: {
+      mr: 'दर शनिवार, रविवार व सुट्टीच्या दिवशी सकाळी ६:०० वाजता · खाजगी बॅचेस उपलब्ध',
+      hi: 'प्रत्येक शनिवार, रविवार व अवकाश पर सुबह 6:00 बजे · प्राइवेट बैच उपलब्ध',
+      en: 'Every Saturday, Sunday & public holiday at 6:00 AM · Private groups any day',
+    },
+    ageAndFitnessRequirements: {
+      mr: 'वय १० ते ५५ वर्षे · मध्यम शारीरिक तंदुरुस्ती आणि चांगली पकड असलेले ट्रेकिंग शूज आवश्यक',
+      hi: 'आयु 10 से 55 वर्ष · मध्यम फिटनेस और अच्छी ग्रिप वाले ट्रेकिंग जूते आवश्यक',
+      en: 'Ages 10–55 · Moderate fitness level; sturdy non-slip trekking shoes mandatory',
+    },
+    adventureInclusions: [
+      { mr: 'प्रमाणित स्थानिक ट्रेक लीडर (१:१० प्रमाण)', hi: 'प्रमाणित स्थानीय ट्रेक लीडर (1:10 अनुपात)', en: 'Certified Local Trek Leaders (1:10 ratio)' },
+      { mr: 'सकाळचा गरम नाश्ता, चहा व इलेक्ट्रोलाइट्स', hi: 'सुबह का नाश्ता, चाय व इलेक्ट्रोलाइट्स', en: 'Morning Breakfast, Tea & Hydration Support' },
+      { mr: 'प्रथमोपचार व वनविभाग प्रवेश मार्गदर्शन', hi: 'प्राथमिक उपचार व वन प्रवेश मार्गदर्शन', en: 'First-Aid Kit & Forest Entry Coordination' },
+    ],
+    safetyInformation: {
+      mr: 'सर्व ट्रेक लीडर्स प्राथमिक प्रथमोपचार प्रशिक्षित आहेत. मुसळधार पाऊस किंवा धुक्याच्या इशाऱ्यावेळी सुरक्षिततेसाठी मार्ग बदलला किंवा पुढे ढकलला जातो.',
+      hi: 'सभी ट्रेक लीडर फर्स्ट-एड प्रशिक्षित हैं। भारी बारिश या कोहरे की चेतावनी में सुरक्षा हेतु मार्ग बदला या स्थगित किया जाता है।',
+      en: 'First-aid trained trek leaders on every batch. Strict weather checks before departure; climbs are rescheduled during heavy rain alerts.',
+    },
+    services: [
+      { mr: 'अंजनेरी व ब्रह्मगिरी मार्गदर्शित ट्रेक (नमुना)', hi: 'अंजनेरी व ब्रह्मगिरी गाइडेड ट्रेक (नमूना)', en: 'Guided Anjaneri & Brahmagiri treks (Sample)' },
+      { mr: 'कुटुंब व महाविद्यालयीन गटांसाठी स्वतंत्र बॅच (नमुना)', hi: 'परिवार व कॉलेज ग्रुप हेतु विशेष बैच (नमूना)', en: 'Custom family & college trek batches (Sample)' },
+    ],
+    highlights: [
+      { mr: 'नाशिक शहरापासून २० किमी बेस व्हिलेज', hi: 'नाशिक शहर से २० किमी बेस विलेज', en: 'Base village 20 km from Nashik city' },
+    ],
+    googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Anjaneri+Hills+Trimbakeshwar+Nashik',
+    contactDisplay: {
+      phonePlaceholder: '+91 98220 10012 (Demo)',
+      whatsappNumber: '919822010012',
+      ownerEmail: 'anjaneri.treks.demo@bhatkantiexpress.in',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_anjaneri_treks',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष बॅच शुल्क थेट ट्रेक ऑपरेटरकडून कळेल.',
+      hi: 'नमूना प्रविष्टि — वास्तविक शुल्क सीधे ट्रेक ऑपरेटर से पुष्टि करें।',
+      en: 'Demo listing — live batch fees are confirmed directly with the trek operator.',
+    },
+  },
+  {
+    id: 'DEMO-ADV-003',
+    slug: 'demo-tarkarli-reef-watersports-malvan',
+    isDemo: true,
+    domain: 'adventure',
+    subCategory: 'water-activity',
+    name: {
+      mr: 'तार्कर्ली रीफ स्कुबा डायव्हिंग व वॉटर स्पोर्ट्स, मालवण (नमुना नोंद)',
+      hi: 'तार्कर्ली रीफ स्कूबा डाइविंग व वॉटर स्पोर्ट्स, मालवण (नमूना प्रविष्टि)',
+      en: 'Tarkarli Reef Scuba Diving & Water Sports, Malvan (Demo Listing)',
+    },
+    category: 'adventure-experiences',
+    region: 'konkan',
+    district: 'sindhudurg',
+    talukaSlug: 'malvan',
+    destinationSlugs: ['tarkarli-sindhudurg-konkan'],
+    location: {
+      mr: 'तार्कर्ली – देवबाग किनारा, मालवण, जि. सिंधुदुर्ग',
+      hi: 'तार्कर्ली – देवबाग तट, मालवण, जिला सिंधुदुर्ग',
+      en: 'Tarkarli – Devbag Beachfront, Malvan, Sindhudurg',
+    },
+    planTier: 'premium',
+    coverImage: IMAGES.konkanCoast,
+    galleryImages: [
+      {
+        src: IMAGES.konkanCoast,
+        caption: { mr: 'तार्कर्ली व मालवण समुद्रकिनारा जलक्रीडा (नमुना)', hi: 'तार्कर्ली व मालवण समुद्री जलक्रीड़ा (नमूना)', en: 'Tarkarli & Malvan coastline water activities (Sample)' },
+      },
+    ],
+    shortSummary: {
+      mr: 'तार्कर्ली व मालवण किनाऱ्यावरील स्कुबा डायव्हिंग, स्नॉर्कलिंग, पॅरासेलिंग आणि जेट स्कीचा प्रीमियम नमुना.',
+      hi: 'तार्कर्ली और मालवण तट पर स्कूबा डाइविंग, स्नॉर्कलिंग, पैरासेलिंग और जेट स्की का प्रीमियम नमूना।',
+      en: 'Premium Konkan water-activity sample listing featuring guided scuba diving, snorkeling, parasailing, and jet-ski sessions at Tarkarli.',
+    },
+    description: {
+      mr: 'सिंधुदुर्ग किल्ल्याजवळील स्वच्छ समुद्रातील स्कुबा डायव्हिंग व जलक्रीडा सेवांसाठी तयार केलेली प्रीमियम नमुना प्रोफाइल.',
+      hi: 'सिंधुदुर्ग और तार्कर्ली के स्वच्छ समुद्र में स्कूबा डाइविंग व वॉटर स्पोर्ट्स अनुभवों की प्रीमियम नमूना प्रोफाइल।',
+      en: 'Premium demonstration listing for coastal water sports operators in Malvan and Tarkarli, highlighting trained dive guides, timings, and marine safety gear.',
+    },
+    activityTypes: [
+      { mr: 'सिंधुदुर्ग किल्ल्याजवळ स्कुबा डायव्हिंग', hi: 'सिंधुदुर्ग के पास स्कूबा डाइविंग', en: 'Guided Scuba Diving near Sindhudurg' },
+      { mr: 'पॅरासेलिंग व जेट स्की राईड', hi: 'पैरासेलिंग व जेट स्की राइड', en: 'Parasailing & Jet Ski Rides' },
+      { mr: 'बनाना बोट, बंपर राईड व स्नॉर्कलिंग', hi: 'बनाना बोट, बंपर राइड व स्नॉर्कलिंग', en: 'Banana Boat, Bumper Ride & Snorkeling' },
+    ],
+    adventureActivities: [
+      {
+        id: 'adv-tarkarli-scuba',
+        title: {
+          mr: 'सिंधुदुर्ग किल्ल्याजवळ मार्गदर्शित स्कुबा डायव्हिंग',
+          hi: 'सिंधुदुर्ग के पास गाइडेड स्कूबा डाइविंग',
+          en: 'Guided Scuba Diving near Sindhudurg Fort',
+        },
+        image: '/src/assets/images/tarkarli_scuba_diving_1796920166949.jpg',
+        safetyNote: {
+          mr: 'प्रत्येक सहभागीसोबत १-ऑन-१ प्रमाणित इन्स्ट्रक्टर, सॅनिटाइज्ड रेग्युलेटर आणि पाण्यापूर्वी १० मिनिटांचे ब्रीथिंग प्रशिक्षण. दमा किंवा हृदयविकार असल्यास डॉक्टरांचा सल्ला आवश्यक.',
+          hi: 'प्रत्येक प्रतिभागी के साथ 1-ऑन-1 प्रमाणित इंस्ट्रक्टर, सैनिटाइज़्ड उपकरण और 10 मिनट की ब्रीथिंग ट्रेनिंग। अस्थमा या हृदय रोगियों हेतु डॉक्टर सलाह आवश्यक।',
+          en: '1-on-1 certified dive instructor, sanitized regulator, and mandatory 10-minute shallow breathing briefing. Medical clearance required for asthma or heart conditions.',
+        },
+      },
+      {
+        id: 'adv-tarkarli-watersports',
+        title: {
+          mr: 'तार्कर्ली पॅरासेलिंग, जेट स्की व वॉटर स्पोर्ट्स',
+          hi: 'तार्कर्ली पैरासेलिंग, जेट स्की व वॉटर स्पोर्ट्स',
+          en: 'Tarkarli Parasailing, Jet Ski & Water Sports',
+        },
+        image: '/src/assets/images/konkan_water_sports_1796920167225.jpg',
+        safetyNote: {
+          mr: 'सर्व राईड्ससाठी प्रमाणित लाइफ जॅकेट व सुरक्षा हार्नेस अनिवार्य. जोरदार वारा किंवा खवळलेल्या समुद्रात जलक्रीडा तात्काळ थांबवल्या जातात.',
+          hi: 'सभी राइड्स के लिए प्रमाणित लाइफ जैकेट और सेफ्टी हार्नेस अनिवार्य। तेज़ हवा या ऊँची लहरों की स्थिति में गतिविधियाँ तुरंत रोक दी जाती हैं।',
+          en: 'Certified life jackets and inspected harnesses are mandatory on all rides. Water sports pause immediately during high winds or rough sea tides.',
+        },
+      },
+    ],
+    activityDuration: {
+      mr: '२ ते ३ तास (स्कुबा प्रशिक्षण + १५–२० मिनिटे पाण्याखाली अनुभव + वॉटर स्पोर्ट्स कॉम्बो)',
+      hi: '2 से 3 घंटे (प्रशिक्षण + 15–20 मिनट अंडरवॉटर डाइव + वॉटर स्पोर्ट्स कॉम्बो)',
+      en: '2 to 3 Hours (Briefing + 15–20 min underwater dive + water sports combo)',
+    },
+    approxPricing: {
+      mr: '₹1,200 – ₹2,400 प्रति व्यक्ती (अंदाजे नमुना · व्हिडिओसह)',
+      hi: '₹1,200 – ₹2,400 प्रति व्यक्ति (अनुमानित नमूना · वीडियो सहित)',
+      en: '₹1,200 – ₹2,400 per person (Approx. sample · incl. underwater video)',
+    },
+    availableDatesAndTimings: {
+      mr: 'ऑक्टोबर ते मे · दररोज सकाळी ८:३० ते दुपारी ३:३० (समुद्रस्थितीनुसार)',
+      hi: 'अक्टूबर से मई · प्रतिदिन सुबह 8:30 से दोपहर 3:30 (समुद्र स्थिति के अनुसार)',
+      en: 'October to May · Daily 8:30 AM – 3:30 PM (Subject to sea & tide conditions)',
+    },
+    ageAndFitnessRequirements: {
+      mr: 'वय १० ते ५५ वर्षे · पोहणे येणे आवश्यक नाही · हृदयविकार, दमा किंवा नुकत्याच शस्त्रक्रियेनंतर सल्ला आवश्यक',
+      hi: 'आयु 10 से 55 वर्ष · तैरना आना आवश्यक नहीं · अस्थमा या हृदय रोगियों हेतु डॉक्टर सलाह आवश्यक',
+      en: 'Ages 10–55 · Non-swimmers welcome with 1-on-1 instructor; medical clearance needed for asthma/heart conditions',
+    },
+    adventureInclusions: [
+      { mr: '१-ऑन-१ प्रमाणित स्कुबा इन्स्ट्रक्टर', hi: '1-ऑन-1 प्रमाणित स्कूबा इंस्ट्रक्टर', en: '1-on-1 Certified Scuba Instructor' },
+      { mr: 'संपूर्ण डायव्हिंग गियर, लाइफ जॅकेट व बोट ट्रान्सफर', hi: 'संपूर्ण डाइविंग गियर, लाइफ जैकेट व बोट ट्रांसफर', en: 'Full Diving Gear, Life Jacket & Boat Transfer' },
+      { mr: 'पाण्याखालील गो-प्रो फोटो व व्हिडिओ', hi: 'अंडरवॉटर गो-प्रो फोटो व वीडियो', en: 'Underwater GoPro Photos & Video Clip' },
+    ],
+    safetyInformation: {
+      mr: 'सर्व बोटी व उपकरणे सागरी सुरक्षा नियमांनुसार तपासलेली असतात. प्रत्येक सहभागीला पाण्यात उतरण्यापूर्वी १० मिनिटांचे ब्रीथिंग प्रशिक्षण व लाइफ जॅकेट दिले जाते.',
+      hi: 'सभी नौकाएँ और उपकरण समुद्री सुरक्षा मानकों के अनुसार जाँचे जाते हैं। डाइव से पहले 10 मिनट का प्रशिक्षण और लाइफ जैकेट अनिवार्य है।',
+      en: 'Coast-compliant boats, sanitized regulators, mandatory 10-minute shallow-water breathing briefing, and life jackets for every participant.',
+    },
+    services: [
+      { mr: 'तार्कर्ली स्कुबा डायव्हिंग व अंडरवॉटर व्हिडिओ (नमुना)', hi: 'तार्कर्ली स्कूबा डाइविंग व वीडियो (नमूना)', en: 'Tarkarli scuba diving with underwater video (Sample)' },
+      { mr: 'पॅरासेलिंग, जेट स्की व बोट राईड्स (नमुना)', hi: 'पैरासेलिंग, जेट स्की व बोट राइड्स (नमूना)', en: 'Parasailing, jet ski & boat rides (Sample)' },
+    ],
+    highlights: [
+      { mr: 'सिंधुदुर्ग किल्ला व तार्कर्ली बीच जवळ', hi: 'सिंधुदुर्ग किला व तार्कर्ली बीच के पास', en: 'Near Sindhudurg Fort & Tarkarli Beach' },
+    ],
+    googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Tarkarli+Beach+Malvan+Sindhudurg',
+    contactDisplay: {
+      phonePlaceholder: '+91 98220 10013 (Demo)',
+      whatsappNumber: '919822010013',
+      ownerEmail: 'tarkarli.watersports.demo@bhatkantiexpress.in',
+      whatsappAvailable: true,
+      instagramHandle: '@sample_tarkarli_reef',
+    },
+    sampleTariffNote: {
+      mr: 'नमुना नोंद — प्रत्यक्ष दर व वेळा समुद्राच्या स्थितीनुसार ऑपरेटरकडून कळतील.',
+      hi: 'नमूना प्रविष्टि — वास्तविक दरें और समय ऑपरेटर द्वारा पुष्टि किए जाएँगे।',
+      en: 'Demo listing — live rates and slots are confirmed directly with the marine operator.',
     },
   },
 
@@ -900,6 +1662,71 @@ export function getBusinessDiscountPercent(business: Pick<BusinessListing, 'plan
   return PACKAGE_REFERRAL_DISCOUNT[business.planTier] ?? 0;
 }
 
+export const DINING_SUBCATEGORIES = new Set<string>([
+  'restaurant',
+  'cafe',
+  'dhaba',
+  'family-restaurant',
+  'other-dining',
+]);
+
+export const ADVENTURE_SUBCATEGORIES = new Set<string>([
+  'camping-site',
+  'trekking-hiking',
+  'adventure-activity',
+  'water-activity',
+  'adventure-park',
+  'glamping',
+  'nature-outdoor',
+]);
+
+export function isDiningBusiness(
+  business: Pick<BusinessListing, 'domain' | 'category' | 'subCategory'>,
+): boolean {
+  return (
+    business.domain === 'dining' ||
+    business.category === 'restaurants' ||
+    business.category === 'restaurants-cafes' ||
+    DINING_SUBCATEGORIES.has(business.subCategory)
+  );
+}
+
+export function isAdventureBusiness(
+  business: Pick<BusinessListing, 'domain' | 'category' | 'subCategory'>,
+): boolean {
+  return (
+    business.domain === 'adventure' ||
+    business.category === 'adventure-experiences' ||
+    ADVENTURE_SUBCATEGORIES.has(business.subCategory)
+  );
+}
+
+export function isStayBusiness(
+  business: Pick<BusinessListing, 'domain' | 'category' | 'subCategory'>,
+): boolean {
+  return (
+    business.domain === 'stay' &&
+    !isDiningBusiness(business) &&
+    !isAdventureBusiness(business)
+  );
+}
+
+export function isTravelBusiness(
+  business: Pick<BusinessListing, 'domain' | 'category' | 'subCategory'>,
+): boolean {
+  return (
+    business.domain === 'travel' &&
+    !isDiningBusiness(business) &&
+    !isAdventureBusiness(business)
+  );
+}
+
+export const FOOD_TYPE_LABELS = {
+  veg: { mr: 'शुद्ध शाकाहारी (Pure Veg)', hi: 'शुद्ध शाकाहारी (Pure Veg)', en: 'Pure Veg' },
+  'non-veg': { mr: 'मांसाहारी (Non-Veg)', hi: 'मांसाहारी (Non-Veg)', en: 'Non-Veg' },
+  both: { mr: 'शाकाहारी व मांसाहारी (Veg & Non-Veg)', hi: 'शाकाहारी व मांसाहारी (Veg & Non-Veg)', en: 'Veg & Non-Veg' },
+} as const;
+
 /**
  * Returns a localized description of what the optional referral discount applies to
  * depending on the eligible travel business category.
@@ -908,8 +1735,11 @@ export function getDiscountScopeLabel(
   business: Pick<BusinessListing, 'domain' | 'category' | 'subCategory'>,
   lang: 'mr' | 'hi' | 'en',
 ): string {
-  if (business.subCategory === 'restaurant' || business.category === 'restaurants') {
+  if (isDiningBusiness(business)) {
     return lang === 'mr' ? 'जेवण बिलावर' : lang === 'hi' ? 'बिल पर' : 'dining bill';
+  }
+  if (isAdventureBusiness(business)) {
+    return lang === 'mr' ? 'ॲक्टिव्हिटी बुकिंगवर' : lang === 'hi' ? 'एक्टिविटी बुकिंग पर' : 'activity booking';
   }
   if (
     business.subCategory === 'coastal-package' ||
@@ -918,7 +1748,7 @@ export function getDiscountScopeLabel(
   ) {
     return lang === 'mr' ? 'टूर पॅकेजवर' : lang === 'hi' ? 'टूर पैकेज पर' : 'tour package';
   }
-  if (business.domain === 'travel' || business.category === 'taxi-travel-services') {
+  if (isTravelBusiness(business) || business.category === 'taxi-travel-services') {
     return lang === 'mr' ? 'वाहन भाड्यावर' : lang === 'hi' ? 'वाहन किराए पर' : 'rental charge';
   }
   return lang === 'mr' ? 'निवास बुकिंगवर' : lang === 'hi' ? 'स्टे बुकिंग पर' : 'stay booking';
@@ -965,6 +1795,11 @@ const PLACEHOLDER_PHONE_DIGITS = new Set([
   '9822010006',
   '9822010007',
   '9822010008',
+  '9822010009',
+  '9822010010',
+  '9822010011',
+  '9822010012',
+  '9822010013',
 ]);
 
 function normalizeIndianPhoneDigits(raw?: string): string | null {
@@ -1029,6 +1864,24 @@ export function getApprovedBusinessStats(
   };
 }
 
+export const INSTAGRAM_STORY_BENEFIT_BY_CYCLE: Record<BillingCycle, LocalizedText> = {
+  monthly: {
+    mr: 'मासिक पॅकेजमध्ये महिन्यातून १ दिवस इंस्टाग्राम स्टोरी पोस्ट',
+    hi: 'मासिक पैकेज में महीने में १ दिन इंस्टाग्राम स्टोरी पोस्ट',
+    en: '1 day/month Instagram Story post included (Monthly pack)',
+  },
+  six_months: {
+    mr: '६ महिन्यांच्या पॅकेजमध्ये ६ महिन्यांत ३ इंस्टाग्राम स्टोरी पोस्ट',
+    hi: '६ महीने के पैकेज में ६ महीने में ३ इंस्टाग्राम स्टोरी पोस्ट',
+    en: '3 Instagram Story posts in 6 months included (6-Month pack)',
+  },
+  yearly: {
+    mr: '१ वर्षाच्या पॅकेजमध्ये १२ महिन्यांत ७ इंस्टाग्राम स्टोरी पोस्ट',
+    hi: '१ साल के पैकेज में १२ महीने में ७ इंस्टाग्राम स्टोरी पोस्ट',
+    en: '7 Instagram Story posts in 12 months included (1-Year pack)',
+  },
+};
+
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'basic',
@@ -1073,7 +1926,6 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
         en: 'Direct WhatsApp + Call connect with optional 3% customer discount offer (owner-confirmed)',
       },
       { mr: 'तारीख, प्रवासी व खोली/वाहन निवडीसह ईमेल + व्हॉट्सॲप चौकशी', hi: 'तिथि, यात्री व कमरा/वाहन चयन के साथ ईमेल + व्हाट्सऐप पूछताछ', en: 'Structured enquiry form sent to Email + WhatsApp simultaneously' },
-      { mr: 'दरमहा इंस्टाग्रामवर १ स्टेटस / स्टोरी पोस्ट', hi: 'हर महीने इंस्टाग्राम पर १ स्टेटस / स्टोरी पोस्ट', en: '1 Instagram Status / Story post every month' },
     ],
   },
   {
@@ -1096,7 +1948,6 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
         hi: '४% वैकल्पिक ग्राहक रेफरल छूट विकल्प (व्यवसाय पुष्टि के अधीन) व प्राथमिकता ईमेल + व्हाट्सऐप लीड्स',
         en: 'Optional 4% customer referral discount offer (owner-confirmed) + Priority Email & WhatsApp leads',
       },
-      { mr: 'दरमहा इंस्टाग्रामवर १ स्टेटस / स्टोरी पोस्ट', hi: 'हर महीने इंस्टाग्राम पर १ स्टेटस / स्टोरी पोस्ट', en: '1 Instagram Status / Story post every month' },
       { mr: 'होमपेजवर ३० दिवसांसाठी १ विशेष ऑफर बॅनर', hi: 'होमपेज पर ३० दिनों के लिए १ विशेष ऑफ़र बैनर', en: '1 Featured Offer Banner on Homepage for 30 days' },
     ],
   },
@@ -1116,7 +1967,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:42',
     thumbnail: IMAGES.panchavatiGhats,
     destinationSlug: 'panchavati-nashik',
-    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_panchavati_dawn',
   },
   {
@@ -1130,7 +1981,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:36',
     thumbnail: IMAGES.gondeshwarTemple,
     destinationSlug: 'panchavati-nashik',
-    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_panchavati_kalaram',
   },
   {
@@ -1144,7 +1995,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:48',
     thumbnail: IMAGES.trimbakeshwarBrahmagiri,
     destinationSlug: 'trimbakeshwar-jyotirlinga',
-    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_trimbakeshwar',
   },
   {
@@ -1158,7 +2009,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:52',
     thumbnail: IMAGES.anjaneriPlateau,
     destinationSlug: 'anjaneri-hills-nashik',
-    instagramUrl: 'https://www.instagram.com/bhatkantiexpress/reels/',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_anjaneri',
   },
   {
@@ -1172,7 +2023,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:45',
     thumbnail: IMAGES.gondeshwarTemple,
     destinationSlug: 'gondeshwar-temple-sinnar',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_gondeshwar',
   },
   {
@@ -1200,7 +2051,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:44',
     thumbnail: IMAGES.myanmarGate,
     destinationSlug: 'myanmar-gate-igatpuri',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_igatpuri',
   },
   {
@@ -1214,7 +2065,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:34',
     thumbnail: IMAGES.sahyadriWaterfall,
     destinationSlug: 'myanmar-gate-igatpuri',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_igatpuri_falls',
   },
   {
@@ -1228,7 +2079,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:41',
     thumbnail: IMAGES.pandavleniCaves,
     destinationSlug: 'dadasaheb-phalke-smarak',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_pandavleni',
   },
   {
@@ -1242,7 +2093,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:55',
     thumbnail: IMAGES.sahyadriFort,
     destinationSlug: 'raigad-fort-maharashtra',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_raigad',
   },
   {
@@ -1256,7 +2107,7 @@ export const INSTAGRAM_REELS: InstagramReel[] = [
     duration: '0:47',
     thumbnail: IMAGES.konkanCoast,
     destinationSlug: 'tarkarli-sindhudurg-konkan',
-    instagramUrl: 'https://instagram.com/bhatkantiexpress',
+    instagramUrl: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
     utmCampaign: 'ig_reel_konkan',
   },
 ];

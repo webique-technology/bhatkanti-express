@@ -21,7 +21,7 @@ import {
   Home,
   Layers,
   MapPin,
-  Navigation,
+  Mountain,
   PhoneCall,
   Play,
   ShieldCheck,
@@ -34,9 +34,14 @@ import {
 import { BLOG_ARTICLES } from '../data/blogs';
 import {
   DEMO_BUSINESSES,
+  FOOD_TYPE_LABELS,
   INSTAGRAM_REELS,
   SUBSCRIPTION_TIER_LABELS,
   SUBSCRIPTION_TIER_RANK,
+  isAdventureBusiness,
+  isDiningBusiness,
+  isStayBusiness,
+  isTravelBusiness,
 } from '../data/businesses';
 import { DESTINATIONS, NASHIK_FAMOUS_SPOT_SLUGS } from '../data/destinations';
 import { UI } from '../data/i18n';
@@ -262,10 +267,10 @@ const BUSINESS_CATEGORIES = [
   },
   {
     id: 'restaurants',
-    subpath: '/hotels-resorts?sub=restaurant',
+    subpath: '/restaurants-cafes',
     icon: Utensils,
     accent: 'bg-monsoon-900 text-ochre-400 group-hover:bg-terracotta-600 group-hover:text-white',
-    name: { mr: 'रेस्टॉरंट्स', hi: 'रेस्तरां', en: 'Restaurants' },
+    name: { mr: 'रेस्टॉरंट्स व कॅफे', hi: 'रेस्तरां व कैफ़े', en: 'Dining & Cafes' },
   },
   {
     id: 'homestays',
@@ -296,13 +301,80 @@ const BUSINESS_CATEGORIES = [
     name: { mr: 'रिसॉर्ट्स', hi: 'रिसॉर्ट्स', en: 'Resorts' },
   },
   {
-    id: 'outstation',
-    subpath: '/travel-services?sub=outstation-cab',
-    icon: Navigation,
+    id: 'adventure',
+    subpath: '/adventure-experiences',
+    icon: Mountain,
     accent: 'bg-terracotta-600 text-white group-hover:bg-sahyadri-800 group-hover:text-ochre-400',
-    name: { mr: 'आंतरशहर कॅब', hi: 'आउटस्टेशन', en: 'Outstation' },
+    name: { mr: 'ॲडव्हेंचर', hi: 'एडवेंचर', en: 'Adventure' },
   },
 ];
+
+// Welcome Section — 3 Core Travel Service Cards (Desktop 3-Card Showcase + Mobile Auto Carousel)
+const WELCOME_SERVICE_CARDS = [
+  {
+    id: 'tours-travels',
+    subpath: '/travel-services',
+    image: IMAGES.vehicleAcSuv,
+    icon: Car,
+    title: {
+      mr: 'Tours & Travels',
+      hi: 'Tours & Travels',
+      en: 'Tours & Travels',
+    },
+    subtitle: {
+      mr: 'एसी कॅब, एसयूव्ही, टेम्पो ट्रॅव्हलर व महाराष्ट्र टूर पॅकेजेस',
+      hi: 'एसी कैब, एसयूवी, टेम्पो ट्रैवलर और महाराष्ट्र टूर पैकेज',
+      en: 'AC Cabs, SUVs, Tempo Travellers & Maharashtra Tour Packages',
+    },
+    cta: {
+      mr: 'ट्रॅव्हल्स पहा',
+      hi: 'ट्रैवल्स देखें',
+      en: 'Explore Travels',
+    },
+  },
+  {
+    id: 'hotels-restaurants',
+    subpath: '/hotels-resorts',
+    image: IMAGES.roomDeluxeCourtyard,
+    icon: BedDouble,
+    title: {
+      mr: 'Hotels & Restaurants',
+      hi: 'Hotels & Restaurants',
+      en: 'Hotels & Restaurants',
+    },
+    subtitle: {
+      mr: 'हॉटेल्स, रिसॉर्ट्स, होमस्टे व अस्सल स्थानिक रेस्टॉरंट्स',
+      hi: 'होटल, रिसॉर्ट्स, होमस्टे और पारंपरिक रेस्तरां',
+      en: 'Hotels, Resorts, Homestays & Local Dining',
+    },
+    cta: {
+      mr: 'हॉटेल्स पहा',
+      hi: 'होटल देखें',
+      en: 'Explore Stays',
+    },
+  },
+  {
+    id: 'camping-adventure',
+    subpath: '/adventure-experiences',
+    image: '/src/assets/images/sahyadri_camping_adventure_1796917115363.jpg',
+    icon: Mountain,
+    title: {
+      mr: 'Camping & Adventure',
+      hi: 'Camping & Adventure',
+      en: 'Camping & Adventure',
+    },
+    subtitle: {
+      mr: 'कॅम्पिंग साइट्स, ट्रेकिंग, जलक्रीडा व निसर्ग अनुभव',
+      hi: 'कैंपिंग साइट्स, ट्रेकिंग, वाटर स्पोर्ट्स और नेचर अनुभव',
+      en: 'Camping Sites, Trekking, Water Activities & Outdoor Experiences',
+    },
+    cta: {
+      mr: 'ॲडव्हेंचर पहा',
+      hi: 'एडवेंचर देखें',
+      en: 'Explore Adventure',
+    },
+  },
+] as const;
 
 // Why List Your Business on Bhatkanti Express — 4 Concrete Benefits
 const WHY_LIST_BENEFITS = [
@@ -383,11 +455,15 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
   const [adSlideIdx, setAdSlideIdx] = useState(0);
   const [adPaused, setAdPaused] = useState(false);
   const [expandedDestIdx, setExpandedDestIdx] = useState(0);
-  const [activeBizTab, setActiveBizTab] = useState<'travel' | 'stay'>('travel');
+  const [activeBizTab, setActiveBizTab] = useState<'travel' | 'stay' | 'dining' | 'adventure'>('travel');
+  const [welcomeSlideIdx, setWelcomeSlideIdx] = useState(0);
+  const [welcomeSliderPaused, setWelcomeSliderPaused] = useState(false);
   const [liveMonthlyVisits, setLiveMonthlyVisits] = useState<number | null>(null);
   const [animatedVisitors, setAnimatedVisitors] = useState<number>(0);
   const displayedVisitorsRef = useRef<number>(0);
 
+  const welcomeSliderRef = useRef<HTMLDivElement>(null);
+  const welcomeScrollRafRef = useRef<number | null>(null);
   const categoryRailRef = useRef<HTMLDivElement>(null);
   const nashikRailRef = useRef<HTMLDivElement>(null);
   const reelsRailRef = useRef<HTMLDivElement>(null);
@@ -454,6 +530,63 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
     return () => window.clearInterval(timer);
   }, [adPaused]);
 
+  const scrollWelcomeToIndex = (index: number) => {
+    const container = welcomeSliderRef.current;
+    if (!container || container.offsetWidth === 0) return;
+    const cards = container.querySelectorAll<HTMLElement>('[data-welcome-slide]');
+    const targetCard = cards[index];
+    if (!targetCard) return;
+    const targetLeft = targetCard.offsetLeft - (container.clientWidth - targetCard.clientWidth) / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  };
+
+  // Automatic smooth horizontal slide for mobile Welcome service carousel
+  useEffect(() => {
+    if (welcomeSliderPaused) return;
+    const timer = window.setInterval(() => {
+      const container = welcomeSliderRef.current;
+      if (!container || container.offsetWidth === 0) return;
+      setWelcomeSlideIdx((prev) => {
+        const next = (prev + 1) % WELCOME_SERVICE_CARDS.length;
+        scrollWelcomeToIndex(next);
+        return next;
+      });
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [welcomeSliderPaused]);
+
+  useEffect(() => {
+    return () => {
+      if (welcomeScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(welcomeScrollRafRef.current);
+      }
+    };
+  }, []);
+
+  const handleWelcomeSliderScroll = () => {
+    const container = welcomeSliderRef.current;
+    if (!container) return;
+    if (welcomeScrollRafRef.current !== null) {
+      window.cancelAnimationFrame(welcomeScrollRafRef.current);
+    }
+    welcomeScrollRafRef.current = window.requestAnimationFrame(() => {
+      const cards = Array.from(container.querySelectorAll<HTMLElement>('[data-welcome-slide]'));
+      if (cards.length === 0) return;
+      const containerCenter = container.scrollLeft + container.clientWidth / 2;
+      let closestIdx = 0;
+      let closestDist = Infinity;
+      cards.forEach((card, idx) => {
+        const cardCenter = card.offsetLeft + card.clientWidth / 2;
+        const dist = Math.abs(cardCenter - containerCenter);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = idx;
+        }
+      });
+      setWelcomeSlideIdx(closestIdx);
+    });
+  };
+
   const currentSlide = HERO_SLIDES[slideIndex];
   const nashikDistrictPriority = [
     'trimbakeshwar-jyotirlinga',
@@ -488,15 +621,18 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
     .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
     .slice(0, 3);
 
-  const travelBusinesses = DEMO_BUSINESSES.filter((b) => b.domain === 'travel')
+  const travelBusinesses = DEMO_BUSINESSES.filter(isTravelBusiness)
     .sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier])
     .slice(0, 3);
-  const stayAndDiningBusinesses = [
-    ...DEMO_BUSINESSES.filter((b) => b.domain === 'stay' && b.subCategory !== 'restaurant')
-      .sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier])
-      .slice(0, 2),
-    ...DEMO_BUSINESSES.filter((b) => b.subCategory === 'restaurant').slice(0, 1),
-  ];
+  const stayBusinesses = DEMO_BUSINESSES.filter(isStayBusiness)
+    .sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier])
+    .slice(0, 3);
+  const diningBusinesses = DEMO_BUSINESSES.filter(isDiningBusiness)
+    .sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier])
+    .slice(0, 3);
+  const adventureBusinesses = DEMO_BUSINESSES.filter(isAdventureBusiness)
+    .sort((a, b) => SUBSCRIPTION_TIER_RANK[b.planTier] - SUBSCRIPTION_TIER_RANK[a.planTier])
+    .slice(0, 3);
 
   const scrollRail = (ref: React.RefObject<HTMLDivElement | null>, dir: 'left' | 'right') => {
     if (!ref.current) return;
@@ -739,69 +875,132 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
             </p>
           </div>
 
+          {/* Desktop: All 3 Service Cards Displayed Side by Side */}
           <div className="hidden md:grid relative grid-cols-1 md:grid-cols-12 gap-6 items-center">
-            <a
-              href={`/${lang}/destinations/trimbakeshwar-jyotirlinga`}
-              onClick={go('/destinations/trimbakeshwar-jyotirlinga')}
-              className="md:col-span-4 group relative aspect-[4/5] rounded-t-[130px] rounded-b-lg overflow-hidden shadow-md card-hover-lift block"
-            >
-              <img
-                src={IMAGES.trimbakeshwarBrahmagiri}
-                alt={lang === 'en' ? 'Trimbakeshwar Jyotirlinga' : 'त्र्यंबकेश्वर'}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-sahyadri-950/85 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 text-white">
-                <p className="text-xl font-editorial font-semibold">
-                  {lang === 'mr' ? 'त्र्यंबकेश्वर व ब्रह्मगिरी' : lang === 'hi' ? 'त्र्यंबकेश्वर व ब्रह्मगिरि' : 'Trimbakeshwar & Brahmagiri'}
-                </p>
-              </div>
-            </a>
-
-            <a
-              href={`/${lang}/destinations/panchavati-nashik`}
-              onClick={go('/destinations/panchavati-nashik')}
-              className="md:col-span-4 group relative aspect-[4/5] md:aspect-[3/4] rounded-lg overflow-hidden shadow-lg card-hover-lift block"
-            >
-              <img
-                src={IMAGES.panchavatiGhats}
-                alt={lang === 'en' ? 'Panchavati Godavari Ghats' : 'पंचवटी, नाशिक'}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-sahyadri-950/85 via-black/15 to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 text-white">
-                <p className="text-2xl font-editorial font-semibold">
-                  {lang === 'mr' ? 'पंचवटी, नाशिक' : lang === 'hi' ? 'पंचवटी, नाशिक' : 'Panchavati, Nashik'}
-                </p>
-              </div>
-            </a>
-
-            <a
-              href={`/${lang}/destinations/anjaneri-hills-nashik`}
-              onClick={go('/destinations/anjaneri-hills-nashik')}
-              className="md:col-span-4 group relative aspect-[4/5] rounded-t-[130px] rounded-b-lg overflow-hidden shadow-md card-hover-lift block"
-            >
-              <img
-                src={IMAGES.anjaneriPlateau}
-                alt={lang === 'en' ? 'Anjaneri Sahyadri Trail' : 'अंजनेरी पर्वत'}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-sahyadri-950/85 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 text-white">
-                <p className="text-xl font-editorial font-semibold">
-                  {lang === 'mr' ? 'अंजनेरी पर्वत पठार' : lang === 'hi' ? 'अंजनेरी पर्वत पठार' : 'Anjaneri Hills Plateau'}
-                </p>
-              </div>
-            </a>
+            {WELCOME_SERVICE_CARDS.map((card, idx) => {
+              const IconComp = card.icon;
+              const isCenter = idx === 1;
+              return (
+                <a
+                  key={card.id}
+                  href={`/${lang}${card.subpath}`}
+                  onClick={go(card.subpath)}
+                  className={`md:col-span-4 group relative overflow-hidden card-hover-lift block ${
+                    isCenter
+                      ? 'aspect-[4/5] md:aspect-[3/4] rounded-lg shadow-lg'
+                      : 'aspect-[4/5] rounded-t-[130px] rounded-b-lg shadow-md'
+                  }`}
+                >
+                  <img
+                    src={card.image}
+                    alt={card.title[lang]}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-sahyadri-950/92 via-sahyadri-950/32 to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 text-white space-y-2.5">
+                    <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 backdrop-blur-xs border border-white/25 text-ochre-400">
+                      <IconComp className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div className="space-y-1">
+                      <h3 className={`${isCenter ? 'text-2xl' : 'text-xl'} font-editorial font-semibold leading-snug`}>
+                        {card.title[lang]}
+                      </h3>
+                      <p className="text-xs text-white/85 leading-relaxed line-clamp-2">
+                        {card.subtitle[lang]}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-sahyadri-950 text-xs font-bold group-hover:bg-ochre-400 transition-colors shadow-sm">
+                      <span>{card.cta[lang]}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </span>
+                  </div>
+                </a>
+              );
+            })}
 
             <div className="hidden lg:block absolute -top-12 right-6 z-10 drop-shadow-sm">
               <PlatformHeritageSeal lang={lang} className="w-26 h-26" />
+            </div>
+          </div>
+
+          {/* Mobile: Automatic Horizontal Service Carousel with Touch/Swipe Support */}
+          <div className="md:hidden space-y-4">
+            <div
+              ref={welcomeSliderRef}
+              onScroll={handleWelcomeSliderScroll}
+              onTouchStart={() => setWelcomeSliderPaused(true)}
+              onTouchEnd={() => setWelcomeSliderPaused(false)}
+              onTouchCancel={() => setWelcomeSliderPaused(false)}
+              className="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth -mx-4 px-4 pb-1"
+              aria-label={
+                lang === 'mr'
+                  ? 'भटकंती एक्सप्रेस प्रमुख सेवा स्लायडर'
+                  : lang === 'hi'
+                    ? 'भटकंती एक्सप्रेस प्रमुख सेवा स्लाइडर'
+                    : 'Bhatkanti Express Core Services Carousel'
+              }
+            >
+              {WELCOME_SERVICE_CARDS.map((card) => {
+                const IconComp = card.icon;
+                return (
+                  <a
+                    key={card.id}
+                    data-welcome-slide
+                    href={`/${lang}${card.subpath}`}
+                    onClick={go(card.subpath)}
+                    className="group relative w-[84vw] max-w-[340px] shrink-0 snap-center aspect-[4/5] rounded-2xl overflow-hidden shadow-lg bg-sahyadri-950 block"
+                  >
+                    <img
+                      src={card.image}
+                      alt={card.title[lang]}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-sahyadri-950/92 via-sahyadri-950/32 to-transparent" />
+                    <div className="absolute bottom-5 left-5 right-5 text-white space-y-2.5">
+                      <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 backdrop-blur-xs border border-white/25 text-ochre-400">
+                        <IconComp className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <div className="space-y-1">
+                        <h3 className="text-xl font-editorial font-semibold leading-snug">
+                          {card.title[lang]}
+                        </h3>
+                        <p className="text-xs text-white/85 leading-relaxed line-clamp-2">
+                          {card.subtitle[lang]}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-sahyadri-950 text-xs font-bold shadow-sm">
+                        <span>{card.cta[lang]}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* Mobile Carousel Indicator Dots */}
+            <div className="flex items-center justify-center gap-2">
+              {WELCOME_SERVICE_CARDS.map((card, idx) => {
+                const active = idx === welcomeSlideIdx;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => {
+                      setWelcomeSlideIdx(idx);
+                      scrollWelcomeToIndex(idx);
+                    }}
+                    aria-label={card.title[lang]}
+                    aria-current={active}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      active ? 'w-8 bg-terracotta-600' : 'w-2.5 bg-paper-300'
+                    }`}
+                  />
+                );
+              })}
             </div>
           </div>
 
@@ -1254,10 +1453,10 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
             </p>
             <h2 className="text-3xl sm:text-4xl font-editorial font-bold text-ink-900">
               {lang === 'mr'
-                ? 'टूर्स, हॉटेल्स, रेस्टॉरंट्स, होमस्टे आणि कॅब सेवा'
+                ? 'टूर्स, हॉटेल्स, रेस्टॉरंट्स व कॅफे, ॲडव्हेंचर आणि कॅब सेवा'
                 : lang === 'hi'
-                  ? 'टूर्स, होटल, रेस्तरां, होमस्टे और कैब सेवाएं'
-                  : 'Tours, Hotels, Restaurants, Homestays & Cab Services'}
+                  ? 'टूर्स, होटल, रेस्तरां व कैफ़े, एडवेंचर और कैब सेवाएं'
+                  : 'Tours, Hotels, Restaurants & Cafes, Adventure & Cab Services'}
             </h2>
           </div>
 
@@ -1629,24 +1828,24 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
               </p>
               <h2 className="text-3xl sm:text-4xl font-semibold text-ink-900">
                 {lang === 'mr'
-                  ? 'टूर्स आणि ट्रॅव्हल्स · हॉटेल्स व रेस्टॉरंट्स'
+                  ? 'टूर्स · हॉटेल्स · रेस्टॉरंट्स · ॲडव्हेंचर'
                   : lang === 'hi'
-                    ? 'टूर्स और ट्रैवल्स · होटल और रेस्तरां'
-                    : 'Tours & Travels · Hotels & Restaurants'}
+                    ? 'टूर्स · होटल · रेस्तरां · एडवेंचर'
+                    : 'Tours · Hotels · Dining · Adventure'}
               </h2>
             </div>
 
             <div
               role="tablist"
               aria-label="Business discovery category tabs"
-              className="inline-flex p-1.5 rounded-2xl bg-paper-100 border border-paper-200 self-start lg:self-end shadow-xs"
+              className="inline-flex flex-wrap p-1.5 rounded-2xl bg-paper-100 border border-paper-200 self-start lg:self-end shadow-xs gap-1"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeBizTab === 'travel'}
                 onClick={() => setActiveBizTab('travel')}
-                className={`relative px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-2 ${
+                className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeBizTab === 'travel' ? 'text-white' : 'text-ink-700 hover:text-ink-950'
                 }`}
               >
@@ -1659,11 +1858,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                 )}
                 <Car className="w-4 h-4 relative z-10" />
                 <span className="relative z-10">
-                  {lang === 'mr'
-                    ? 'टूर्स आणि ट्रॅव्हल्स'
-                    : lang === 'hi'
-                      ? 'टूर्स और ट्रैवल्स'
-                      : 'Tours & Travels'}
+                  {lang === 'mr' ? 'टूर्स व ट्रॅव्हल्स' : lang === 'hi' ? 'टूर्स व ट्रैवल्स' : 'Tours & Travels'}
                 </span>
               </button>
 
@@ -1672,7 +1867,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                 role="tab"
                 aria-selected={activeBizTab === 'stay'}
                 onClick={() => setActiveBizTab('stay')}
-                className={`relative px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-2 ${
+                className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeBizTab === 'stay' ? 'text-white' : 'text-ink-700 hover:text-ink-950'
                 }`}
               >
@@ -1685,11 +1880,51 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                 )}
                 <BedDouble className="w-4 h-4 relative z-10" />
                 <span className="relative z-10">
-                  {lang === 'mr'
-                    ? 'हॉटेल्स आणि रेस्टॉरंट्स'
-                    : lang === 'hi'
-                      ? 'होटल और रेस्तरां'
-                      : 'Hotels & Restaurants'}
+                  {lang === 'mr' ? 'हॉटेल्स व रिसॉर्ट्स' : lang === 'hi' ? 'होटल व रिसॉर्ट्स' : 'Hotels & Stays'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeBizTab === 'dining'}
+                onClick={() => setActiveBizTab('dining')}
+                className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeBizTab === 'dining' ? 'text-white' : 'text-ink-700 hover:text-ink-950'
+                }`}
+              >
+                {activeBizTab === 'dining' && (
+                  <motion.span
+                    layoutId="home-biz-tab-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-terracotta-700 shadow-sm"
+                  />
+                )}
+                <Utensils className="w-4 h-4 relative z-10" />
+                <span className="relative z-10">
+                  {lang === 'mr' ? 'रेस्टॉरंट्स व कॅफे' : lang === 'hi' ? 'रेस्तरां व कैफ़े' : 'Dining & Cafes'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeBizTab === 'adventure'}
+                onClick={() => setActiveBizTab('adventure')}
+                className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeBizTab === 'adventure' ? 'text-white' : 'text-ink-700 hover:text-ink-950'
+                }`}
+              >
+                {activeBizTab === 'adventure' && (
+                  <motion.span
+                    layoutId="home-biz-tab-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-monsoon-950 shadow-sm"
+                  />
+                )}
+                <Mountain className="w-4 h-4 relative z-10" />
+                <span className="relative z-10">
+                  {lang === 'mr' ? 'ॲडव्हेंचर व अनुभव' : lang === 'hi' ? 'एडवेंचर व अनुभव' : 'Adventure'}
                 </span>
               </button>
             </div>
@@ -1705,7 +1940,6 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
               className="space-y-8"
             >
               {activeBizTab === 'travel' ? (
-                /* TAB 1: TOURS & TRAVELS CARDS (Image, Title, Vehicle Type, Service, Location, Detail Btn) */
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {travelBusinesses.map((biz) => (
                     <article
@@ -1714,7 +1948,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                     >
                       <div>
                         <a
-                          href={`/${lang}/businesses/${biz.slug}`}
+                          href={buildBusinessProfilePath(lang, biz.slug)}
                           onClick={go(`/businesses/${biz.slug}`)}
                           className="block aspect-[16/10] overflow-hidden"
                         >
@@ -1747,12 +1981,11 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                           </p>
 
                           <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-sahyadri-800 transition-colors">
-                            <a href={`/${lang}/businesses/${biz.slug}`} onClick={go(`/businesses/${biz.slug}`)}>
+                            <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
                               {biz.name[lang]}
                             </a>
                           </h3>
 
-                          {/* Vehicle Type */}
                           {biz.availableVehicles && biz.availableVehicles.length > 0 && (
                             <p className="text-xs sm:text-sm font-semibold text-sahyadri-900 flex items-start gap-2">
                               <Car className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" />
@@ -1760,7 +1993,6 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                             </p>
                           )}
 
-                          {/* Primary Service */}
                           {biz.services[0] && (
                             <p className="text-xs sm:text-sm text-ink-600 line-clamp-2 flex items-start gap-2">
                               <CheckCircle2 className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
@@ -1768,7 +2000,6 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                             </p>
                           )}
 
-                          {/* Location */}
                           <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
                             <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" />
                             <span>{biz.location[lang]}</span>
@@ -1778,7 +2009,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
 
                       <div className="px-6 pb-6">
                         <a
-                          href={`/${lang}/businesses/${biz.slug}`}
+                          href={buildBusinessProfilePath(lang, biz.slug)}
                           onClick={go(`/businesses/${biz.slug}`)}
                           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sahyadri-800 text-white text-xs sm:text-sm font-bold hover:bg-terracotta-600 transition-colors"
                         >
@@ -1789,31 +2020,110 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                     </article>
                   ))}
                 </div>
-              ) : (
-                /* TAB 2: HOTELS & RESTAURANTS CARDS (Image, Title, Room Type, Amenities, Location, Detail Btn) */
+              ) : activeBizTab === 'stay' ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {stayAndDiningBusinesses.map((biz) => {
-                    const isRest = biz.subCategory === 'restaurant';
-                    return (
-                      <article
-                        key={biz.id}
-                        className="group rounded-2xl overflow-hidden bg-white border border-paper-200 hover:border-terracotta-600/50 hover:shadow-xl card-hover-lift flex flex-col justify-between"
-                      >
-                        <div>
-                          <a
-                            href={`/${lang}/businesses/${biz.slug}`}
-                            onClick={go(`/businesses/${biz.slug}`)}
-                            className="block aspect-[16/10] overflow-hidden"
-                          >
-                            <EditorialImage
-                              src={biz.coverImage}
-                              alt={biz.name[lang]}
-                              aspectClass="aspect-[16/10]"
-                              className="group-hover:[&_img]:scale-108"
-                            />
-                          </a>
+                  {stayBusinesses.map((biz) => (
+                    <article
+                      key={biz.id}
+                      className="group rounded-2xl overflow-hidden bg-white border border-paper-200 hover:border-terracotta-600/50 hover:shadow-xl card-hover-lift flex flex-col justify-between"
+                    >
+                      <div>
+                        <a
+                          href={buildBusinessProfilePath(lang, biz.slug)}
+                          onClick={go(`/businesses/${biz.slug}`)}
+                          className="block aspect-[16/10] overflow-hidden"
+                        >
+                          <EditorialImage
+                            src={biz.coverImage}
+                            alt={biz.name[lang]}
+                            aspectClass="aspect-[16/10]"
+                            className="group-hover:[&_img]:scale-108"
+                          />
+                        </a>
 
-                          <div className="p-6 space-y-3">
+                        <div className="p-6 space-y-3">
+                          <p
+                            className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                              biz.planTier === 'premium'
+                                ? 'text-terracotta-700'
+                                : biz.planTier === 'standard'
+                                  ? 'text-sahyadri-800'
+                                  : 'text-ink-500'
+                            }`}
+                          >
+                            {biz.planTier === 'premium' ? (
+                              <Crown className="w-3.5 h-3.5 text-ochre-500" aria-hidden="true" />
+                            ) : biz.planTier === 'standard' ? (
+                              <Award className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
+                            ) : (
+                              <Layers className="w-3.5 h-3.5 text-ink-500" aria-hidden="true" />
+                            )}
+                            <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
+                          </p>
+
+                          <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                            <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
+                              {biz.name[lang]}
+                            </a>
+                          </h3>
+
+                          {biz.roomTypes && biz.roomTypes.length > 0 && (
+                            <p className="text-xs sm:text-sm font-semibold text-sahyadri-900 flex items-start gap-2">
+                              <BedDouble className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
+                              <span>{biz.roomTypes.map((r) => r.name[lang]).join(' · ')}</span>
+                            </p>
+                          )}
+
+                          {biz.propertyAmenities && biz.propertyAmenities.length > 0 && (
+                            <p className="text-xs text-ink-600 line-clamp-2 flex items-start gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" />
+                              <span>{biz.propertyAmenities.slice(0, 4).map((a) => a[lang]).join(' · ')}</span>
+                            </p>
+                          )}
+
+                          <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" />
+                            <span>{biz.location[lang]}</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-6 pb-6">
+                        <a
+                          href={buildBusinessProfilePath(lang, biz.slug)}
+                          onClick={go(`/businesses/${biz.slug}`)}
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta-600 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-800 transition-colors"
+                        >
+                          <span>{t.common.viewDetails}</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : activeBizTab === 'dining' ? (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {diningBusinesses.map((biz) => (
+                    <article
+                      key={biz.id}
+                      className="group rounded-2xl overflow-hidden bg-white border border-paper-200 hover:border-terracotta-600/50 hover:shadow-xl card-hover-lift flex flex-col justify-between"
+                    >
+                      <div>
+                        <a
+                          href={buildBusinessProfilePath(lang, biz.slug)}
+                          onClick={go(`/businesses/${biz.slug}`)}
+                          className="block aspect-[16/10] overflow-hidden"
+                        >
+                          <EditorialImage
+                            src={biz.coverImage}
+                            alt={biz.name[lang]}
+                            aspectClass="aspect-[16/10]"
+                            className="group-hover:[&_img]:scale-108"
+                          />
+                        </a>
+
+                        <div className="p-6 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
                             <p
                               className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
                                 biz.planTier === 'premium'
@@ -1832,67 +2142,167 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                               )}
                               <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
                             </p>
+                            {biz.foodType && (
+                              <span className="text-[11px] font-semibold text-sahyadri-800">
+                                {FOOD_TYPE_LABELS[biz.foodType][lang]}
+                              </span>
+                            )}
+                          </div>
 
-                            <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors">
-                              <a href={`/${lang}/businesses/${biz.slug}`} onClick={go(`/businesses/${biz.slug}`)}>
-                                {biz.name[lang]}
-                              </a>
-                            </h3>
+                          <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                            <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
+                              {biz.name[lang]}
+                            </a>
+                          </h3>
 
-                            {/* Room Type (or Dining Type) */}
+                          {biz.diningSpecialties && biz.diningSpecialties.length > 0 && (
                             <p className="text-xs sm:text-sm font-semibold text-sahyadri-900 flex items-start gap-2">
-                              {isRest ? (
-                                <Utensils className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
-                              ) : (
-                                <BedDouble className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
-                              )}
+                              <Utensils className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
+                              <span>{biz.diningSpecialties.slice(0, 2).map((d) => d[lang]).join(' · ')}</span>
+                            </p>
+                          )}
+
+                          {biz.approxCostPerPerson?.[lang] && (
+                            <p className="text-xs text-ink-600 flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-sahyadri-800 shrink-0" />
+                              <span>{biz.approxCostPerPerson[lang]}</span>
+                            </p>
+                          )}
+
+                          <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" />
+                            <span>{biz.location[lang]}</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-6 pb-6">
+                        <a
+                          href={buildBusinessProfilePath(lang, biz.slug)}
+                          onClick={go(`/businesses/${biz.slug}`)}
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta-700 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-800 transition-colors"
+                        >
+                          <span>{t.common.viewDetails}</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {adventureBusinesses.map((biz) => (
+                    <article
+                      key={biz.id}
+                      className="group rounded-2xl overflow-hidden bg-white border border-paper-200 hover:border-monsoon-900/50 hover:shadow-xl card-hover-lift flex flex-col justify-between"
+                    >
+                      <div>
+                        <a
+                          href={buildBusinessProfilePath(lang, biz.slug)}
+                          onClick={go(`/businesses/${biz.slug}`)}
+                          className="block aspect-[16/10] overflow-hidden"
+                        >
+                          <EditorialImage
+                            src={biz.coverImage}
+                            alt={biz.name[lang]}
+                            aspectClass="aspect-[16/10]"
+                            className="group-hover:[&_img]:scale-108"
+                          />
+                        </a>
+
+                        <div className="p-6 space-y-3">
+                          <p
+                            className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                              biz.planTier === 'premium'
+                                ? 'text-terracotta-700'
+                                : biz.planTier === 'standard'
+                                  ? 'text-sahyadri-800'
+                                  : 'text-ink-500'
+                            }`}
+                          >
+                            {biz.planTier === 'premium' ? (
+                              <Crown className="w-3.5 h-3.5 text-ochre-500" aria-hidden="true" />
+                            ) : biz.planTier === 'standard' ? (
+                              <Award className="w-3.5 h-3.5 text-sahyadri-800" aria-hidden="true" />
+                            ) : (
+                              <Layers className="w-3.5 h-3.5 text-ink-500" aria-hidden="true" />
+                            )}
+                            <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
+                          </p>
+
+                          <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-monsoon-900 transition-colors">
+                            <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
+                              {biz.name[lang]}
+                            </a>
+                          </h3>
+
+                          {biz.activityTypes && biz.activityTypes.length > 0 && (
+                            <p className="text-xs sm:text-sm font-semibold text-sahyadri-900 flex items-start gap-2">
+                              <Mountain className="w-4 h-4 text-monsoon-900 shrink-0 mt-0.5" />
+                              <span>{biz.activityTypes.slice(0, 3).map((a) => a[lang]).join(' · ')}</span>
+                            </p>
+                          )}
+
+                          {biz.approxPricing?.[lang] && (
+                            <p className="text-xs text-ink-600 flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-terracotta-600 shrink-0" />
                               <span>
-                                {isRest
-                                  ? biz.diningSpecialties?.slice(0, 2).map((d) => d[lang]).join(' · ')
-                                  : biz.roomTypes?.map((r) => r.name[lang]).join(' · ')}
+                                {biz.approxPricing[lang]}
+                                {biz.activityDuration?.[lang] ? ` · ${biz.activityDuration[lang]}` : ''}
                               </span>
                             </p>
+                          )}
 
-                            {/* Amenities */}
-                            {biz.propertyAmenities && biz.propertyAmenities.length > 0 && (
-                              <p className="text-xs text-ink-600 line-clamp-2 flex items-start gap-2">
-                                <CheckCircle2 className="w-4 h-4 text-sahyadri-800 shrink-0 mt-0.5" />
-                                <span>{biz.propertyAmenities.slice(0, 4).map((a) => a[lang]).join(' · ')}</span>
-                              </p>
-                            )}
-
-                            {/* Location */}
-                            <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
-                              <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" />
-                              <span>{biz.location[lang]}</span>
-                            </p>
-                          </div>
+                          <p className="text-xs font-medium text-ink-500 flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-terracotta-600 shrink-0" />
+                            <span>{biz.location[lang]}</span>
+                          </p>
                         </div>
+                      </div>
 
-                        <div className="px-6 pb-6">
-                          <a
-                            href={`/${lang}/businesses/${biz.slug}`}
-                            onClick={go(`/businesses/${biz.slug}`)}
-                            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta-600 text-white text-xs sm:text-sm font-bold hover:bg-sahyadri-800 transition-colors"
-                          >
-                            <span>{t.common.viewDetails}</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </a>
-                        </div>
-                      </article>
-                    );
-                  })}
+                      <div className="px-6 pb-6">
+                        <a
+                          href={buildBusinessProfilePath(lang, biz.slug)}
+                          onClick={go(`/businesses/${biz.slug}`)}
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-monsoon-950 text-white text-xs sm:text-sm font-bold hover:bg-terracotta-600 transition-colors"
+                        >
+                          <span>{t.common.viewDetails}</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
                 </div>
               )}
 
               <div className="flex justify-center pt-2">
                 <a
-                  href={`/${lang}${activeBizTab === 'travel' ? '/travel-services' : '/hotels-resorts'}`}
-                  onClick={go(activeBizTab === 'travel' ? '/travel-services' : '/hotels-resorts')}
+                  href={`/${lang}${
+                    activeBizTab === 'travel'
+                      ? '/travel-services'
+                      : activeBizTab === 'stay'
+                        ? '/hotels-resorts'
+                        : activeBizTab === 'dining'
+                          ? '/restaurants-cafes'
+                          : '/adventure-experiences'
+                  }`}
+                  onClick={go(
+                    activeBizTab === 'travel'
+                      ? '/travel-services'
+                      : activeBizTab === 'stay'
+                        ? '/hotels-resorts'
+                        : activeBizTab === 'dining'
+                          ? '/restaurants-cafes'
+                          : '/adventure-experiences',
+                  )}
                   className={`group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-sm font-bold text-white transition-all shadow-sm ${
                     activeBizTab === 'travel'
                       ? 'bg-sahyadri-800 hover:bg-sahyadri-900'
-                      : 'bg-terracotta-600 hover:bg-terracotta-700'
+                      : activeBizTab === 'stay'
+                        ? 'bg-terracotta-600 hover:bg-terracotta-700'
+                        : activeBizTab === 'dining'
+                          ? 'bg-terracotta-700 hover:bg-sahyadri-800'
+                          : 'bg-monsoon-950 hover:bg-sahyadri-800'
                   }`}
                 >
                   <span>
@@ -1902,11 +2312,23 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                         : lang === 'hi'
                           ? 'सभी टूर्स और ट्रैवल्स देखें'
                           : 'View All Tours & Travels'
-                      : lang === 'mr'
-                        ? 'सर्व हॉटेल्स आणि रेस्टॉरंट्स पहा'
-                        : lang === 'hi'
-                          ? 'सभी होटल और रेस्तरां देखें'
-                          : 'View All Hotels & Restaurants'}
+                      : activeBizTab === 'stay'
+                        ? lang === 'mr'
+                          ? 'सर्व हॉटेल्स व रिसॉर्ट्स पहा'
+                          : lang === 'hi'
+                            ? 'सभी होटल और रिसॉर्ट्स देखें'
+                            : 'View All Hotels & Resorts'
+                        : activeBizTab === 'dining'
+                          ? lang === 'mr'
+                            ? 'सर्व रेस्टॉरंट्स व कॅफे पहा'
+                            : lang === 'hi'
+                              ? 'सभी रेस्तरां और कैफ़े देखें'
+                              : 'View All Restaurants & Cafes'
+                          : lang === 'mr'
+                            ? 'सर्व ॲडव्हेंचर व अनुभव पहा'
+                            : lang === 'hi'
+                              ? 'सभी एडवेंचर और अनुभव देखें'
+                              : 'View All Adventure & Experiences'}
                   </span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </a>
@@ -2012,7 +2434,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                 </button>
               </div>
               <a
-                href="https://instagram.com/bhatkantiexpress"
+                href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 px-5 py-2.5 bg-sahyadri-800 text-white text-xs sm:text-sm font-semibold rounded-full hover:bg-sahyadri-700 transition-colors whitespace-nowrap"

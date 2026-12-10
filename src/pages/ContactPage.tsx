@@ -3,6 +3,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SectionWave } from '../components/SectionWaves';
 import { UI } from '../data/i18n';
 import type { Language } from '../types/content';
+import { submitContactMessage } from '../utils/enquiries';
 
 interface ContactPageProps {
   lang: Language;
@@ -17,11 +18,38 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
   const [topic, setTopic] = useState(ct.topics[0]);
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sentRefId, setSentRefId] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) return;
-    setSent(true);
+    if (sending || !name.trim() || !message.trim()) return;
+    setSending(true);
+    setSendError(null);
+    try {
+      const result = await submitContactMessage({
+        name,
+        email,
+        topic,
+        message,
+        sourcePage: typeof window !== 'undefined' ? window.location.pathname : `/${lang}/contact`,
+      });
+      if (!result.savedToFirestore && !result.emailSent) {
+        setSendError(
+          lang === 'mr'
+            ? 'संदेश पाठवताना अडचण आली. कृपया पुन्हा प्रयत्न करा.'
+            : lang === 'hi'
+              ? 'संदेश भेजने में समस्या आई। कृपया पुनः प्रयास करें।'
+              : 'Could not send your message right now. Please try again.',
+        );
+        return;
+      }
+      setSentRefId(result.messageId);
+      setSent(true);
+    } finally {
+      setSending(false);
+    }
   };
 
   const breadcrumbs = [
@@ -61,16 +89,32 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
             <div className="border border-paper-200 rounded-2xl p-6 space-y-3 text-sm text-ink-700 bg-white">
               <p className="font-editorial text-lg font-bold text-ink-900">{t.brandName}</p>
               <p>Nashik, Maharashtra, India</p>
-              <p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
                 <a
-                  href="https://instagram.com/bhatkantiexpress"
+                  href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sahyadri-800 font-semibold hover:underline"
                 >
-                  @bhatkantiexpress
+                  Instagram (@bhatkanti.express)
                 </a>
-              </p>
+                <a
+                  href="https://www.facebook.com/share/1A1vj2ryKD/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sahyadri-800 font-semibold hover:underline"
+                >
+                  Facebook
+                </a>
+                <a
+                  href="https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sahyadri-800 font-semibold hover:underline"
+                >
+                  YouTube
+                </a>
+              </div>
             </div>
           </div>
 
@@ -80,10 +124,20 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
             {sent ? (
               <div className="bg-white border border-paper-200 rounded-xl p-6 text-sm text-sahyadri-900 space-y-3">
                 <p className="font-semibold">{ct.successMessage}</p>
+                {sentRefId && (
+                  <p className="text-xs font-mono font-semibold text-sahyadri-800">
+                    {lang === 'mr'
+                      ? `संदर्भ क्रमांक: ${sentRefId}`
+                      : lang === 'hi'
+                        ? `संदर्भ संख्या: ${sentRefId}`
+                        : `Reference ID: ${sentRefId}`}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     setSent(false);
+                    setSentRefId(null);
                     setName('');
                     setEmail('');
                     setMessage('');
@@ -143,11 +197,24 @@ export function ContactPage({ lang, onNavigate }: ContactPageProps) {
                   />
                 </label>
 
+                {sendError && (
+                  <p className="text-xs font-medium text-terracotta-700 bg-terracotta-50 border border-terracotta-200 rounded-lg px-3.5 py-2.5">
+                    {sendError}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="px-6 py-3 bg-sahyadri-800 text-white text-sm font-semibold rounded-lg hover:bg-sahyadri-900 transition-colors cursor-pointer"
+                  disabled={sending}
+                  className="px-6 py-3 bg-sahyadri-800 text-white text-sm font-semibold rounded-lg hover:bg-sahyadri-900 transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  {ct.submit}
+                  {sending
+                    ? lang === 'mr'
+                      ? 'पाठवत आहे...'
+                      : lang === 'hi'
+                        ? 'भेजा जा रहा है...'
+                        : 'Sending...'
+                    : ct.submit}
                 </button>
               </form>
             )}

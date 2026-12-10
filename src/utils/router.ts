@@ -20,6 +20,8 @@ const RESERVED_ROOT_SEGMENTS = new Set([
   'blog',
   'businesses',
   'hotels-resorts',
+  'restaurants-cafes',
+  'adventure-experiences',
   'travel-services',
   'tour-packages',
   'list-your-business',

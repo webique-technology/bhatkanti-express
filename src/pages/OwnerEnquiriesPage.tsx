@@ -40,9 +40,11 @@ import {
   fetchAllBusinessAnalytics,
   fetchRecentBusinessEnquiries,
   fetchRecentBusinessRegistrations,
+  fetchRecentContactMessages,
   type BusinessAnalyticsRow,
   type StoredBusinessEnquiry,
   type StoredBusinessRegistration,
+  type StoredContactMessage,
 } from '../utils/enquiries';
 
 interface OwnerEnquiriesPageProps {
@@ -192,6 +194,7 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
   const [authErrorCode, setAuthErrorCode] = useState<string | null>(null);
   const [enquiries, setEnquiries] = useState<StoredBusinessEnquiry[]>([]);
   const [registrations, setRegistrations] = useState<StoredBusinessRegistration[]>([]);
+  const [contactMessages, setContactMessages] = useState<StoredContactMessage[]>([]);
   const [loadingEnquiries, setLoadingEnquiries] = useState(false);
 
   const isVerifiedOwner = Boolean(
@@ -210,12 +213,14 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
     setLoadingEnquiries(true);
     setAuthError(null);
     try {
-      const [enquiryRows, registrationRows] = await Promise.all([
+      const [enquiryRows, registrationRows, contactRows] = await Promise.all([
         fetchRecentBusinessEnquiries(50),
         fetchRecentBusinessRegistrations(50),
+        fetchRecentContactMessages(50),
       ]);
       setEnquiries(enquiryRows);
       setRegistrations(registrationRows);
+      setContactMessages(contactRows);
     } catch {
       setAuthError(
         lang === 'mr'
@@ -246,6 +251,7 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
     } else {
       setEnquiries([]);
       setRegistrations([]);
+      setContactMessages([]);
     }
   }, [isVerifiedOwner, loadPrivateEnquiries]);
 
@@ -340,6 +346,7 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
     await signOut(auth);
     setEnquiries([]);
     setRegistrations([]);
+    setContactMessages([]);
   };
 
   const totals = useMemo(() => {
@@ -841,6 +848,77 @@ export function OwnerEnquiriesPage({ lang, onNavigate }: OwnerEnquiriesPageProps
                               <div className="flex items-center gap-2 mt-1.5 text-[11px] font-semibold text-emerald-700">
                                 <span>{lead.channels.join(' + ').toUpperCase()}</span>
                               </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Contact Us Form Messages */}
+              <div className="space-y-3">
+                <h3 className="font-editorial text-lg sm:text-xl font-bold text-ink-900">
+                  {lang === 'mr'
+                    ? `संपर्क (Contact Us) संदेश (${contactMessages.length})`
+                    : lang === 'hi'
+                      ? `संपर्क (Contact Us) संदेश (${contactMessages.length})`
+                      : `Contact Us Messages (${contactMessages.length})`}
+                </h3>
+
+                {contactMessages.length === 0 ? (
+                  <div className="bg-white border border-paper-200 rounded-2xl p-6 text-sm text-ink-600">
+                    {lang === 'mr'
+                      ? 'अद्याप कोणताही Contact Us संदेश आलेला नाही.'
+                      : lang === 'hi'
+                        ? 'अभी तक कोई Contact Us संदेश प्राप्त नहीं हुआ है।'
+                        : 'No Contact Us messages have been submitted yet.'}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto bg-white border border-paper-200 rounded-2xl">
+                    <table className="w-full text-left border-collapse min-w-[780px]">
+                      <thead>
+                        <tr className="bg-paper-50 border-b border-paper-200 text-xs font-bold uppercase tracking-wider text-ink-600">
+                          <th className="py-3 px-4">{c.leadColId}</th>
+                          <th className="py-3 px-4">{c.leadColDate}</th>
+                          <th className="py-3 px-4">
+                            {lang === 'mr' ? 'पाठवणारा' : lang === 'hi' ? 'प्रेषक' : 'Sender'}
+                          </th>
+                          <th className="py-3 px-4">
+                            {lang === 'mr' ? 'विषय' : lang === 'hi' ? 'विषय' : 'Topic'}
+                          </th>
+                          <th className="py-3 px-4">
+                            {lang === 'mr' ? 'संदेश' : lang === 'hi' ? 'संदेश' : 'Message'}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-paper-200 text-xs sm:text-sm">
+                        {contactMessages.map((msg) => (
+                          <tr key={msg.messageId} className="align-top hover:bg-paper-50/70">
+                            <td className="py-3.5 px-4 font-mono text-xs font-semibold text-sahyadri-900 whitespace-nowrap">
+                              {msg.messageId}
+                            </td>
+                            <td className="py-3.5 px-4 text-xs text-ink-600 whitespace-nowrap">
+                              {msg.createdAtLabel}
+                            </td>
+                            <td className="py-3.5 px-4 space-y-0.5">
+                              <p className="font-semibold text-ink-900">{msg.name}</p>
+                              {msg.email && (
+                                <a
+                                  href={`mailto:${msg.email}`}
+                                  className="text-xs text-sahyadri-800 hover:text-terracotta-600 inline-flex items-center gap-1"
+                                >
+                                  <Mail className="w-3 h-3" aria-hidden="true" />
+                                  <span>{msg.email}</span>
+                                </a>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-xs font-semibold text-terracotta-700">
+                              {msg.topic}
+                            </td>
+                            <td className="py-3.5 px-4 text-xs text-ink-700 max-w-md whitespace-pre-line leading-relaxed">
+                              {msg.message}
                             </td>
                           </tr>
                         ))}

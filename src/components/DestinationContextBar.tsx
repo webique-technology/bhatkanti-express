@@ -17,22 +17,28 @@ const COPY = {
     prefix: 'या ठिकाणाजवळील व्यवसाय प्राधान्याने:',
     fallbackPrefix: 'परिसरानुसार प्राधान्यक्रम:',
     showAll: 'सर्व जिल्हे पहा',
-    noLocalNote: 'या तालुका/जिल्ह्यात अद्याप नोंदणीकृत व्यवसाय नाहीत; जवळचे पर्याय खाली दिले आहेत.',
-    nearbyHeading: 'जवळचे आणि महाराष्ट्रातील इतर पर्याय',
+    noLocalNote: 'या नेमक्या ठिकाणात अद्याप नोंदणीकृत व्यवसाय नाहीत; जवळील ठिकाणांमधील पर्याय खाली दिले आहेत.',
+    exactHeading: (place: string) => `${place} मधील व्यवसाय`,
+    nearbyHeading: (place?: string) => (place ? `${place} जवळील परिसरातील व्यवसाय` : 'जवळील ठिकाणांमधील व्यवसाय'),
+    nearbyTagPrefix: 'जवळील ठिकाण',
   },
   hi: {
     prefix: 'इस स्थान के नजदीकी व्यवसाय प्राथमिकता से:',
     fallbackPrefix: 'स्थान के अनुसार प्राथमिकता:',
     showAll: 'सभी जिले देखें',
-    noLocalNote: 'इस तालुका/जिले में अभी कोई सूचीबद्ध व्यवसाय नहीं है; नजदीकी विकल्प नीचे दिए गए हैं।',
-    nearbyHeading: 'नजदीकी और महाराष्ट्र के अन्य विकल्प',
+    noLocalNote: 'इस सटीक स्थान पर अभी कोई सूचीबद्ध व्यवसाय नहीं है; नजदीकी स्थानों के विकल्प नीचे दिए गए हैं।',
+    exactHeading: (place: string) => `${place} में उपलब्ध व्यवसाय`,
+    nearbyHeading: (place?: string) => (place ? `${place} के नजदीकी स्थानों के व्यवसाय` : 'नजदीकी स्थानों के व्यवसाय'),
+    nearbyTagPrefix: 'नजदीकी स्थान',
   },
   en: {
-    prefix: 'Prioritized near:',
+    prefix: 'Prioritized for:',
     fallbackPrefix: 'Prioritized for:',
     showAll: 'Show All Districts',
-    noLocalNote: 'No listed businesses in this exact area yet—showing nearby options below.',
-    nearbyHeading: 'Nearby & Other Maharashtra Options',
+    noLocalNote: 'No listed businesses in this exact destination yet — showing nearby locations below.',
+    exactHeading: (place: string) => `Businesses in ${place}`,
+    nearbyHeading: (place?: string) => (place ? `Nearby Locations Around ${place}` : 'Nearby Destination Businesses'),
+    nearbyTagPrefix: 'Nearby',
   },
 };
 
@@ -77,6 +83,14 @@ export function DestinationContextBar({
   );
 }
 
-export function getNearbySectionHeading(lang: Language): string {
-  return COPY[lang].nearbyHeading;
+export function getExactDestinationHeading(placeLabel: string, lang: Language): string {
+  return COPY[lang].exactHeading(placeLabel);
+}
+
+export function getNearbySectionHeading(lang: Language, placeLabel?: string): string {
+  return COPY[lang].nearbyHeading(placeLabel);
+}
+
+export function getNearbyTagPrefix(lang: Language): string {
+  return COPY[lang].nearbyTagPrefix;
 }

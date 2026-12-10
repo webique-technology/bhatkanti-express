@@ -440,6 +440,15 @@ export function SimhasthaKumbhPage({ lang, onNavigate }: SimhasthaKumbhPageProps
                 <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{C.jumpSnanBtn}</span>
               </button>
+              <a
+                href="https://simhasthamahakumbh.maharashtra.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white/12 hover:bg-white/20 text-white border border-white/25 text-sm font-semibold transition-colors"
+              >
+                <span>{C.officialPortalBtn}</span>
+                <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-import { BedDouble, BookOpen, Car, PlusCircle, Sparkles } from 'lucide-react';
+import { BedDouble, Car, PlusCircle, Sparkles, Tent } from 'lucide-react';
 import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import type { Language } from '../types/content';
 
@@ -13,21 +13,21 @@ const LABELS = {
     travel: 'ट्रॅव्हल',
     stay: 'हॉटेल्स',
     kumbh: 'कुंभ 2027',
-    blog: 'ब्लॉग',
+    adventure: 'ॲडव्हेंचर',
     listBiz: 'व्यवसाय जोडा',
   },
   hi: {
     travel: 'ट्रैवल',
     stay: 'होटल',
     kumbh: 'कुंभ 2027',
-    blog: 'ब्लॉग',
+    adventure: 'एडवेंचर',
     listBiz: 'व्यवसाय जोड़ें',
   },
   en: {
     travel: 'Travel',
     stay: 'Stay',
     kumbh: 'Kumbh 2027',
-    blog: 'Blog',
+    adventure: 'Adventure',
     listBiz: 'List Biz',
   },
 };
@@ -58,11 +58,11 @@ export function MobileBottomNav({ lang, activeSubpath, onNavigate }: MobileBotto
       isActive: activeSubpath === KUMBH_SUBPATH,
     },
     {
-      id: 'blog',
-      subpath: '/blog',
-      label: L.blog,
-      icon: BookOpen,
-      isActive: activeSubpath === '/blog' || activeSubpath.startsWith('/blog/'),
+      id: 'adventure',
+      subpath: '/adventure-experiences',
+      label: L.adventure,
+      icon: Tent,
+      isActive: activeSubpath === '/adventure-experiences',
     },
     {
       id: 'listBiz',

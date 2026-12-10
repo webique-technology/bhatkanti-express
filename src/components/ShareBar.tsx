@@ -3,6 +3,7 @@ import { ArrowRight, Check, Copy, Gift, MapPin, MessageSquare, Share2 } from 'lu
 import { UI } from '../data/i18n';
 import type { Language } from '../types/content';
 import { trackShareClick } from '../utils/analytics';
+import { buildWebsiteShareMessage } from '../utils/shareMeta';
 
 interface ShareBarProps {
   lang: Language;
@@ -24,25 +25,25 @@ const SHARE_COPY = {
     previewKicker: 'व्हॉट्सॲप व सोशल मीडिया शेअर कार्ड प्रिव्ह्यू',
     shareAppBtn: 'इतर ॲपवर शेअर करा',
     xShare: 'X / Twitter',
-    bookNow: 'आता बुक करा / चौकशी',
-    offerFallback: (pct: number) => `भटकंती एक्सप्रेसवर ${pct}% ऐच्छिक सूट*`,
-    copyRichLabel: 'शेअर संदेश व लिंक कॉपी करा',
+    bookNow: 'थेट चौकशी / बुक करा',
+    offerFallback: (pct: number) => `भटकंती एक्सप्रेसवर ${pct}% सूट*`,
+    copyRichLabel: 'शेअर लिंक कॉपी करा',
   },
   hi: {
     previewKicker: 'व्हाट्सऐप व सोशल मीडिया शेयर कार्ड प्रीव्यू',
     shareAppBtn: 'अन्य ऐप पर शेयर करें',
     xShare: 'X / Twitter',
-    bookNow: 'अभी बुक करें / पूछताछ',
-    offerFallback: (pct: number) => `भटकंती एक्सप्रेस पर ${pct}% वैकल्पिक छूट*`,
-    copyRichLabel: 'शेयर संदेश व लिंक कॉपी करें',
+    bookNow: 'सीधी पूछताछ / बुक करें',
+    offerFallback: (pct: number) => `भटकंती एक्सप्रेस पर ${pct}% छूट*`,
+    copyRichLabel: 'शेयर लिंक कॉपी करें',
   },
   en: {
     previewKicker: 'WhatsApp & Social Media Share Card Preview',
     shareAppBtn: 'Share via App',
     xShare: 'X / Twitter',
-    bookNow: 'Book Now / Enquiry',
-    offerFallback: (pct: number) => `Optional ${pct}% Bhatkanti Express Offer*`,
-    copyRichLabel: 'Copy Share Post & Link',
+    bookNow: 'Direct Enquiry / Book Now',
+    offerFallback: (pct: number) => `${pct}% Bhatkanti Express Offer*`,
+    copyRichLabel: 'Copy Share Link',
   },
 };
 
@@ -64,21 +65,26 @@ export function ShareBar({
   const t = UI[lang].common;
   const sc = SHARE_COPY[lang];
 
-  const getTrackedUrl = (source: string) => {
+  const getCleanUrl = () => {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return `${origin}${path}?utm_source=${source}&utm_medium=social_share`;
+    return `${origin}${path}`;
   };
 
-  const buildShareText = (source: string) => {
-    const url = getTrackedUrl(source);
+  const getRegisterUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}/${lang}/list-your-business`;
+  };
+
+  const buildShareText = () => {
+    const url = getCleanUrl();
     if (buildCustomShareText) {
       return buildCustomShareText(url);
     }
-    return `${title} — ${url}`;
+    return buildWebsiteShareMessage(title, lang, url, getRegisterUrl());
   };
 
   const handleCopy = async () => {
-    const textToCopy = buildCustomShareText ? buildShareText('copy_link') : getTrackedUrl('copy_link');
+    const textToCopy = buildShareText();
     try {
       await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
@@ -91,10 +97,8 @@ export function ShareBar({
 
   const handleNativeShare = async () => {
     if (typeof navigator === 'undefined' || !navigator.share) return;
-    const url = getTrackedUrl('native_share');
-    const shareText = buildCustomShareText
-      ? buildCustomShareText(url)
-      : `${title}${description ? ` — ${description}` : ''}`;
+    const url = getCleanUrl();
+    const shareText = buildShareText();
     try {
       await navigator.share({
         title,
@@ -107,19 +111,16 @@ export function ShareBar({
     }
   };
 
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(buildShareText('whatsapp'))}`;
-  const facebookHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-    getTrackedUrl('facebook'),
-  )}&quote=${encodeURIComponent(
-    discountPercent
-      ? `${title} — ${description || ''} | ${bookNowLabel || sc.bookNow} · ${discountBadge || sc.offerFallback(discountPercent)}`
-      : title,
-  )}`;
-  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-    discountPercent
-      ? `${title} | ${bookNowLabel || sc.bookNow} · ${discountBadge || sc.offerFallback(discountPercent)}`
-      : title,
-  )}&url=${encodeURIComponent(getTrackedUrl('twitter'))}`;
+  const cleanUrl = getCleanUrl();
+  const shareText = buildShareText();
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  const facebookHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(cleanUrl)}`;
+  const xQuote = buildCustomShareText
+    ? discountPercent
+      ? `${title} · ${discountBadge || sc.offerFallback(discountPercent)}`
+      : title
+    : `${title} | Bhatkanti Express — First 20 Businesses FREE for 3 Months`;
+  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(xQuote)}&url=${encodeURIComponent(cleanUrl)}`;
 
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const resolvedDiscountBadge =

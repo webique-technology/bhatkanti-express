@@ -328,6 +328,63 @@
         "status",
         "createdAt"
       ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private Contact Us form message submitted by visitors; write-once for visitors, readable exclusively by verified website owner admin.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique contact message identifier matching the document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Sender name."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional sender email address."
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Selected contact topic."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Message content submitted through Contact Us."
+        },
+        "sourcePage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Website path from which the message was submitted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the message was created."
+        }
+      },
+      "required": [
+        "messageId",
+        "name",
+        "email",
+        "topic",
+        "message",
+        "sourcePage",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -366,6 +423,12 @@
         "$ref": "#/entities/BusinessRegistration"
       },
       "description": "Private business onboarding requests created on List Your Business (pending only) and readable exclusively by the verified website owner admin."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ContactMessage"
+      },
+      "description": "Private Contact Us messages created by visitors and readable exclusively by the verified website owner admin."
     }
   }
 }

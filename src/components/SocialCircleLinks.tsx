@@ -1,3 +1,5 @@
+import { BRAND_SOCIALS } from '../data/brandSocials';
+
 interface SocialCircleLinksProps {
   variant?: 'hero' | 'footer';
   className?: string;
@@ -5,19 +7,19 @@ interface SocialCircleLinksProps {
 
 const SOCIAL_CHANNELS = [
   {
-    id: 'facebook',
-    name: 'Facebook',
-    href: 'https://www.facebook.com/share/1A1vj2ryKD/',
-  },
-  {
     id: 'instagram',
     name: 'Instagram',
-    href: 'https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt',
+    href: BRAND_SOCIALS.instagram,
   },
   {
     id: 'youtube',
     name: 'YouTube',
-    href: 'https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe',
+    href: BRAND_SOCIALS.youtube,
+  },
+  {
+    id: 'facebook',
+    name: 'Facebook',
+    href: BRAND_SOCIALS.facebook,
   },
   {
     id: 'whatsapp',

@@ -73,8 +73,21 @@ function resolveSafePrerenderedFile(distDir: string, reqPath: string): string | 
 }
 
 function rewriteOrigin(content: string, buildOrigin: string, liveOrigin: string): string {
-  if (!buildOrigin || buildOrigin === liveOrigin) return content;
-  return content.split(buildOrigin).join(liveOrigin);
+  if (!liveOrigin) return content;
+  let result = content;
+  const knownOrigins = Array.from(
+    new Set([
+      buildOrigin,
+      'https://bhatkantiexpress.in',
+      'https://boreal-sienna-wren-78.hostingersite.com',
+    ].filter(Boolean)),
+  );
+  for (const originCandidate of knownOrigins) {
+    if (originCandidate !== liveOrigin && result.includes(originCandidate)) {
+      result = result.split(originCandidate).join(liveOrigin);
+    }
+  }
+  return result;
 }
 
 async function startServer() {
