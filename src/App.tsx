@@ -26,6 +26,7 @@ import { ContactPage } from './pages/ContactPage';
 import { DestinationDetailPage } from './pages/DestinationDetailPage';
 import { DestinationsPage } from './pages/DestinationsPage';
 import { DirectoryPage } from './pages/DirectoryPage';
+import { FaqPage } from './pages/FaqPage';
 import { HomePage } from './pages/HomePage';
 import { HOTELS_SEO_FAQS, HotelsStaysPage } from './pages/HotelsStaysPage';
 import { LegalPage } from './pages/LegalPage';
@@ -36,6 +37,7 @@ import { RegionPage } from './pages/RegionPage';
 import { RESTAURANTS_SEO_FAQS, RestaurantsCafesPage } from './pages/RestaurantsCafesPage';
 import { SimhasthaKumbhPage } from './pages/SimhasthaKumbhPage';
 import { TRAVEL_SEO_FAQS, TravelServicesPage } from './pages/TravelServicesPage';
+import { buildFaqPageJsonLd } from './data/faq';
 import { buildKumbhSeoData, KUMBH_ROUTE_SLUG } from './data/kumbhMela2027';
 import { MAHARASHTRA_REGIONS_GUIDE } from './data/maharashtraRegions';
 import type { Language } from './types/content';
@@ -745,6 +747,18 @@ export default function App() {
         url: currentUrl,
         inLanguage: lang,
       };
+    } else if (segments[0] === 'faq') {
+      const faqLabel =
+        lang === 'mr' ? 'नेहमीचे प्रश्न (FAQ)' : lang === 'hi' ? 'सामान्य प्रश्न (FAQ)' : 'FAQ';
+      title = `${faqLabel} | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'भटकंती एक्सप्रेसवरील प्रवास माहिती, थेट चौकशी, व्यवसाय नोंदणी पॅकेजेस आणि सुरक्षिततेबाबतचे सामान्य प्रश्न व उत्तरे.'
+          : lang === 'hi'
+            ? 'भटकंती एक्सप्रेस की यात्रा जानकारी, सीधी पूछताछ, व्यवसाय पंजीकरण पैकेज और सुरक्षा से जुड़े सामान्य प्रश्न एवं उत्तर।'
+            : 'Frequently asked questions about Bhatkanti Express Maharashtra travel guides, direct business enquiries, subscription plans, and safety.';
+      breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: faqLabel }];
+      primarySchema = buildFaqPageJsonLd(lang, currentUrl);
     } else if (segments[0] === 'privacy-policy') {
       title = `${t.legal.privacyTitle} | ${brand}`;
       description =
@@ -1003,6 +1017,10 @@ export default function App() {
 
     if (first === 'contact') {
       return <ContactPage lang={lang} onNavigate={navigate} />;
+    }
+
+    if (first === 'faq') {
+      return <FaqPage lang={lang} onNavigate={navigate} />;
     }
 
     if (first === 'privacy-policy') {

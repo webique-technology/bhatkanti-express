@@ -8,6 +8,7 @@ import {
   isTravelBusiness,
 } from '../data/businesses';
 import { DESTINATIONS } from '../data/destinations';
+import { buildFaqPageJsonLd } from '../data/faq';
 import { LANGUAGE_META, UI } from '../data/i18n';
 import { IMAGES } from '../data/images';
 import { buildKumbhSeoData, KUMBH_ROUTE_SLUG, KUMBH_SUBPATH } from '../data/kumbhMela2027';
@@ -73,6 +74,7 @@ export function getAllPrerenderSubpaths(source?: RouteContentSource): string[] {
     '/list-your-business',
     '/about',
     '/contact',
+    '/faq',
     '/privacy-policy',
     '/terms-disclaimer',
   ];
@@ -935,6 +937,21 @@ export function resolveRouteSeoMeta(
       url: `${cleanOrigin}${fullPath}`,
       inLanguage: lang,
     };
+  } else if (segments[0] === 'faq') {
+    const faqLabel =
+      lang === 'mr' ? 'नेहमीचे प्रश्न (FAQ)' : lang === 'hi' ? 'सामान्य प्रश्न (FAQ)' : 'FAQ';
+    title = `${faqLabel} | ${brand}`;
+    description =
+      lang === 'mr'
+        ? 'भटकंती एक्सप्रेसवरील प्रवास माहिती, थेट चौकशी प्रक्रिया, व्यवसाय नोंदणी पॅकेजेस आणि सुरक्षिततेबाबतचे सामान्य प्रश्न व उत्तरे.'
+        : lang === 'hi'
+          ? 'भटकंती एक्सप्रेस की यात्रा जानकारी, सीधी पूछताछ प्रक्रिया, व्यवसाय पंजीकरण पैकेज और सुरक्षा से जुड़े सामान्य प्रश्न एवं उत्तर।'
+          : 'Frequently asked questions about Bhatkanti Express Maharashtra travel guides, direct business enquiries, subscription plans, and safety.';
+    heading = faqLabel;
+    summary = description;
+    priority = '0.7';
+    breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: faqLabel }];
+    primarySchema = buildFaqPageJsonLd(lang, `${cleanOrigin}${fullPath}`);
   } else if (segments[0] === 'privacy-policy') {
     title = `${t.legal.privacyTitle} | ${brand}`;
     description =

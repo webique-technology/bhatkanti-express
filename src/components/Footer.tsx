@@ -177,6 +177,15 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                   </a>
                 </li>
                 <li>
+                  <a href={`/${lang}/faq`} onClick={linkClick('/faq')} className="hover:text-ochre-400 transition-colors">
+                    {lang === 'mr'
+                      ? 'नेहमीचे प्रश्न (FAQ)'
+                      : lang === 'hi'
+                        ? 'सामान्य प्रश्न (FAQ)'
+                        : 'FAQ'}
+                  </a>
+                </li>
+                <li>
                   <a href={`/${lang}/privacy-policy`} onClick={linkClick('/privacy-policy')} className="hover:text-ochre-400 transition-colors">
                     {t.footer.privacy}
                   </a>
@@ -193,36 +202,6 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                       : lang === 'hi'
                         ? 'पूछताछ ट्रैकर'
                         : 'Enquiry Tracker'}
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-ochre-400 transition-colors"
-                  >
-                    Instagram
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.facebook.com/share/1A1vj2ryKD/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-ochre-400 transition-colors"
-                  >
-                    Facebook
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://youtube.com/@bhatkantiexpress-ak?si=N6bIAALhNvuesWIe"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-ochre-400 transition-colors"
-                  >
-                    YouTube
                   </a>
                 </li>
               </ul>
