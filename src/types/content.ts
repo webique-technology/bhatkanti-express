@@ -255,6 +255,99 @@ export interface AdventureActivityItem {
   safetyNote?: LocalizedText;
 }
 
+export type TourScope = 'national' | 'international';
+
+export type TourPriceUnit = 'per-person' | 'per-couple' | 'per-group';
+
+export interface TourPackageActivityTiming {
+  time?: LocalizedText;
+  activity: LocalizedText;
+}
+
+export interface TourPackageItineraryDay {
+  dayNumber: number;
+  title: LocalizedText;
+  summary?: LocalizedText;
+  placesCovered?: LocalizedText[];
+  activities?: TourPackageActivityTiming[];
+  stayDetails?: LocalizedText;
+}
+
+export interface TourPackageAccommodation {
+  id: string;
+  name?: LocalizedText;
+  propertyType?: LocalizedText;
+  location?: LocalizedText;
+  nights?: LocalizedText;
+  roomType?: LocalizedText;
+  mealPlan?: LocalizedText;
+  facilities?: LocalizedText[];
+  photos?: GalleryPhoto[];
+}
+
+export interface TourPackageTransportation {
+  included?: boolean;
+  includedNote?: LocalizedText;
+  vehicleType?: LocalizedText;
+  vehicleModelOrCapacity?: LocalizedText;
+  acType?: LocalizedText;
+  pickupLocation?: LocalizedText;
+  dropLocation?: LocalizedText;
+  localSightseeingTransport?: LocalizedText;
+  flightTrainCruiseDetails?: LocalizedText;
+}
+
+export interface TourPackagePlaceCovered {
+  id: string;
+  name: LocalizedText;
+  location?: LocalizedText;
+  description?: LocalizedText;
+  image?: string;
+  mapUrl?: string;
+}
+
+export interface TourPackageDetails {
+  /** National Tour or International Tour */
+  tourScope?: TourScope;
+  /** Destination breakdown: City, State, Country */
+  destinationCity?: LocalizedText;
+  destinationState?: LocalizedText;
+  destinationCountry?: LocalizedText;
+  /** Tour duration, e.g. "2 Days / 1 Night" */
+  duration?: LocalizedText;
+  /** Tour types such as Family, Couple, Group, Adventure, Religious */
+  tourTypes?: LocalizedText[];
+  /** Pricing details */
+  priceAmount?: LocalizedText;
+  priceUnit?: TourPriceUnit;
+  priceNote?: LocalizedText;
+  /** Departure & Return locations */
+  departureLocation?: LocalizedText;
+  returnLocation?: LocalizedText;
+  /** Section 2: Day-wise Itinerary */
+  itinerary?: TourPackageItineraryDay[];
+  /** Section 3: Accommodation / Stay Details */
+  accommodations?: TourPackageAccommodation[];
+  /** Section 4: Vehicle & Transportation Details */
+  transportation?: TourPackageTransportation;
+  /** Section 5: Places Covered */
+  placesCovered?: TourPackagePlaceCovered[];
+  /** Section 6: Inclusions & Exclusions */
+  inclusions?: LocalizedText[];
+  exclusions?: LocalizedText[];
+  /** Section 7: Additional Information */
+  departureDates?: LocalizedText[];
+  bookingRequirements?: LocalizedText;
+  cancellationPolicy?: LocalizedText;
+  thingsToCarry?: LocalizedText[];
+  importantInstructions?: LocalizedText[];
+  termsAndConditions?: LocalizedText[];
+  /** Section 8: Linked Travel Business Operator Profile (optional if separate from listing) */
+  operatorBusinessName?: LocalizedText;
+  operatorBusinessSlug?: string;
+  operatorTagline?: LocalizedText;
+}
+
 export type BusinessApprovalStatus = 'approved' | 'pending' | 'rejected' | 'deleted';
 
 export interface BusinessListing {
@@ -318,6 +411,8 @@ export interface BusinessListing {
   availableVehicles?: VehicleOption[];
   pickupHubs?: LocalizedText;
   inclusionsAndTollNote?: LocalizedText;
+  /** Dedicated structured Travel Package details for Tours & Travels packages */
+  tourPackageDetails?: TourPackageDetails;
   /** Shared useful policies */
   policiesNote?: LocalizedText;
   /** Optional full street address, Google Maps URL, and business video */

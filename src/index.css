@@ -49,8 +49,8 @@
     text-wrap: balance;
   }
 
-  :lang(mr),
-  :lang(hi) {
+  html:lang(mr),
+  html:lang(hi) {
     line-height: 1.72;
   }
 

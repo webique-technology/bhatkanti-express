@@ -361,7 +361,7 @@ export function RegionPage({ lang, regionSlug, onNavigate }: RegionPageProps) {
                         {t.common.demoLabel}
                       </span>
                     </div>
-                    <h3 className="font-editorial text-lg font-bold text-ink-900 group-hover:text-sahyadri-800">
+                    <h3 className="font-editorial text-lg font-bold leading-[1.2] text-ink-900 group-hover:text-sahyadri-800">
                       {biz.name[lang]}
                     </h3>
                     <p className="text-xs text-ink-600 line-clamp-2">{biz.shortSummary[lang]}</p>

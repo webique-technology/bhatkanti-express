@@ -75,6 +75,7 @@ export function getAllPrerenderSubpaths(source?: RouteContentSource): string[] {
     '/about',
     '/contact',
     '/faq',
+    '/search',
     '/privacy-policy',
     '/terms-disclaimer',
   ];
@@ -952,6 +953,31 @@ export function resolveRouteSeoMeta(
     priority = '0.7';
     breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: faqLabel }];
     primarySchema = buildFaqPageJsonLd(lang, `${cleanOrigin}${fullPath}`);
+  } else if (segments[0] === 'search') {
+    const searchLabel =
+      lang === 'mr'
+        ? 'ठिकाणानुसार सर्व प्रवास सेवा शोधा'
+        : lang === 'hi'
+          ? 'लोकेशन के अनुसार सभी यात्रा सेवाएँ खोजें'
+          : 'Search All Travel Services by Location';
+    title = `${searchLabel} | ${brand}`;
+    description =
+      lang === 'mr'
+        ? 'महाराष्ट्रातील निवडलेल्या ठिकाणातील सर्व उपलब्ध हॉटेल्स, होमस्टे, रेस्टॉरंट्स, टॅक्सी, टूर्स व ॲडव्हेंचर सेवा एकाच स्क्रीनवर शोधा.'
+        : lang === 'hi'
+          ? 'महाराष्ट्र के चुने हुए स्थान पर उपलब्ध सभी होटल, होमस्टे, रेस्तरां, कैब, टूर और एडवेंचर सेवाएँ एक ही स्क्रीन पर खोजें।'
+          : 'Search any Maharashtra destination to browse all available hotels, homestays, restaurants, tours, cabs, and adventure experiences together.';
+    heading = searchLabel;
+    summary = description;
+    priority = '0.8';
+    breadcrumbs = [{ label: t.nav.home, subpath: '/' }, { label: searchLabel }];
+    primarySchema = {
+      '@type': 'SearchResultsPage',
+      name: title,
+      description,
+      url: `${cleanOrigin}${fullPath}`,
+      inLanguage: lang,
+    };
   } else if (segments[0] === 'privacy-policy') {
     title = `${t.legal.privacyTitle} | ${brand}`;
     description =

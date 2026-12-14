@@ -1,4 +1,5 @@
 import { DESTINATION_IMAGE_SETS, getCoverImage, getGalleryImageUrls, IMAGES } from './images';
+import { KONKAN_AND_GOA_DESTINATIONS } from './konkanAndGoaDestinations';
 import { NASHIK_FAMOUS_SPOTS } from './nashikFamousSpots';
 import type { Destination } from '../types/content';
 
@@ -1291,9 +1292,10 @@ export const DESTINATIONS: Destination[] = [
       { mr: 'सकाळी ९:०० ते ११:०० या वेळेत सिंधुदुर्ग किल्ला फिरल्यास उन्हाचा त्रास कमी होतो.', hi: 'सुबह ९ से ११ के बीच किले का भ्रमण आरामदायक रहता है।', en: 'Take an early morning ferry to Sindhudurg Fort before midday coastal sun.' },
       { mr: 'संध्याकाळी देवबाग संगम व तारकर्ली किनाऱ्यावरील सूर्यास्त नक्की पहावा.', hi: 'शाम को देवबाग संगम और तारकर्ली सूर्यास्त अवश्य देखें।', en: 'Head south to Devbag Sangam for calm late-afternoon sunset views.' },
     ],
-    nearbySlugs: ['raigad-fort-maharashtra'],
-    relatedBlogSlugs: ['panchavati-dawn-walk-nashik'],
+    nearbySlugs: ['devbag-bhogwe-beach-konkan', 'kunkeshwar-mandir-devgad-konkan', 'vijaydurg-fort-konkan', 'north-goa-beaches-forts'],
+    relatedBlogSlugs: ['konkan-coastal-road-trip-beaches-guide', 'konkan-maratha-sea-forts-janjira-vijaydurg-sindhudurg', 'konkan-to-goa-4-day-itinerary-from-mumbai-pune'],
   },
+  ...KONKAN_AND_GOA_DESTINATIONS,
   ...NASHIK_FAMOUS_SPOTS,
 ];
 

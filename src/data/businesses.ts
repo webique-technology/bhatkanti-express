@@ -1538,6 +1538,362 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       hi: 'भटकंती एक्सप्रेस स्वयं टूर नहीं चलाता। वाहन, होटल और प्रवेश शुल्क की शर्तें सीधे स्वतंत्र ऑपरेटर से पुष्टि करें।',
       en: 'Bhatkanti Express does not organize tours. Verify vehicle inclusions, hotel stays, and exclusions directly with the independent tour operator.',
     },
+    tourPackageDetails: {
+      tourScope: 'national',
+      destinationCity: {
+        mr: 'नाशिक · त्र्यंबकेश्वर · सिन्नर',
+        hi: 'नाशिक · त्र्यंबकेश्वर · सिन्नर',
+        en: 'Nashik · Trimbakeshwar · Sinnar',
+      },
+      destinationState: {
+        mr: 'महाराष्ट्र',
+        hi: 'महाराष्ट्र',
+        en: 'Maharashtra',
+      },
+      destinationCountry: {
+        mr: 'भारत',
+        hi: 'भारत',
+        en: 'India',
+      },
+      duration: {
+        mr: '२ दिवस / १ रात्र',
+        hi: '२ दिन / १ रात',
+        en: '2 Days / 1 Night',
+      },
+      tourTypes: [
+        { mr: 'कुटुंब सहल (Family)', hi: 'परिवार यात्रा (Family)', en: 'Family' },
+        { mr: 'धार्मिक व वारसा (Religious)', hi: 'धार्मिक एवं विरासत (Religious)', en: 'Religious & Heritage' },
+        { mr: 'समूह सहल (Group)', hi: 'समूह यात्रा (Group)', en: 'Group' },
+      ],
+      priceAmount: {
+        mr: '₹४,९९९ पासून (नमुना)',
+        hi: '₹४,९९९ से शुरू (नमूना)',
+        en: 'Starting ₹4,999 (Sample)',
+      },
+      priceUnit: 'per-person',
+      priceNote: {
+        mr: 'कमीत कमी ४ प्रवाशांसाठी अंदाजे नमुना दर — प्रत्यक्ष दर थेट ऑपरेटरकडून निश्चित करा.',
+        hi: 'न्यूनतम ४ यात्रियों के लिए अनुमानित नमूना दर — वास्तविक शुल्क सीधे ऑपरेटर से पुष्टि करें।',
+        en: 'Indicative sample fare based on 4 travelers — confirm final quote directly with the operator.',
+      },
+      departureLocation: {
+        mr: 'नाशिक रोड रेल्वे स्थानक / नाशिक शहर',
+        hi: 'नाशिक रोड रेलवे स्टेशन / नाशिक शहर',
+        en: 'Nashik Road Railway Station / Nashik City',
+      },
+      returnLocation: {
+        mr: 'नाशिक रोड रेल्वे स्थानक / नाशिक शहर',
+        hi: 'नाशिक रोड रेलवे स्टेशन / नाशिक शहर',
+        en: 'Nashik Road Railway Station / Nashik City',
+      },
+      itinerary: [
+        {
+          dayNumber: 1,
+          title: {
+            mr: 'पंचवटी दर्शन, गोदावरी घाट व पांडवलेणी लेणी',
+            hi: 'पंचवटी दर्शन, गोदावरी घाट और पांडवलेणी गुफाएँ',
+            en: 'Panchavati Heritage Walk, Godavari Ghats & Pandavleni Caves',
+          },
+          summary: {
+            mr: 'नाशिक रोड रेल्वे स्थानकावरून पिकअप घेऊन हॉटेलमध्ये चेक-इन व थोडा आराम केल्यानंतर ऐतिहासिक पंचवटी परिसरातील श्री काळाराम मंदिर, कपालेश्वर मंदिर आणि सीता गुंफा यांचे दर्शन घ्या. दुपारी त्रिरश्मी डोंगरावरील प्राचीन पांडवलेणी लेणी व दादासाहेब फाळके स्मारकाला भेट देऊन सायंकाळी पवित्र रामकुंड घाटावर गोदावरी आरतीचा अनुभव घ्या.',
+            hi: 'नाशिक रोड रेलवे स्टेशन से पिकअप और होटल चेक-इन के बाद ऐतिहासिक पंचवटी क्षेत्र में श्री कालाराम मंदिर, कपालेश्वर मंदिर और सीता गुफा के दर्शन करें। दोपहर में प्राचीन पांडवलेणी गुफाओं व दादासाहेब फाल्के स्मारक का भ्रमण कर शाम को पवित्र रामकुंड घाट पर गोदावरी आरती में शामिल हों।',
+            en: 'Begin with pickup from Nashik Road Station and hotel freshen-up before heading out to explore historic Panchavati, including Shree Kalaram Mandir, Kapaleshwar Temple, and Sita Gumpha. In the afternoon, visit the ancient rock-cut Pandavleni Caves and Phalke Smarak, then wrap up the evening with the serene Godavari Aarti at Ramkund Ghat.',
+          },
+          placesCovered: [
+            { mr: 'रामकुंड व गोदावरी घाट', hi: 'रामकुंड एवं गोदावरी घाट', en: 'Ramkund & Godavari Ghats' },
+            { mr: 'श्री काळाराम मंदिर व सीता गुंफा', hi: 'श्री कालाराम मंदिर व सीता गुफा', en: 'Shree Kalaram Mandir & Sita Gumpha' },
+            { mr: 'पांडवलेणी प्राचीन लेणी', hi: 'पांडवलेणी प्राचीन गुफाएँ', en: 'Pandavleni Rock-Cut Caves' },
+          ],
+          activities: [
+            {
+              time: { mr: 'सकाळी ०८:३०', hi: 'सुबह ०८:३०', en: '08:30 AM' },
+              activity: {
+                mr: 'नाशिक रोड स्थानकावरून पिकअप व हॉटेलमध्ये विश्रांती',
+                hi: 'नाशिक रोड स्टेशन से पिकअप और होटल चेक-इन',
+                en: 'Pickup from Nashik Road Station & hotel freshen-up',
+              },
+            },
+            {
+              time: { mr: 'सकाळी १०:३०', hi: 'सुबह १०:३०', en: '10:30 AM' },
+              activity: {
+                mr: 'पंचवटी काळाराम मंदिर, कपालेश्वर मंदिर व सीता गुंफा दर्शन',
+                hi: 'पंचवटी कालाराम मंदिर, कपालेश्वर मंदिर और सीता गुफा दर्शन',
+                en: 'Guided Panchavati temple walk: Kalaram Mandir, Kapaleshwar & Sita Gumpha',
+              },
+            },
+            {
+              time: { mr: 'दुपारी ०३:३०', hi: 'दोपहर ०३:३०', en: '03:30 PM' },
+              activity: {
+                mr: 'पांडवलेणी लेणी व दादासाहेब फाळके स्मारक भेट',
+                hi: 'पांडवलेणी गुफाएँ एवं दादासाहेब फाल्के स्मारक भ्रमण',
+                en: 'Explore Pandavleni Caves & Phalke Smarak',
+              },
+            },
+            {
+              time: { mr: 'सायंकाळी ०६:३०', hi: 'शाम ०६:३०', en: '06:30 PM' },
+              activity: {
+                mr: 'रामकुंड येथे संध्याकाळची गोदावरी आरती',
+                hi: 'रामकुंड पर संध्याकालीन गोदावरी आरती',
+                en: 'Evening Godavari Aarti at Ramkund Ghat',
+              },
+            },
+          ],
+          stayDetails: {
+            mr: 'नाशिक शहरातील डिलक्स एसी हॉटेलमध्ये मुक्काम (रात्रीचे भोजन व पुढील सकाळचा नाश्ता समाविष्ट)',
+            hi: 'नाशिक शहर के डीलक्स एसी होटल में रात्रि विश्राम (रात्रि भोजन एवं अगले दिन का नाश्ता शामिल)',
+            en: 'Overnight stay at Deluxe AC Heritage Hotel in Nashik (Dinner & next-day Breakfast included)',
+          },
+        },
+        {
+          dayNumber: 2,
+          title: {
+            mr: 'त्र्यंबकेश्वर ज्योतिर्लिंग, अंजनेरी पर्वत व सिन्नर गोंदेश्वर मंदिर',
+            hi: 'त्र्यंबकेश्वर ज्योतिर्लिंग, अंजनेरी पर्वत व सिन्नर गोंदेश्वर मंदिर',
+            en: 'Trimbakeshwar Jyotirlinga, Anjaneri Foothills & Sinnar Gondeshwar Temple',
+          },
+          summary: {
+            mr: 'सकाळच्या नाश्त्यानंतर ब्रह्मगिरी पर्वताच्या पायथ्याशी वसलेल्या श्री त्र्यंबकेश्वर ज्योतिर्लिंगाचे दर्शन व कुशावर्त तीर्थाला भेट द्या. पुढे अंजनेरी पर्वताच्या निसर्गरम्य परिसरातून प्रवास करत सिन्नर येथील १२ व्या शतकातील यादवकालीन गोंदेश्वर हेमाडपंती मंदिराची वास्तुकला पाहून संध्याकाळी नाशिकमध्ये परतीचा ड्रॉप होईल.',
+            hi: 'सुबह नाश्ते के बाद ब्रह्मगिरि की तलहटी में स्थित श्री त्र्यंबकेश्वर ज्योतिर्लिंग और कुशावर्त तीर्थ के दर्शन करें। इसके बाद अंजनेरी पहाड़ियों के रमणीय मार्ग से सिन्नर स्थित १२वीं सदी के भव्य हेमाडपंती गोंदेश्वर मंदिर का भ्रमण कर शाम को नाशिक शहर या स्टेशन पर वापसी ड्रॉप होगा।',
+            en: 'After breakfast, drive toward the Brahmagiri hills for darshan at Shree Trimbakeshwar Jyotirlinga and a visit to Kushavarta Kund. Continue along the scenic Anjaneri foothills to explore the 12th-century Hemadpanti Gondeshwar Temple in Sinnar before your comfortable evening drop at Nashik Road Station or Nashik City.',
+          },
+          placesCovered: [
+            { mr: 'श्री त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर', hi: 'श्री त्र्यंबकेश्वर ज्योतिर्लिंग मंदिर', en: 'Shree Trimbakeshwar Jyotirlinga' },
+            { mr: 'अंजनेरी पर्वत व ब्रह्मगिरी परिसर', hi: 'अंजनेरी पर्वत एवं ब्रह्मगिरि क्षेत्र', en: 'Anjaneri & Brahmagiri Scenic Valley' },
+            { mr: 'गोंदेश्वर हेमाडपंती मंदिर, सिन्नर', hi: 'गोंदेश्वर हेमाडपंती मंदिर, सिन्नर', en: 'Gondeshwar Hemadpanti Temple, Sinnar' },
+          ],
+          activities: [
+            {
+              time: { mr: 'सकाळी ०७:००', hi: 'सुबह ०७:००', en: '07:00 AM' },
+              activity: {
+                mr: 'नाश्त्यानंतर त्र्यंबकेश्वरकडे प्रस्थान व ज्योतिर्लिंग दर्शन',
+                hi: 'नाश्ते के बाद त्र्यंबकेश्वर प्रस्थान एवं ज्योतिर्लिंग दर्शन',
+                en: 'Breakfast & drive to Trimbakeshwar for Jyotirlinga darshan',
+              },
+            },
+            {
+              time: { mr: 'सकाळी ११:३०', hi: 'सुबह ११:३०', en: '11:30 AM' },
+              activity: {
+                mr: 'अंजनेरी पायथा व कुशावर्त तीर्थ परिसर भेट',
+                hi: 'कुशावर्त तीर्थ और अंजनेरी तलहटी भ्रमण',
+                en: 'Visit Kushavarta Kund & scenic Anjaneri foothills stop',
+              },
+            },
+            {
+              time: { mr: 'दुपारी ०३:००', hi: 'दोपहर ०३:००', en: '03:00 PM' },
+              activity: {
+                mr: 'सिन्नर येथील १२ व्या शतकातील गोंदेश्वर मंदिर वास्तुकला दर्शन',
+                hi: 'सिन्नर स्थित १२वीं सदी के गोंदेश्वर मंदिर का भ्रमण',
+                en: 'Architectural visit to the 12th-century Gondeshwar Temple, Sinnar',
+              },
+            },
+            {
+              time: { mr: 'सायंकाळी ०६:३०', hi: 'शाम ०६:३०', en: '06:30 PM' },
+              activity: {
+                mr: 'नाशिक रोड रेल्वे स्थानक / शहरात परतीचा ड्रॉप',
+                hi: 'नाशिक रोड स्टेशन / शहर में वापसी ड्रॉप',
+                en: 'Return drop at Nashik Road Railway Station / Nashik City',
+              },
+            },
+          ],
+          stayDetails: {
+            mr: 'सहल समाप्ती — संध्याकाळी नाशिक येथे ड्रॉप',
+            hi: 'यात्रा समाप्ति — शाम को नाशिक में ड्रॉप',
+            en: 'Tour concludes — evening drop in Nashik',
+          },
+        },
+      ],
+      accommodations: [
+        {
+          id: 'acc-nashik-heritage',
+          name: {
+            mr: 'गोदावरी हेरिटेज कोर्टयार्ड हॉटेल (किंवा समकक्ष)',
+            hi: 'गोदावरी हेरिटेज कोर्टयार्ड होटल (या समकक्ष)',
+            en: 'Godavari Heritage Courtyard Hotel (or Similar)',
+          },
+          propertyType: {
+            mr: 'हेरिटेज हॉटेल',
+            hi: 'हेरिटेज होटल',
+            en: 'Heritage Hotel',
+          },
+          location: {
+            mr: 'पंचवटी रोड, नाशिक शहर',
+            hi: 'पंचवटी रोड, नाशिक शहर',
+            en: 'Panchavati Road, Nashik City',
+          },
+          nights: {
+            mr: '१ रात्र',
+            hi: '१ रात',
+            en: '1 Night',
+          },
+          roomType: {
+            mr: 'डिलक्स एसी फॅमिली / डबल रूम',
+            hi: 'डीलक्स एसी फैमिली / डबल रूम',
+            en: 'Deluxe AC Double / Family Room',
+          },
+          mealPlan: {
+            mr: 'नाश्ता व रात्रीचे शुद्ध शाकाहारी भोजन (MAP)',
+            hi: 'नाश्ता एवं रात्रि शुद्ध शाकाहारी भोजन (MAP)',
+            en: 'Breakfast & Pure Veg Dinner (MAP)',
+          },
+          facilities: [
+            { mr: 'एसी खोल्या व गरम पाणी', hi: 'एसी कमरे व गर्म पानी', en: 'AC Rooms & 24x7 Hot Water' },
+            { mr: 'खाजगी पार्किंग सुविधा', hi: 'निजी पार्किंग सुविधा', en: 'Private Parking' },
+            { mr: 'फॅमिली डायनिंग हॉल', hi: 'फैमिली डाइनिंग हॉल', en: 'Family Dining Hall' },
+            { mr: 'मोफत वाय-फाय', hi: 'मुफ्त वाई-फाई', en: 'Free Wi-Fi' },
+          ],
+          photos: [
+            {
+              src: IMAGES.roomDeluxeCourtyard,
+              caption: { mr: 'डिलक्स कोर्टयार्ड रूम (नमुना)', hi: 'डीलक्स कोर्टयार्ड रूम (नमूना)', en: 'Deluxe Courtyard Room (Sample)' },
+            },
+            {
+              src: IMAGES.roomFamilySuite,
+              caption: { mr: 'फॅमिली सूट निवास व्यवस्था (नमुना)', hi: 'फैमिली सूट कमरा (नमूना)', en: 'Family Suite Interior (Sample)' },
+            },
+          ],
+        },
+      ],
+      transportation: {
+        included: true,
+        includedNote: {
+          mr: 'संपूर्ण प्रवासासाठी खाजगी एसी वाहन पॅकेजमध्ये समाविष्ट',
+          hi: 'संपूर्ण यात्रा के लिए निजी एसी वाहन पैकेज में शामिल',
+          en: 'Private AC vehicle for the entire circuit included in package',
+        },
+        vehicleType: {
+          mr: 'एसी सेडान / इनोव्हा एसयूव्ही / टेम्पो ट्रॅव्हलर (गटानुसार)',
+          hi: 'एसी सेडान / इनोवा एसयूवी / टेम्पो ट्रैवलर (समूह अनुसार)',
+          en: 'AC Sedan / Innova SUV / Tempo Traveller (as per group size)',
+        },
+        vehicleModelOrCapacity: {
+          mr: '४ ते १७ प्रवासी आसन क्षमता',
+          hi: '४ से १७ यात्री बैठने की क्षमता',
+          en: '4 to 17 Passengers Seating Capacity',
+        },
+        acType: {
+          mr: 'एसी (Air Conditioned)',
+          hi: 'एसी (Air Conditioned)',
+          en: 'Air Conditioned (AC)',
+        },
+        pickupLocation: {
+          mr: 'नाशिक रोड रेल्वे स्थानक / नाशिक शहर / ओझर विमानतळ',
+          hi: 'नाशिक रोड रेलवे स्टेशन / नाशिक शहर / ओझर एयरपोर्ट',
+          en: 'Nashik Road Railway Station / Nashik City / Ozar Airport',
+        },
+        dropLocation: {
+          mr: 'नाशिक रोड रेल्वे स्थानक / नाशिक शहर',
+          hi: 'नाशिक रोड रेलवे स्टेशन / नाशिक शहर',
+          en: 'Nashik Road Railway Station / Nashik City',
+        },
+        localSightseeingTransport: {
+          mr: 'पंचवटी, पांडवलेणी, त्र्यंबकेश्वर व सिन्नरमधील सर्व स्थानिक पर्यटन प्रवास समाविष्ट (मंदिर गल्ल्यांमध्ये ई-रिक्षा स्वतंत्र).',
+          hi: 'पंचवटी, पांडवलेणी, त्र्यंबकेश्वर व सिन्नर के सभी स्थानीय दर्शनीय स्थल शामिल (मंदिर गलियों में ई-रिक्शा अतिरिक्त)।',
+          en: 'All inter-site transfers across Panchavati, Pandavleni, Trimbakeshwar, and Sinnar included (inner temple lane e-rickshaws separate).',
+        },
+      },
+      placesCovered: [
+        {
+          id: 'place-panchavati',
+          name: { mr: 'पंचवटी व रामकुंड, नाशिक', hi: 'पंचवटी और रामकुंड, नाशिक', en: 'Panchavati & Ramkund, Nashik' },
+          location: { mr: 'नाशिक शहर, महाराष्ट्र', hi: 'नाशिक शहर, महाराष्ट्र', en: 'Nashik City, Maharashtra' },
+          description: {
+            mr: 'गोदावरी तीरावरील पवित्र रामकुंड, ऐतिहासिक काळाराम मंदिर आणि संध्याकाळच्या आरतीसाठी प्रसिद्ध वारसा स्थळ.',
+            hi: 'गोदावरी तट पर पवित्र रामकुंड, ऐतिहासिक कालाराम मंदिर और संध्या आरती के लिए प्रसिद्ध धार्मिक स्थल।',
+            en: 'Sacred riverside ghats on the Godavari featuring Kalaram Mandir, Sita Gumpha, and the renowned evening aarti.',
+          },
+          image: IMAGES.panchavatiGhats,
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Ramkund+Panchavati+Nashik+Maharashtra',
+        },
+        {
+          id: 'place-trimbakeshwar',
+          name: { mr: 'श्री त्र्यंबकेश्वर ज्योतिर्लिंग', hi: 'श्री त्र्यंबकेश्वर ज्योतिर्लिंग', en: 'Shree Trimbakeshwar Jyotirlinga' },
+          location: { mr: 'त्र्यंबकेश्वर, जि. नाशिक', hi: 'त्र्यंबकेश्वर, जिला नाशिक', en: 'Trimbakeshwar, Nashik District' },
+          description: {
+            mr: 'ब्रह्मगिरी पर्वताच्या पायथ्याशी वसलेले बारा ज्योतिर्लिंगांपैकी एक प्रमुख तीर्थक्षेत्र व गोदावरीचे उगमस्थान.',
+            hi: 'ब्रह्मगिरि पर्वत की तलहटी में स्थित बारह ज्योतिर्लिंगों में से एक प्रमुख पावन धाम।',
+            en: 'One of the twelve sacred Jyotirlingas nestled below the Brahmagiri hills near the origin of the Godavari.',
+          },
+          image: IMAGES.trimbakeshwarBrahmagiri,
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Trimbakeshwar+Shiva+Temple+Maharashtra',
+        },
+        {
+          id: 'place-pandavleni',
+          name: { mr: 'पांडवलेणी प्राचीन लेणी', hi: 'पांडवलेणी प्राचीन गुफाएँ', en: 'Pandavleni Caves' },
+          location: { mr: 'त्रिरश्मी डोंगर, नाशिक', hi: 'त्रिरश्मी पहाड़ी, नाशिक', en: 'Trirashmi Hill, Nashik' },
+          description: {
+            mr: 'इ.स. पूर्व पहिल्या शतकातील २४ कोरीव बौद्ध लेणी, शिलालेख आणि नाशिक शहराचे विहंगम दृश्य.',
+            hi: 'प्रथम शताब्दी ईसा पूर्व की २४ चट्टानों को काटकर बनाई गई प्राचीन गुफाएँ एवं शिलालेख।',
+            en: '24 ancient Hinayana rock-cut caves dating back to the 1st century BCE overlooking Nashik valley.',
+          },
+          image: IMAGES.pandavleniCaves,
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Pandav+Leni+Caves+Nashik',
+        },
+        {
+          id: 'place-gondeshwar',
+          name: { mr: 'गोंदेश्वर हेमाडपंती मंदिर', hi: 'गोंदेश्वर हेमाडपंती मंदिर', en: 'Gondeshwar Temple, Sinnar' },
+          location: { mr: 'सिन्नर, जि. नाशिक', hi: 'सिन्नर, जिला नाशिक', en: 'Sinnar, Nashik District' },
+          description: {
+            mr: '१२ व्या शतकातील यादवकालीन पंचायतन स्थापत्यशैलीतील भव्य कोरीव दगडी शिवमंदिर.',
+            hi: '१२वीं सदी के यादवकालीन पंचायतन वास्तुकला का भव्य नक्काशीदार पाषाण शिव मंदिर।',
+            en: 'Exquisite 12th-century Yadava-era Panchayatana stone temple celebrated for intricate Hemadpanti carvings.',
+          },
+          image: IMAGES.gondeshwarTemple,
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Gondeshwar+Temple+Sinnar+Maharashtra',
+        },
+      ],
+      inclusions: [
+        { mr: '१ रात्र डिलक्स एसी हॉटेलमध्ये निवास (दुहेरी/कुटुंब वाटणी)', hi: '१ रात डीलक्स एसी होटल आवास', en: '1 Night accommodation in Deluxe AC Heritage Hotel' },
+        { mr: '१ सकाळचा नाश्ता व १ रात्रीचे शुद्ध शाकाहारी भोजन', hi: '१ नाश्ता एवं १ रात्रि शुद्ध शाकाहारी भोजन', en: '1 Breakfast & 1 Pure Veg Dinner at the hotel' },
+        { mr: 'संपूर्ण २ दिवसांसाठी खाजगी एसी वाहन, इंधन व चालक भत्ता', hi: 'संपूर्ण २ दिनों हेतु निजी एसी वाहन, ईंधन एवं ड्राइवर भत्ता', en: 'Private AC vehicle for 2 days with fuel & driver allowance' },
+        { mr: 'टोल, पार्किंग आणि राज्य कर', hi: 'टोल, पार्किंग एवं राज्य कर', en: 'Highway tolls, parking & state taxes' },
+        { mr: 'नाशिक रोड स्थानकावरून पिकअप व ड्रॉप सेवा', hi: 'नाशिक रोड स्टेशन से पिकअप एवं ड्रॉप', en: 'Nashik Road Railway Station pickup & drop' },
+      ],
+      exclusions: [
+        { mr: 'दुपारचे जेवण आणि वैयक्तिक स्नॅक्स / पेये', hi: 'दोपहर का भोजन एवं व्यक्तिगत खान-पान', en: 'Lunches and personal beverages/snacks' },
+        { mr: 'त्र्यंबकेश्वर व्हीआयपी दर्शन पास, पांडवलेणी प्रवेश शुल्क व कॅमेरा तिकीट', hi: 'वीआईपी दर्शन पास, स्मारक प्रवेश व कैमरा शुल्क', en: 'VIP darshan passes, monument entry tickets & camera fees' },
+        { mr: 'मंदिर परिसरातील स्थानिक ई-रिक्षा व मार्गदर्शक शुल्क', hi: 'स्थानीय ई-रिक्शा एवं टूर गाइड शुल्क', en: 'Local temple-lane e-rickshaws & personal tour guide charges' },
+        { mr: 'रेल्वे / विमान तिकीट आणि प्रवास विमा', hi: 'ट्रेन / फ्लाइट टिकट एवं यात्रा बीमा', en: 'Train / flight tickets to Nashik & travel insurance' },
+      ],
+      departureDates: [
+        { mr: 'दर शुक्रवार व शनिवार (नियमित बॅचेस)', hi: 'प्रत्येक शुक्रवार व शनिवार (नियमित बैच)', en: 'Every Friday & Saturday (Regular Departures)' },
+        { mr: 'खाजगी कुटुंब सहलीसाठी कोणतीही पसंतीची तारीख उपलब्ध', hi: 'निजी परिवार टूर हेतु किसी भी तिथि पर उपलब्ध', en: 'Flexible custom dates available for private families' },
+      ],
+      bookingRequirements: {
+        mr: 'प्रवासापूर्वी किमान ५ दिवस आधी नोंदणी आवश्यक. बुकिंग निश्चितीसाठी ३०% आगाऊ रक्कम व उर्वरित रक्कम प्रवासाच्या दिवशी थेट ऑपरेटरकडे.',
+        hi: 'यात्रा से कम से कम ५ दिन पहले बुकिंग आवश्यक। पुष्टि हेतु ३०% अग्रिम राशि एवं शेष राशि यात्रा के दिन सीधे ऑपरेटर को।',
+        en: 'Book at least 5 days in advance. 30% advance directly with the operator to confirm hotel & vehicle; balance payable on arrival.',
+      },
+      cancellationPolicy: {
+        mr: 'प्रवासाच्या ७ दिवस आधी रद्द केल्यास १००% परतावा (किंवा तारीख बदल). ३ ते ६ दिवस आधी ५०% कपात. ७२ तासांच्या आत रद्द केल्यास परतावा नाही.',
+        hi: 'यात्रा से ७ दिन पहले रद्द करने पर पूर्ण वापसी या तिथि परिवर्तन। ३–६ दिन पहले ५०% कटौती। ७२ घंटे के भीतर कोई रिफंड नहीं।',
+        en: 'Free reschedule or full refund up to 7 days prior. 50% deduction between 3–6 days prior. No refund within 72 hours of departure.',
+      },
+      thingsToCarry: [
+        { mr: 'मूळ सरकारी ओळखपत्र (आधार / पॅन कार्ड)', hi: 'मूल सरकारी पहचान पत्र (आधार / पैन)', en: 'Original Government Photo ID (Aadhaar / Driving License)' },
+        { mr: 'मंदिर दर्शनासाठी आरामदायी पारंपरिक पोशाख', hi: 'मंदिर दर्शन हेतु आरामदायक पारंपरिक परिधान', en: 'Modest, comfortable attire suitable for temple visits' },
+        { mr: 'पांडवलेणी पायऱ्यांसाठी आरामदायी बूट किंवा सँडल', hi: 'पांडवलेणी चढ़ाई हेतु आरामदायक जूते', en: 'Comfortable walking shoes for Pandavleni steps' },
+        { mr: 'पाण्याची बाटली, सनग्लासेस व आवश्यक वैयक्तिक औषधे', hi: 'पानी की बोतल, धूप का चश्मा एवं आवश्यक दवाइयाँ', en: 'Reusable water bottle, sunglasses & personal medicines' },
+      ],
+      importantInstructions: [
+        { mr: 'त्र्यंबकेश्वर व काळाराम मंदिराच्या दर्शनाच्या वेळा गर्दी व सणांनुसार बदलू शकतात.', hi: 'त्र्यंबकेश्वर व कालाराम मंदिर में दर्शन समय भीड़ व पर्वों के अनुसार बदल सकता है।', en: 'Darshan queues at Trimbakeshwar & Kalaram Mandir vary on Mondays, weekends, and festivals.' },
+        { mr: 'पांडवलेणी लेण्यांवर जाण्यासाठी अंदाजे २५० पायऱ्या चढाव्या लागतात; ज्येष्ठ नागरिकांनी वेळेचे नियोजन करावे.', hi: 'पांडवलेणी गुफाओं हेतु लगभग २५० सीढ़ियाँ चढ़नी होती हैं; वरिष्ठ नागरिक अपनी सुविधा अनुसार योजना बनाएं।', en: 'Pandavleni Caves involve ~250 stone steps; senior travelers may choose to relax at Phalke Smarak base.' },
+      ],
+      termsAndConditions: [
+        { mr: 'भटकंती एक्सप्रेस केवळ माहिती व्यासपीठ आहे; सर्व बुकिंग व सेवा जबाबदारी थेट संबंधित स्वतंत्र टूर ऑपरेटरची असेल.', hi: 'भटकंती एक्सप्रेस केवल सूचना मंच है; बुकिंग व सेवा की जिम्मेदारी सीधे स्वतंत्र ऑपरेटर की होगी।', en: 'Bhatkanti Express is an independent discovery platform; bookings and service delivery are managed directly by the travel operator.' },
+        { mr: 'हवामान किंवा स्थानिक प्रशासनाच्या सूचनांनुसार वेळापत्रकात आवश्यक बदल केले जाऊ शकतात.', hi: 'मौसम या स्थानीय परिस्थितियों के अनुसार कार्यक्रम में बदलाव संभव है।', en: 'Itinerary timings may adjust slightly due to local traffic, temple rituals, or weather conditions.' },
+      ],
+      operatorBusinessName: {
+        mr: 'सह्याद्री लोकल टॅक्सी व वारसा ट्रॅव्हल्स, नाशिक (नमुना)',
+        hi: 'सह्याद्रि लोकल टैक्सी एवं विरासत ट्रैवल्स, नाशिक (नमूना)',
+        en: 'Sahyadri Local Cab & Heritage Travels, Nashik (Demo)',
+      },
+      operatorBusinessSlug: 'demo-nashik-sahyadri-cabs',
+      operatorTagline: {
+        mr: 'नाशिक जिल्हा व उत्तर महाराष्ट्रातील स्वतंत्र नोंदणीकृत टूर ऑपरेटर (नमुना)',
+        hi: 'नाशिक जिले के स्वतंत्र टूर एवं वाहन ऑपरेटर (नमूना)',
+        en: 'Independent Nashik & North Maharashtra tour and transport operator (Demo)',
+      },
+    },
     contactDisplay: {
       phonePlaceholder: '+91 98220 10008 (Demo)',
       whatsappNumber: '919822010008',
@@ -1630,6 +1986,361 @@ export const DEMO_BUSINESSES: BusinessListing[] = [
       hi: 'सिंधुदुर्ग किला नौका सेवा व स्थानीय टिकट अलग हो सकते हैं; यात्रा से पहले सीधे ऑपरेटर से विवरण जानें।',
       en: 'Malvan jetty ferry tickets to Sindhudurg fort and water-sport fees are governed locally; verify exact package inclusions directly with the independent operator.',
     },
+    tourPackageDetails: {
+      tourScope: 'national',
+      destinationCity: {
+        mr: 'मालवण · तारकर्ली · देवबाग',
+        hi: 'मालवण · तारकर्ली · देवबाग',
+        en: 'Malvan · Tarkarli · Devbag',
+      },
+      destinationState: {
+        mr: 'महाराष्ट्र (कोकण)',
+        hi: 'महाराष्ट्र (कोंकण)',
+        en: 'Maharashtra (Konkan)',
+      },
+      destinationCountry: {
+        mr: 'भारत',
+        hi: 'भारत',
+        en: 'India',
+      },
+      duration: {
+        mr: '३ दिवस / २ रात्री',
+        hi: '३ दिन / २ रातें',
+        en: '3 Days / 2 Nights',
+      },
+      tourTypes: [
+        { mr: 'कुटुंब सहल (Family)', hi: 'परिवार यात्रा (Family)', en: 'Family' },
+        { mr: 'कपल गेटवे (Couple)', hi: 'कपल गेटवे (Couple)', en: 'Couple' },
+        { mr: 'किनारी व वारसा (Coastal)', hi: 'तटीय एवं विरासत (Coastal)', en: 'Coastal & Adventure' },
+      ],
+      priceAmount: {
+        mr: '₹८,४९९ पासून (नमुना)',
+        hi: '₹८,४९९ से शुरू (नमूना)',
+        en: 'Starting ₹8,499 (Sample)',
+      },
+      priceUnit: 'per-person',
+      priceNote: {
+        mr: 'दुहेरी निवासावर आधारित नमुना दर — हंगाम व गट संख्येनुसार थेट ऑपरेटरकडून खात्री करा.',
+        hi: 'डबल शेयरिंग पर आधारित नमूना दर — मौसम व समूह अनुसार सीधे ऑपरेटर से पुष्टि करें।',
+        en: 'Indicative twin-sharing sample rate — confirm seasonal quote directly with the operator.',
+      },
+      departureLocation: {
+        mr: 'पुणे / मुंबई / कुडाळ कोकण रेल्वे स्थानक',
+        hi: 'पुणे / मुंबई / कुडाल कोंकण रेलवे स्टेशन',
+        en: 'Pune / Mumbai / Kudal Konkan Railway Station',
+      },
+      returnLocation: {
+        mr: 'पुणे / मुंबई / कुडाळ कोकण रेल्वे स्थानक',
+        hi: 'पुणे / मुंबई / कुडाल कोंकण रेलवे स्टेशन',
+        en: 'Pune / Mumbai / Kudal Konkan Railway Station',
+      },
+      itinerary: [
+        {
+          dayNumber: 1,
+          title: {
+            mr: 'कुडाळ आगमन, मालवण रॉक गार्डन व तारकर्ली सूर्यास्त',
+            hi: 'कुडाल आगमन, मालवण रॉक गार्डन एवं तारकर्ली सूर्यास्त',
+            en: 'Arrival at Kudal, Malvan Rock Garden & Tarkarli Sunset',
+          },
+          summary: {
+            mr: 'कुडाळ किंवा कणकवली कोकण रेल्वे स्थानकावरून एसी वाहनाने मालवणकडे प्रवास करत तारकर्लीतील किनारी कॉटेजमध्ये चेक-इन व पारंपरिक कोकम सरबताने स्वागत होईल. दुपारी विश्रांतीनंतर मालवण रॉक गार्डनला भेट देऊन तारकर्लीच्या स्वच्छ समुद्रकिनाऱ्यावर निवांत सूर्यास्ताचा आनंद घ्या.',
+            hi: 'कुडाल या कणकवली कोंकण रेलवे स्टेशन से एसी वाहन द्वारा मालवण पहुंचकर तारकर्ली बीच कॉटेज में चेक-इन व पारंपरिक कोकम स्वागत का आनंद लें। दोपहर विश्राम के बाद मालवण रॉक गार्डन का भ्रमण करें और शाम को तारकर्ली तट पर सुकून भरे सूर्यास्त का दृश्य देखें।',
+            en: 'Enjoy a scenic AC transfer from Kudal or Kankavli Konkan Railway Station through coconut groves to your Tarkarli coastal cottages with a traditional kokum welcome drink. After relaxing, head out to Malvan Rock Garden and spend a peaceful evening watching the sunset along Tarkarli Beach.',
+          },
+          placesCovered: [
+            { mr: 'तारकर्ली समुद्रकिनारा', hi: 'तारकर्ली समुद्र तट', en: 'Tarkarli Beach' },
+            { mr: 'मालवण रॉक गार्डन', hi: 'मालवण रॉक गार्डन', en: 'Malvan Rock Garden' },
+          ],
+          activities: [
+            {
+              time: { mr: 'सकाळी ०९:३०', hi: 'सुबह ०९:३०', en: '09:30 AM' },
+              activity: {
+                mr: 'कुडाळ / कणकवली स्थानकावरून एसी एसयूव्हीने पिकअप',
+                hi: 'कुडाल / कणकवली स्टेशन से एसी एसयूवी पिकअप',
+                en: 'AC SUV pickup from Kudal / Kankavli Konkan Railway Station',
+              },
+            },
+            {
+              time: { mr: 'दुपारी १२:३०', hi: 'दोपहर १२:३०', en: '12:30 PM' },
+              activity: {
+                mr: 'तारकर्ली बीच कॉटेजमध्ये चेक-इन व पारंपरिक मालवणी स्वागत',
+                hi: 'तारकर्ली बीच कॉटेज चेक-इन एवं पारंपरिक मालवणी स्वागत',
+                en: 'Check-in at Tarkarli Beach Cottages with traditional Kokum welcome drink',
+              },
+            },
+            {
+              time: { mr: 'सायंकाळी ०४:३०', hi: 'शाम ०४:३०', en: '04:30 PM' },
+              activity: {
+                mr: 'मालवण रॉक गार्डन भेट व तारकर्ली समुद्रकिनाऱ्यावर सूर्यास्त',
+                hi: 'मालवण रॉक गार्डन भ्रमण एवं तारकर्ली तट पर सूर्यास्त',
+                en: 'Visit Malvan Rock Garden & unwind at Tarkarli Beach sunset',
+              },
+            },
+          ],
+          stayDetails: {
+            mr: 'तारकर्ली किनारी कॉटेज रिसॉर्टमध्ये मुक्काम (रात्रीचे मालवणी भोजन समाविष्ट)',
+            hi: 'तारकर्ली कोस्टल कॉटेज रिसॉर्ट में रात्रि विश्राम (मालवणी डिनर शामिल)',
+            en: 'Overnight stay at Tarkarli Coastal Cottage Resort (Malvani Dinner included)',
+          },
+        },
+        {
+          dayNumber: 2,
+          title: {
+            mr: 'सिंधुदुर्ग जलदुर्ग दर्शन, देवबाग संगम व बॅकवॉटर सफर',
+            hi: 'सिंधुदुर्ग जलदुर्ग दर्शन, देवबाग संगम एवं बैकवाटर भ्रमण',
+            en: 'Sindhudurg Sea-Fort Heritage Visit & Devbag Sangam Backwaters',
+          },
+          summary: {
+            mr: 'नाश्त्यानंतर मालवण जेटीवरून बोट सफरीने छत्रपती शिवाजी महाराजांनी बांधलेल्या अजिंक्य सिंधुदुर्ग जलदुर्गाचा इतिहास व तटबंदी पहा. दुपारी देवबाग संगम, कर्ली खाडी आणि त्सुनामी आयलंड परिसरात निसर्गसफर व ऐच्छिक जलक्रीडांचा आनंद घेऊन सायंकाळी रिसॉर्टवर अस्सल मालवणी भोजनाचा आस्वाद घ्या.',
+            hi: 'नाश्ते के बाद मालवण जेट्टी से नौका द्वारा छत्रपति शिवाजी महाराज द्वारा निर्मित ऐतिहासिक सिंधुदुर्ग जलदुर्ग का भ्रमण करें। दोपहर में देवबाग संगम, कर्ली बैकवाटर और सुनामी आइलैंड क्षेत्र की सैर व वैकल्पिक वाटर स्पोर्ट्स का आनंद लेकर शाम को रिसॉर्ट में प्रामाणिक कोंकणी भोजन करें।',
+            en: 'After breakfast, take a short boat ride from Malvan Jetty to explore the grand 17th-century Sindhudurg Sea-Fort built by Chhatrapati Shivaji Maharaj. Spend the afternoon at Devbag Sangam, Karli backwaters, and Tsunami Island with optional water-sports time before returning for an authentic Malvani dinner.',
+          },
+          placesCovered: [
+            { mr: 'ऐतिहासिक सिंधुदुर्ग जलदुर्ग', hi: 'ऐतिहासिक सिंधुदुर्ग जलदुर्ग', en: 'Sindhudurg Sea-Fort' },
+            { mr: 'देवबाग संगम व कर्ली खाडी', hi: 'देवबाग संगम एवं कर्ली बैकवाटर', en: 'Devbag Sangam & Karli Backwaters' },
+            { mr: 'त्सुनामी आयलंड परिसर', hi: 'त्सुनामी आइलैंड क्षेत्र', en: 'Tsunami Island Sandbar' },
+          ],
+          activities: [
+            {
+              time: { mr: 'सकाळी ०८:३०', hi: 'सुबह ०८:३०', en: '08:30 AM' },
+              activity: {
+                mr: 'नाश्त्यानंतर मालवण जेटीवरून सिंधुदुर्ग किल्ल्याकडे बोट सफर',
+                hi: 'नाश्ते के बाद मालवण जेट्टी से सिंधुदुर्ग किला नौका यात्रा',
+                en: 'Breakfast & jetty transfer for Sindhudurg Sea-Fort heritage walk',
+              },
+            },
+            {
+              time: { mr: 'दुपारी ०२:३०', hi: 'दोपहर ०२:३०', en: '02:30 PM' },
+              activity: {
+                mr: 'देवबाग संगम, कर्ली खाडी व ऐच्छिक जलक्रीडा वेळ',
+                hi: 'देवबाग संगम, कर्ली खाड़ी एवं वैकल्पिक वाटर एक्टिविटी समय',
+                en: 'Devbag Sangam exploration & optional water sports leisure time',
+              },
+            },
+            {
+              time: { mr: 'सायंकाळी ०७:३०', hi: 'शाम ०७:३०', en: '07:30 PM' },
+              activity: {
+                mr: 'कॉटेज परिसरात शांत सायंकाळ व अस्सल कोकणी जेवण',
+                hi: 'कॉटेज परिसर में विश्राम व प्रामाणिक कोंकणी रात्रि भोजन',
+                en: 'Relaxed coastal evening & authentic Konkani dinner at the resort',
+              },
+            },
+          ],
+          stayDetails: {
+            mr: 'तारकर्ली किनारी कॉटेज रिसॉर्टमध्ये दुसरी रात्र मुक्काम',
+            hi: 'तारकर्ली कोस्टल कॉटेज रिसॉर्ट में दूसरी रात का विश्राम',
+            en: 'Second overnight stay at Tarkarli Coastal Cottage Resort',
+          },
+        },
+        {
+          dayNumber: 3,
+          title: {
+            mr: 'मालवण बाजारपेठ खरेदी, कुणकेश्वर / आंगणेवाडी पर्यायी भेट व परतीचा प्रवास',
+            hi: 'मालवण बाज़ार खरीदारी एवं कुडाल स्टेशन वापसी प्रस्थान',
+            en: 'Malvan Spice & Cashew Market & Return Transfer',
+          },
+          summary: {
+            mr: 'सकाळी तारकर्ली किनाऱ्यावर शांत फेरफटका मारून नाश्त्यानंतर चेक-आउट करा आणि चिवला बीच व्ह्यू पॉइंटला भेट द्या. परतीच्या वाटेवर मालवणच्या मुख्य बाजारपेठेतून अस्सल कोकणी काजू, कोकम सरबत व मालवणी मसाले खरेदी करून कुडाळ स्थानकावर आरामदायी ड्रॉपसह सहलीची सांगता होईल.',
+            hi: 'सुबह तारकर्ली समुद्र तट पर शांत सैर और नाश्ते के बाद चेक-आउट कर चिवला बीच व्यू पॉइंट देखें। वापसी में मालवण मुख्य बाज़ार से प्रामाणिक कोंकणी काजू, कोकम सिरप और मसालों की खरीदारी के साथ कुडाल स्टेशन पर ड्रॉप के साथ यात्रा संपन्न होगी।',
+            en: 'Start with a peaceful morning walk along Tarkarli shore and breakfast before checking out and stopping by the scenic Chivla Beach stretch. Browse Malvan local market for authentic Konkan cashews, kokum syrup, and spices on your way to a comfortable drop at Kudal Station.',
+          },
+          placesCovered: [
+            { mr: 'मालवण मुख्य बाजारपेठ (काजू व कोकम)', hi: 'मालवण मुख्य बाज़ार', en: 'Malvan Local Cashew & Kokum Market' },
+            { mr: 'चिवला बीच व्ह्यू पॉइंट', hi: 'चिवला बीच व्यू पॉइंट', en: 'Chivla Beach Coastal Stretch' },
+          ],
+          activities: [
+            {
+              time: { mr: 'सकाळी ०८:००', hi: 'सुबह ०८:००', en: '08:00 AM' },
+              activity: {
+                mr: 'नाश्ता व किनाऱ्यावर सकाळची शांत सैर',
+                hi: 'नाश्ता एवं प्रातःकालीन समुद्र तट भ्रमण',
+                en: 'Breakfast & quiet morning stroll along Tarkarli shore',
+              },
+            },
+            {
+              time: { mr: 'सकाळी ११:००', hi: 'सुबह ११:००', en: '11:00 AM' },
+              activity: {
+                mr: 'चेक-आउट, मालवण बाजारपेठ भेट व कुडाळ रेल्वे स्थानक ड्रॉप',
+                hi: 'चेक-आउट, मालवण बाज़ार भ्रमण और कुडाल स्टेशन ड्रॉप',
+                en: 'Checkout, Malvan market stop & return drop at Kudal Station',
+              },
+            },
+          ],
+          stayDetails: {
+            mr: 'परतीच्या प्रवासासाठी कुडाळ स्थानकावर ड्रॉप',
+            hi: 'वापसी यात्रा हेतु कुडाल स्टेशन पर ड्रॉप',
+            en: 'Tour concludes with drop at Kudal Station / highway departure point',
+          },
+        },
+      ],
+      accommodations: [
+        {
+          id: 'acc-tarkarli-cottages',
+          name: {
+            mr: 'सिंधुदुर्ग पाम बीच कॉटेजेस, तारकर्ली (किंवा समकक्ष)',
+            hi: 'सिंधुदुर्ग पाम बीच कॉटेजेस, तारकर्ली (या समकक्ष)',
+            en: 'Sindhudurg Palm Beach Cottages, Tarkarli (or Similar)',
+          },
+          propertyType: {
+            mr: 'बीच कॉटेज रिसॉर्ट',
+            hi: 'बीच कॉटेज रिसॉर्ट',
+            en: 'Beach Cottage Resort',
+          },
+          location: {
+            mr: 'तारकर्ली – देवबाग किनारी मार्ग, मालवण',
+            hi: 'तारकर्ली – देवबाग तट मार्ग, मालवण',
+            en: 'Tarkarli – Devbag Coastal Road, Malvan',
+          },
+          nights: {
+            mr: '२ रात्री',
+            hi: '२ रातें',
+            en: '2 Nights',
+          },
+          roomType: {
+            mr: 'एसी गार्डन / सी-ब्रीझ कॉटेज',
+            hi: 'एसी गार्डन / सी-ब्रीज़ कॉटेज',
+            en: 'AC Garden / Sea-Breeze Cottage',
+          },
+          mealPlan: {
+            mr: 'सकाळचा नाश्ता व रात्रीचे मालवणी जेवण (शाकाहारी / मांसाहारी पर्याय)',
+            hi: 'नाश्ता व मालवणी रात्रि भोजन (शाकाहारी / मांसाहारी विकल्प)',
+            en: 'Daily Breakfast & Authentic Malvani Dinner (Veg / Non-Veg choice)',
+          },
+          facilities: [
+            { mr: 'समुद्रकिनाऱ्यापासून चालण्याच्या अंतरावर', hi: 'समुद्र तट से पैदल दूरी पर', en: 'Walking distance to Tarkarli Beach' },
+            { mr: 'एसी कॉटेजेस व खाजगी व्हरांडा', hi: 'एसी कॉटेज व निजी बरामदा', en: 'AC Cottages with Private Verandah' },
+            { mr: 'घरगुती मालवणी स्वयंपाकघर', hi: 'घरेलू मालवणी रसोई', en: 'Home-style Malvani Kitchen' },
+            { mr: 'सुरक्षित वाहन पार्किंग', hi: 'सुरक्षित वाहन पार्किंग', en: 'Dedicated Vehicle Parking' },
+          ],
+          photos: [
+            {
+              src: IMAGES.roomCottageKonkan,
+              caption: { mr: 'कोकण बीच कॉटेज निवास (नमुना)', hi: 'कोंकण बीच कॉटेज (नमूना)', en: 'Konkan Coastal Cottage Stay (Sample)' },
+            },
+            {
+              src: IMAGES.konkanCoast,
+              caption: { mr: 'कॉटेज जवळील तारकर्ली किनारा (नमुना)', hi: 'कॉटेज के पास तारकर्ली तट (नमूना)', en: 'Tarkarli Shoreline nearby (Sample)' },
+            },
+          ],
+        },
+      ],
+      transportation: {
+        included: true,
+        includedNote: {
+          mr: 'कुडाळ स्टेशन पिकअप-ड्रॉप आणि मालवण-तारकर्ली स्थानिक प्रवास समाविष्ट',
+          hi: 'कुडाल स्टेशन पिकअप-ड्रॉप एवं मालवण-तारकर्ली स्थानीय यात्रा शामिल',
+          en: 'Kudal station pickup/drop and all Malvan–Tarkarli sightseeing transfers included',
+        },
+        vehicleType: {
+          mr: 'एसी एसयूव्ही (इनोव्हा / अर्टिगा) किंवा लक्झरी टेम्पो ट्रॅव्हलर',
+          hi: 'एसी एसयूवी (इनोवा / अर्टिगा) या लग्जरी टेम्पो ट्रैवलर',
+          en: 'AC SUV (Innova / Ertiga) or Luxury Tempo Traveller',
+        },
+        vehicleModelOrCapacity: {
+          mr: '६ ते १७ प्रवासी आसन क्षमता',
+          hi: '६ से १७ यात्री बैठने की क्षमता',
+          en: '6–7 Seater SUV / 12–17 Seater Urbania Coach',
+        },
+        acType: {
+          mr: 'प्रीमियम एसी (Air Conditioned)',
+          hi: 'प्रीमियम एसी (Air Conditioned)',
+          en: 'Premium Air Conditioned',
+        },
+        pickupLocation: {
+          mr: 'कुडाळ / कणकवली कोकण रेल्वे स्थानक (पर्यायी: पुणे / मुंबई)',
+          hi: 'कुडाल / कणकवली कोंकण रेलवे स्टेशन (वैकल्पिक: पुणे / मुंबई)',
+          en: 'Kudal / Kankavli Konkan Railway Station (Optional: Pune / Mumbai)',
+        },
+        dropLocation: {
+          mr: 'कुडाळ / कणकवली कोकण रेल्वे स्थानक (पर्यायी: पुणे / मुंबई)',
+          hi: 'कुडाल / कणकवली कोंकण रेलवे स्टेशन (वैकल्पिक: पुणे / मुंबई)',
+          en: 'Kudal / Kankavli Konkan Railway Station (Optional: Pune / Mumbai)',
+        },
+        localSightseeingTransport: {
+          mr: 'मालवण जेटी, रॉक गार्डन, तारकर्ली, देवबाग संगम आणि बाजारपेठेसाठी संपूर्ण एसी वाहन सेवा.',
+          hi: 'मालवण जेट्टी, रॉक गार्डन, तारकर्ली, देवबाग संगम व बाज़ार हेतु एसी वाहन सेवा।',
+          en: 'Dedicated AC transfers for Malvan Jetty, Rock Garden, Tarkarli, Devbag Sangam, and Malvan Market.',
+        },
+        flightTrainCruiseDetails: {
+          mr: 'कोकण रेल्वे (कुडाळ / कणकवली) किंवा चिपी-सिंधुदुर्ग विमानतळ कनेक्टिव्हिटी उपलब्ध; रेल्वे / विमान तिकिटे प्रवाशांनी स्वतंत्रपणे किंवा ऑपरेटरच्या मदतीने बुक करावीत.',
+          hi: 'कोंकण रेलवे (कुडाल / कणकवली) या चिपी-सिंधुदुर्ग एयरपोर्ट कनेक्टिविटी उपलब्ध; ट्रेन / फ्लाइट टिकट अलग से बुक होंगे।',
+          en: 'Convenient connectivity via Konkan Railway (Kudal / Kankavli) or Chipi–Sindhudurg Airport; train/flight tickets can be arranged separately on request.',
+        },
+      },
+      placesCovered: [
+        {
+          id: 'place-sindhudurg',
+          name: { mr: 'सिंधुदुर्ग जलदुर्ग', hi: 'सिंधुदुर्ग जलदुर्ग', en: 'Sindhudurg Sea-Fort' },
+          location: { mr: 'मालवण किनारा, सिंधुदुर्ग', hi: 'मालवण तट, सिंधुदुर्ग', en: 'Off Malvan Coast, Sindhudurg' },
+          description: {
+            mr: 'अरबी समुद्रातील कुरटे बेटावर १६६४ मध्ये बांधलेला अजिंक्य मराठा जलदुर्ग आणि शिवरायांचे ऐतिहासिक मंदिर.',
+            hi: 'अरब सागर के कुरटे द्वीप पर १६६४ में निर्मित ऐतिहासिक मराठा जलदुर्ग।',
+            en: 'Iconic 17th-century Maratha sea fortress standing on Kurte Island with massive sea walls and Chhatrapati Shivaji Maharaj temple.',
+          },
+          image: IMAGES.konkanCoast,
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sindhudurg+Fort+Malvan+Maharashtra',
+        },
+        {
+          id: 'place-tarkarli-devbag',
+          name: { mr: 'तारकर्ली किनारा व देवबाग संगम', hi: 'तारकर्ली तट एवं देवबाग संगम', en: 'Tarkarli Beach & Devbag Sangam' },
+          location: { mr: 'मालवण तालुका, कोकण', hi: 'मालवण तहसील, कोंकण', en: 'Malvan Taluka, Konkan' },
+          description: {
+            mr: 'स्वच्छ पांढरी वाळू, नितळ निळसर समुद्र आणि कर्ली नदी व अरबी समुद्राच्या शांत संगमासाठी प्रसिद्ध.',
+            hi: 'स्वच्छ सफेद रेत, निर्मल समुद्र और कर्ली नदी व अरब सागर के शांत संगम हेतु प्रसिद्ध।',
+            en: 'Famed for clear waters, serene sandy shoreline, and the tranquil confluence of the Karli River and Arabian Sea.',
+          },
+          image: IMAGES.roomCottageKonkan,
+          mapUrl: 'https://www.google.com/maps/search/?api=1&query=Tarkarli+Beach+Malvan+Maharashtra',
+        },
+      ],
+      inclusions: [
+        { mr: '२ रात्री एसी बीच कॉटेजमध्ये निवास (तारकर्ली)', hi: '२ रातें एसी बीच कॉटेज आवास (तारकर्ली)', en: '2 Nights AC Beach Cottage stay at Tarkarli' },
+        { mr: '२ सकाळचे नाश्ते व २ रात्रीचे अस्सल मालवणी भोजन', hi: '२ नाश्ते व २ प्रामाणिक मालवणी रात्रि भोजन', en: '2 Daily Breakfasts & 2 Authentic Malvani Dinners' },
+        { mr: 'कुडाळ स्टेशन ते मालवण-तारकर्ली पिकअप, ड्रॉप व स्थानिक प्रवास', hi: 'कुडाल स्टेशन पिकअप-ड्रॉप एवं स्थानीय एसी यात्रा', en: 'AC SUV / Coach pickup-drop from Kudal Station & local sightseeing' },
+        { mr: 'टोल, पार्किंग आणि चालक भत्ता', hi: 'टोल, पार्किंग व चालक भत्ता', en: 'All road tolls, parking charges & driver allowance' },
+      ],
+      exclusions: [
+        { mr: 'सिंधुदुर्ग किल्ल्यासाठी मालवण जेटी बोट तिकीट (स्थानिक दराप्रमाणे)', hi: 'सिंधुदुर्ग किला नौका फेरी टिकट (स्थानीय दर अनुसार)', en: 'Malvan Jetty ferry boat ticket to Sindhudurg Fort (payable at actuals)' },
+        { mr: 'स्कूबा डायव्हिंग, पॅरासेलिंग व इतर जलक्रीडा शुल्क', hi: 'स्कूबा डाइविंग व अन्य वाटर स्पोर्ट्स शुल्क', en: 'Scuba diving, parasailing & optional water-sport activities' },
+        { mr: 'दुपारचे जेवण, वैयक्तिक खरेदी व रेल्वे/विमान तिकिटे', hi: 'दोपहर का भोजन, खरीदारी व ट्रेन/फ्लाइट टिकट', en: 'Lunches, personal shopping & train/flight fares to Kudal' },
+      ],
+      departureDates: [
+        { mr: 'ऑक्टोबर ते मे — दर शुक्रवारी व मागणीनुसार खाजगी सहली', hi: 'अक्टूबर से मई — प्रत्येक शुक्रवार एवं निजी तिथियाँ उपलब्ध', en: 'October to May — Every Friday & custom private dates' },
+      ],
+      bookingRequirements: {
+        mr: 'किनारी कॉटेज उपलब्धतेसाठी किमान ७–१० दिवस आधी नोंदणी करावी. ४०% आगाऊ रक्कम थेट ऑपरेटरकडे जमा करून बुकिंग निश्चित होते.',
+        hi: 'कोस्टल कॉटेज उपलब्धता हेतु ७–१० दिन पूर्व बुकिंग करें। ४०% अग्रिम राशि सीधे ऑपरेटर के पास जमा कर पुष्टि होती है।',
+        en: 'Book 7–10 days ahead for preferred coastal cottages. 40% advance directly to the operator confirms rooms and vehicle.',
+      },
+      cancellationPolicy: {
+        mr: 'प्रवासाच्या १० दिवस आधी रद्द केल्यास पूर्ण परतावा किंवा तारीख बदल. ५ ते ९ दिवस आधी ५०% शुल्क. ५ दिवसांच्या आत परतावा उपलब्ध नाही.',
+        hi: '१० दिन पहले रद्द करने पर पूर्ण वापसी या तिथि परिवर्तन। ५–९ दिन पहले ५०% शुल्क। ५ दिन के भीतर कोई रिफंड नहीं।',
+        en: 'Full refund or free reschedule 10+ days before travel. 50% retention for 5–9 days prior. Non-refundable within 5 days.',
+      },
+      thingsToCarry: [
+        { mr: 'ओळखपत्र (आधार कार्ड), हलके सुती कपडे व अतिरिक्त कपड्यांचा संच', hi: 'पहचान पत्र, हल्के सूती वस्त्र एवं अतिरिक्त कपड़ों का सेट', en: 'Government Photo ID, light cotton wear & extra change of clothes' },
+        { mr: 'सनस्क्रीन, टोपी, सनग्लासेस आणि बीच सँडल', hi: 'सनस्क्रीन, टोपी, चश्मा एवं बीच सैंडल', en: 'Sunscreen, sun hat, sunglasses & water-friendly sandals' },
+        { mr: 'कॅमेरा / मोबाईलसाठी वॉटरप्रूफ पाऊच', hi: 'मोबाइल हेतु वाटरप्रूफ पाउच', en: 'Waterproof phone pouch for boat ferry & beach walks' },
+      ],
+      importantInstructions: [
+        { mr: 'समुद्राची भरती-ओहोटी व हवामानानुसार सिंधुदुर्ग किल्ला बोट सेवा सकाळी ०८:०० ते सायंकाळी ०५:०० या वेळेत चालते.', hi: 'ज्वार और मौसम के अनुसार सिंधुदुर्ग किला नौका सेवा सुबह ८ से शाम ५ बजे तक चलती है।', en: 'Sindhudurg Fort boat operations run roughly 8:00 AM–5:00 PM subject to tide and sea conditions.' },
+        { mr: 'पावसाळ्यात (जून ते सप्टेंबर) बोट सेवा व जलक्रीडा स्थानिक प्रशासनाकडून बंद ठेवल्या जातात.', hi: 'मानसून (जून–सितंबर) के दौरान नौका सेवा व वाटर स्पोर्ट्स बंद रहते हैं।', en: 'During monsoon (June–September), boat ferries and sea water sports remain suspended by maritime authorities.' },
+      ],
+      termsAndConditions: [
+        { mr: 'भटकंती एक्सप्रेस स्वतः कोणतीही सहल चालवत नाही; सर्व दर व सेवा थेट स्वतंत्र ऑपरेटरशी निश्चित कराव्यात.', hi: 'भटकंती एक्सप्रेस स्वयं टूर संचालित नहीं करता; सभी शर्तें सीधे ऑपरेटर से तय करें।', en: 'Bhatkanti Express does not operate tours; all pricing and services are fulfilled directly by the independent operator.' },
+      ],
+      operatorBusinessName: {
+        mr: 'कोकण किनारा वारसा ट्रॅव्हल्स, मालवण (नमुना)',
+        hi: 'कोंकण कोस्टल हेरिटेज ट्रैवल्स, मालवण (नमूना)',
+        en: 'Konkan Coastal Heritage Travels, Malvan (Demo)',
+      },
+      operatorBusinessSlug: 'demo-mumbai-pune-nashik-outstation-travel',
+      operatorTagline: {
+        mr: 'कोकण, मालवण व सिंधुदुर्ग किनारी सहलींचे स्वतंत्र ऑपरेटर (नमुना)',
+        hi: 'कोंकण, मालवण एवं सिंधुदुर्ग के स्वतंत्र टूर ऑपरेटर (नमूना)',
+        en: 'Independent Konkan, Malvan & Sindhudurg coastal circuit operator (Demo)',
+      },
+    },
     contactDisplay: {
       phonePlaceholder: '+91 98220 10009 (Demo)',
       whatsappNumber: '919822010009',
@@ -1718,6 +2429,17 @@ export function isTravelBusiness(
     business.domain === 'travel' &&
     !isDiningBusiness(business) &&
     !isAdventureBusiness(business)
+  );
+}
+
+export function isTourPackageBusiness(
+  business: Pick<BusinessListing, 'domain' | 'category' | 'subCategory' | 'tourPackageDetails'>,
+): boolean {
+  return (
+    business.category === 'tour-packages' ||
+    business.subCategory === 'heritage-package' ||
+    business.subCategory === 'coastal-package' ||
+    Boolean(business.tourPackageDetails)
   );
 }
 

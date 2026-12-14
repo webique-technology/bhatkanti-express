@@ -361,7 +361,7 @@ export function AdventureExperiencesPage({
             </p>
           )}
 
-          <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-sahyadri-800 transition-colors leading-snug">
+          <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-sahyadri-800 transition-colors leading-[1.2]">
             <a
               href={`/${lang}/businesses/${item.slug}`}
               onClick={(e) => {

@@ -5,6 +5,7 @@ import { LANGUAGE_META, UI } from '../data/i18n';
 import { KUMBH_SUBPATH } from '../data/kumbhMela2027';
 import type { Language } from '../types/content';
 import { BrandMark } from './HeritageIcons';
+import { IMAGES } from '../data/images';
 
 interface HeaderProps {
   lang: Language;
@@ -288,6 +289,15 @@ export function Header({ lang, activeSubpath, onNavigate, onSwitchLanguage }: He
           <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
             {[
               { subpath: '/', label: t.nav.home },
+              {
+                subpath: '/search',
+                label:
+                  lang === 'mr'
+                    ? 'ठिकाणानुसार सर्व सेवा शोधा'
+                    : lang === 'hi'
+                      ? 'लोकेशन अनुसार सभी सेवाएँ खोजें'
+                      : 'Search All Services by Location',
+              },
               ...navItems.map((i) => ({ subpath: i.subpath, label: i.mobileLabel })),
               { subpath: '/businesses', label: t.nav.directory },
               { subpath: '/about', label: t.nav.about },

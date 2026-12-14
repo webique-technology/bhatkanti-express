@@ -1,6 +1,21 @@
+import { useState } from 'react';
 import type { CategoryId, Language, RegionId } from '../types/content';
 
 export function BrandMark({ className = 'w-8 h-8' }: { className?: string }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (!imgFailed) {
+    return (
+      <img
+        src="/src/assets/images/be-logo.svg"
+        alt="Bhatkanti Express"
+        referrerPolicy="no-referrer"
+        onError={() => setImgFailed(true)}
+        className={`${className} object-contain`}
+      />
+    );
+  }
+
   return (
     <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
       {/* Arch-inspired heritage frame */}
@@ -45,6 +60,20 @@ export function HeritageDivider({ className = 'w-full' }: { className?: string }
 }
 
 export function PlatformHeritageSeal({ lang, className = 'w-28 h-28' }: { lang: Language; className?: string }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (!imgFailed) {
+    return (
+      <img
+        src="/src/assets/images/wl-logo.png"
+        alt="Bhatkanti Express"
+        referrerPolicy="no-referrer"
+        onError={() => setImgFailed(true)}
+        className={`${className} object-contain`}
+      />
+    );
+  }
+
   const ringText =
     lang === 'mr'
       ? 'भटकंती एक्सप्रेस • महाराष्ट्र वारसा • स्वतंत्र व्यासपीठ • '

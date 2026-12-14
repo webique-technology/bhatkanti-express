@@ -652,7 +652,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
       ====================================================================== */}
       <section
         aria-label="Featured Maharashtra landscapes"
-        className="relative w-full min-h-[82svh] sm:min-h-[92vh] lg:min-h-screen flex flex-col justify-between bg-sahyadri-950 overflow-hidden"
+        className="relative w-full min-h-[66svh] sm:min-h-[92vh] lg:min-h-screen flex flex-col justify-between bg-sahyadri-950 overflow-hidden"
       >
         <AnimatePresence mode="sync">
           <motion.div
@@ -691,8 +691,8 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
           <span className="w-px h-16 bg-gradient-to-b from-transparent via-ochre-400/70 to-transparent" />
         </div>
 
-        <div className="relative z-20 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex flex-col justify-end pt-24 sm:pt-32 pb-20 sm:pb-28">
-          <div className="max-w-5xl space-y-6">
+        <div className="relative z-20 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex flex-col justify-end pt-24 sm:pt-32 pb-16 sm:pb-28">
+          <div className="max-w-5xl space-y-4 sm:space-y-6">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`hero-copy-${currentSlide.slug}`}
@@ -706,13 +706,13 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.45, delay: 0.08 }}
-                  className="inline-flex items-center gap-3 text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-ochre-400"
+                  className="hidden sm:inline-flex items-center gap-3 text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-ochre-400"
                 >
                   <span className="w-10 h-0.5 bg-ochre-400" aria-hidden="true" />
                   <span>{currentSlide.kicker[lang]}</span>
                 </motion.div>
 
-                <h1 className="font-editorial text-3xl sm:text-6xl md:text-7xl lg:text-[80px] xl:text-[88px] font-bold text-white leading-[1.05] tracking-tight drop-shadow-sm">
+                <h1 className="font-editorial text-[32px] sm:text-6xl md:text-7xl lg:text-[80px] xl:text-[88px] font-bold text-white leading-[1.12] sm:leading-[1.05] tracking-tight drop-shadow-sm">
                   {currentSlide.title[lang]}
                 </h1>
 
@@ -720,7 +720,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.14 }}
-                  className="text-sm sm:text-xl text-white/88 leading-relaxed max-w-2xl font-normal"
+                  className="hidden sm:block text-sm sm:text-xl text-white/88 leading-relaxed max-w-2xl font-normal"
                 >
                   {currentSlide.subtitle[lang]}
                 </motion.p>
@@ -729,13 +729,13 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.2 }}
-                  className="pt-2 space-y-3"
+                  className="pt-1 sm:pt-2 space-y-3"
                 >
                   <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                     <a
                       href={`/${lang}${currentSlide.primaryCtaPath || `/destinations/${currentSlide.slug}`}`}
                       onClick={go(currentSlide.primaryCtaPath || `/destinations/${currentSlide.slug}`)}
-                      className={`group inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold rounded-full hover:scale-[1.02] transition-all shadow-xl ${
+                      className={`group inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-bold rounded-full hover:scale-[1.02] transition-all shadow-xl ${
                         currentSlide.isOfferSlide
                           ? 'bg-ochre-400 text-sahyadri-950 hover:bg-white'
                           : 'bg-terracotta-600 text-white hover:bg-terracotta-500'
@@ -750,7 +750,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                     <a
                       href={`/${lang}${currentSlide.secondaryCtaPath || '/maharashtra-regions'}`}
                       onClick={go(currentSlide.secondaryCtaPath || '/maharashtra-regions')}
-                      className="group inline-flex items-center gap-2 px-5 sm:px-7 py-3.5 sm:py-4 bg-white/12 text-white border border-white/35 text-sm sm:text-base font-semibold rounded-full hover:bg-white hover:text-sahyadri-950 backdrop-blur-md transition-all"
+                      className="hidden sm:inline-flex group items-center gap-2 px-5 sm:px-7 py-3.5 sm:py-4 bg-white/12 text-white border border-white/35 text-sm sm:text-base font-semibold rounded-full hover:bg-white hover:text-sahyadri-950 backdrop-blur-md transition-all"
                     >
                       {!currentSlide.isOfferSlide && (
                         <Compass className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:rotate-45" />
@@ -762,7 +762,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                   </div>
 
                   {currentSlide.termsNote && (
-                    <p className="text-xs sm:text-sm font-medium text-ochre-400/95 tracking-wide">
+                    <p className="hidden sm:block text-xs sm:text-sm font-medium text-ochre-400/95 tracking-wide">
                       {currentSlide.termsNote[lang]}
                     </p>
                   )}
@@ -771,8 +771,8 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
             </AnimatePresence>
 
             {/* Hero Bottom Row: Animated Website Visitor Counter + Minimal Slide Controls */}
-            <div className="pt-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <div className="pt-2 sm:pt-4 flex flex-wrap items-center justify-end sm:justify-between gap-4">
+              <div className="hidden sm:flex flex-wrap items-center gap-4 sm:gap-5">
                 {/* Animated Website Visitor Counter */}
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
@@ -1980,7 +1980,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                             <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
                           </p>
 
-                          <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-sahyadri-800 transition-colors">
+                          <h3 className="text-xl font-editorial font-bold leading-[1.2] text-ink-900 group-hover:text-sahyadri-800 transition-colors">
                             <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
                               {biz.name[lang]}
                             </a>
@@ -2061,7 +2061,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                             <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
                           </p>
 
-                          <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                          <h3 className="text-xl font-editorial font-bold leading-[1.2] text-ink-900 group-hover:text-terracotta-700 transition-colors">
                             <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
                               {biz.name[lang]}
                             </a>
@@ -2149,7 +2149,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                             )}
                           </div>
 
-                          <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                          <h3 className="text-xl font-editorial font-bold leading-[1.2] text-ink-900 group-hover:text-terracotta-700 transition-colors">
                             <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
                               {biz.name[lang]}
                             </a>
@@ -2230,7 +2230,7 @@ export function HomePage({ lang, onNavigate }: HomePageProps) {
                             <span>{SUBSCRIPTION_TIER_LABELS[biz.planTier][lang]}</span>
                           </p>
 
-                          <h3 className="text-xl font-editorial font-bold text-ink-900 group-hover:text-monsoon-900 transition-colors">
+                          <h3 className="text-xl font-editorial font-bold leading-[1.2] text-ink-900 group-hover:text-monsoon-900 transition-colors">
                             <a href={buildBusinessProfilePath(lang, biz.slug)} onClick={go(`/businesses/${biz.slug}`)}>
                               {biz.name[lang]}
                             </a>

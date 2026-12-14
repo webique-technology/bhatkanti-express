@@ -28,6 +28,7 @@ const RESERVED_ROOT_SEGMENTS = new Set([
   'about',
   'contact',
   'faq',
+  'search',
   'privacy-policy',
   'terms-disclaimer',
   'owner-enquiries',

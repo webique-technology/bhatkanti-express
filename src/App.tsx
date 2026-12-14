@@ -10,6 +10,7 @@ import {
   isAdventureBusiness,
   isDiningBusiness,
   isStayBusiness,
+  isTourPackageBusiness,
   isTravelBusiness,
 } from './data/businesses';
 import { DESTINATIONS, getDestinationBySlug } from './data/destinations';
@@ -31,11 +32,13 @@ import { HomePage } from './pages/HomePage';
 import { HOTELS_SEO_FAQS, HotelsStaysPage } from './pages/HotelsStaysPage';
 import { LegalPage } from './pages/LegalPage';
 import { ListBusinessPage } from './pages/ListBusinessPage';
+import { LocationSearchPage } from './pages/LocationSearchPage';
 import { MaharashtraRegionsPage } from './pages/MaharashtraRegionsPage';
 import { OwnerEnquiriesPage } from './pages/OwnerEnquiriesPage';
 import { RegionPage } from './pages/RegionPage';
 import { RESTAURANTS_SEO_FAQS, RestaurantsCafesPage } from './pages/RestaurantsCafesPage';
 import { SimhasthaKumbhPage } from './pages/SimhasthaKumbhPage';
+import { TravelPackageDetailPage } from './pages/TravelPackageDetailPage';
 import { TRAVEL_SEO_FAQS, TravelServicesPage } from './pages/TravelServicesPage';
 import { buildFaqPageJsonLd } from './data/faq';
 import { buildKumbhSeoData, KUMBH_ROUTE_SLUG } from './data/kumbhMela2027';
@@ -759,6 +762,28 @@ export default function App() {
             : 'Frequently asked questions about Bhatkanti Express Maharashtra travel guides, direct business enquiries, subscription plans, and safety.';
       breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: faqLabel }];
       primarySchema = buildFaqPageJsonLd(lang, currentUrl);
+    } else if (segments[0] === 'search') {
+      const searchLabel =
+        lang === 'mr'
+          ? 'ठिकाणानुसार सर्व प्रवास सेवा शोधा'
+          : lang === 'hi'
+            ? 'लोकेशन के अनुसार सभी यात्रा सेवाएँ खोजें'
+            : 'Search All Travel Services by Location';
+      title = `${searchLabel} | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'महाराष्ट्रातील निवडलेल्या ठिकाणातील सर्व उपलब्ध हॉटेल्स, होमस्टे, रेस्टॉरंट्स, टॅक्सी, टूर्स व ॲडव्हेंचर सेवा एकाच स्क्रीनवर शोधा.'
+          : lang === 'hi'
+            ? 'महाराष्ट्र के चुने हुए स्थान पर उपलब्ध सभी होटल, होमस्टे, रेस्तरां, कैब, टूर और एडवेंचर सेवाएँ एक ही स्क्रीन पर खोजें।'
+            : 'Search any Maharashtra destination to browse all available hotels, homestays, restaurants, tours, cabs, and adventure experiences together.';
+      breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: searchLabel }];
+      primarySchema = {
+        '@type': 'SearchResultsPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+      };
     } else if (segments[0] === 'privacy-policy') {
       title = `${t.legal.privacyTitle} | ${brand}`;
       description =
@@ -925,6 +950,9 @@ export default function App() {
       if (second) {
         const biz = DEMO_BUSINESSES.find((b) => b.slug === second);
         if (biz) {
+          if (isTourPackageBusiness(biz)) {
+            return <TravelPackageDetailPage lang={lang} business={biz} onNavigate={navigate} />;
+          }
           return <BusinessDetailPage lang={lang} business={biz} onNavigate={navigate} />;
         }
       } else {
@@ -980,6 +1008,14 @@ export default function App() {
     }
 
     if (first === 'tour-packages') {
+      if (second) {
+        const pkgBiz = DEMO_BUSINESSES.find(
+          (b) => b.slug === second && isTourPackageBusiness(b),
+        );
+        if (pkgBiz) {
+          return <TravelPackageDetailPage lang={lang} business={pkgBiz} onNavigate={navigate} />;
+        }
+      }
       return (
         <TravelServicesPage
           lang={lang}
@@ -1021,6 +1057,16 @@ export default function App() {
 
     if (first === 'faq') {
       return <FaqPage lang={lang} onNavigate={navigate} />;
+    }
+
+    if (first === 'search') {
+      return (
+        <LocationSearchPage
+          lang={lang}
+          initialLocationQuery={query.get('location') || query.get('q') || ''}
+          onNavigate={navigate}
+        />
+      );
     }
 
     if (first === 'privacy-policy') {

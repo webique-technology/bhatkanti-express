@@ -523,7 +523,7 @@ export function DirectoryPage({
                         {biz.location[lang]} · <strong className="text-ink-700">{getDistrictLabel(biz.district, lang)}</strong>
                       </span>
                     </p>
-                    <h3 className="font-editorial text-xl font-bold text-ink-900 group-hover:text-sahyadri-800">
+                    <h3 className="font-editorial text-xl font-bold leading-[1.2] text-ink-900 group-hover:text-sahyadri-800">
                       {biz.name[lang]}
                     </h3>
                     <p className="text-sm text-ink-600 line-clamp-2">{biz.shortSummary[lang]}</p>

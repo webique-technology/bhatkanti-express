@@ -464,7 +464,7 @@ export function HotelsStaysPage({
                       )}
 
                       {/* 2. Title */}
-                      <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors leading-snug">
+                      <h2 className="font-editorial text-2xl font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors leading-[1.2]">
                         <a
                           href={`/${lang}/businesses/${stay.slug}`}
                           onClick={(e) => {

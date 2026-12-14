@@ -31,4 +31,12 @@ export const IMAGES = {
   vehicleAcSedan: '/src/assets/images/vehicle_ac_sedan_1796751368270.jpg',
   vehicleAcSuv: '/src/assets/images/vehicle_ac_suv_1796751360444.jpg',
   vehicleTempoTraveller: '/src/assets/images/vehicle_tempo_traveller_1796751366955.jpg',
+  konkanGoldenBeach: '/src/assets/images/konkan_golden_beach_1796973064478.jpg',
+  konkanSeaFort: '/src/assets/images/konkan_sea_fort_1796973064548.jpg',
+  konkanCoastalMandir: '/src/assets/images/konkan_coastal_mandir_1796973063185.jpg',
+  goaNorthFortBeach: '/src/assets/images/goa_north_fort_beach_1796973065290.jpg',
+  goaSouthPalolemBay: '/src/assets/images/goa_south_palolem_bay_1796973068947.jpg',
+  goaOldHeritageChurch: '/src/assets/images/goa_old_heritage_church_1796973067204.jpg',
+  konkanWaterSports: '/src/assets/images/konkan_water_sports_1796920167225.jpg',
+  tarkarliScuba: '/src/assets/images/tarkarli_scuba_diving_1796920166949.jpg',
 } as const;

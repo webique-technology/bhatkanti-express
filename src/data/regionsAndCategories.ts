@@ -14,14 +14,14 @@ export const REGIONS: RegionInfo[] = [
   },
   {
     id: 'konkan',
-    name: { mr: 'कोकण', hi: 'कोंकण', en: 'Konkan' },
-    hubCities: { mr: 'सिंधुदुर्ग · रत्नागिरी · रायगड · पालघर', hi: 'सिंधुदुर्ग · रत्नागिरी · रायगढ़ · पालघर', en: 'Sindhudurg · Ratnagiri · Raigad · Palghar' },
+    name: { mr: 'कोकण आणि गोवा', hi: 'कोंकण और गोवा', en: 'Konkan & Goa' },
+    hubCities: { mr: 'सिंधुदुर्ग · रत्नागिरी · रायगड · गोवा', hi: 'सिंधुदुर्ग · रत्नागिरी · रायगढ़ · गोवा', en: 'Sindhudurg · Ratnagiri · Raigad · Goa' },
     summary: {
-      mr: 'अरबी समुद्राचे निळे किनारे, जांभ्या दगडातील जलदुर्ग, नारळी-पोफळीच्या बागा आणि शांत खाड्या.',
-      hi: 'अरब सागर के तट, समुद्री किले, नारियल के बाग और शांत तटीय गाँव।',
-      en: 'Laterite coastal cliffs, Maratha sea forts, palm-lined coves, and calm estuarine backwaters.',
+      mr: 'अरबी समुद्राचे निळे किनारे, जांभ्या दगडातील जलदुर्ग, प्राचीन किनारी मंदिरे आणि गोव्याचा समृद्ध किनारी वारसा.',
+      hi: 'अरब सागर के तट, समुद्री किले, प्राचीन तटीय मंदिर और गोवा की समृद्ध तटीय विरासत।',
+      en: 'Laterite coastal cliffs, Maratha sea forts, sacred seaside mandirs, palm-lined coves, and iconic Goa beaches & heritage.',
     },
-    highlightCount: 2,
+    highlightCount: 17,
   },
   {
     id: 'western-maharashtra',

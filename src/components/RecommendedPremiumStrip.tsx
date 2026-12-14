@@ -107,7 +107,7 @@ export function RecommendedPremiumStrip({
                     <span>{SUBSCRIPTION_TIER_LABELS.premium[lang]}</span>
                   </p>
 
-                  <h3 className="font-editorial text-lg font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors leading-snug">
+                  <h3 className="font-editorial text-lg font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors leading-[1.2]">
                     <a
                       href={`/${lang}/businesses/${biz.slug}`}
                       onClick={(e) => {

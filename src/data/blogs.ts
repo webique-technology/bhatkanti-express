@@ -315,8 +315,314 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       { mr: 'पांडवलेणी चढाईसाठी सकाळची वेळ निवडावी आणि पाणी सोबत ठेवावे.', hi: 'गुफाओं की चढ़ाई सुबह करें और पीने का पानी साथ रखें।', en: 'Climb to the caves in the morning and carry drinking water.' },
     ],
   },
+  {
+    slug: 'konkan-coastal-road-trip-beaches-guide',
+    title: {
+      mr: 'अलिबाग ते देवबाग: कोकणातील प्रसिद्ध समुद्रकिनाऱ्यांची परिपूर्ण प्रवास गाईड',
+      hi: 'अलीबाग से देवबाग: कोंकण के प्रसिद्ध समुद्र तटों की संपूर्ण रोड ट्रिप गाइड',
+      en: 'Alibaug to Devbag: A Complete Road-Trip Guide to Konkan’s Most Celebrated Beaches',
+    },
+    deck: {
+      mr: 'काशीदची पांढरी वाळू, दिवेआगरचे सुरूबन, दापोलीतील डॉल्फिन सफारी आणि मालवण-देवबागचा स्वच्छ संगम—कोकण किनारी प्रवासाचे अचूक नियोजन.',
+      hi: 'काशीद की सफेद रेत, दिवेआगर का शांत तट, दापोली की डॉल्फिन सफारी और तारकर्ली-देवबाग संगम तक कोंकण यात्रा की पूरी योजना।',
+      en: 'How to pace a coastal drive along Maharashtra’s 720-km Konkan shoreline—from Kashid and Diveagar down to Dapoli, Ganpatipule, Tarkarli, and Devbag.',
+    },
+    category: 'konkan-beaches',
+    region: 'konkan',
+    coverImage: IMAGES.konkanGoldenBeach,
+    publishedDate: '2026-12-08',
+    readTimeMinutes: 6,
+    featured: true,
+    relatedDestinationSlug: 'alibaug-kashid-beach-konkan',
+    sections: [
+      {
+        heading: {
+          mr: 'उत्तर कोकण (रायगड): अलिबाग, काशीद आणि दिवेआगर',
+          hi: 'उत्तर कोंकण (रायगढ़): अलीबाग, काशीद और दिवेआगर',
+          en: 'North Konkan (Raigad): Alibaug, Kashid & Diveagar',
+        },
+        body: {
+          mr: 'मुंबई व पुण्याहून वीकेंडसाठी सर्वात सोयीचा पट्टा म्हणजे रायगडचा किनारा. मुंबईहून भाऊचा धक्का ते मांडवा रो-रो फेरीने केवळ एका तासात अलिबागला पोहोचता येते. तेथून ३० किमी दक्षिणेस काशीदची मऊ पांढरी वाळू आणि पुढे म्हसळा-श्रीवर्धनमार्गे दिवेआगरचा ४ किमी लांब स्वच्छ किनारा शांत पारिवारिक सुट्टीसाठी सर्वोत्तम ठरतो.',
+          hi: 'मुंबई और पुणे से सप्ताहांत भ्रमण के लिए रायगढ़ तट सबसे सुगम है। मुंबई से मांडवा रो-रो फेरी द्वारा लगभग एक घंटे में अलीबाग पहुँचा जा सकता है। आगे काशीद की सफेद रेत और दिवेआगर का ४ किमी लंबा शांत तट परिवार के साथ सुकूनभरा अनुभव देता है।',
+          en: 'For Mumbai and Pune travelers, Raigad offers the fastest salt-air escape. Take the 1-hour Mandwa Ro-Pax ferry from Mumbai to reach Alibaug, continue 30 km south along casuarina curves to white-sand Kashid Beach, and wind down through Shrivardhan taluka to Diveagar’s flat, peaceful 4-km shore.',
+        },
+        marginNote: {
+          mr: 'काशीद व गणपतीपुळे येथे भरतीच्या वेळी करंट जोरदार असतो; नेहमी सुरक्षित क्षेत्रातच समुद्रस्नान करावे.',
+          hi: 'काशीद और गणपतीपुले में उच्च ज्वार के समय तेज़ धारा रहती है; सुरक्षित क्षेत्र में ही जाएँ।',
+          en: 'Respect lifeguard flags at Kashid and Ganpatipule where coastal undercurrents strengthen at high tide.',
+        },
+      },
+      {
+        heading: {
+          mr: 'मध्य कोकण (रत्नागिरी): दापोलीचे डॉल्फिन किनारे आणि आरे-वारे रोड',
+          hi: 'मध्य कोंकण (रत्नागिरी): दापोली के डॉल्फिन तट और आरे-वारे मार्ग',
+          en: 'Central Konkan (Ratnagiri): Dapoli Dolphins & the Aare-Ware Drive',
+        },
+        body: {
+          mr: 'रत्नागिरी जिल्ह्यात प्रवेश केल्यावर दापोलीतील मुरुड व कर्दे किनारे पहाटेच्या डॉल्फिन दर्शनासाठी प्रसिद्ध आहेत. पुढे दक्षिणेस निघाल्यावर गणपतीपुळे ते रत्नागिरी दरम्यानचा ‘आरे-वारे’ किनारी रस्ता महाराष्ट्रातील सर्वात सुंदर ड्राईव्ह मानला जातो—एका बाजूला डोंगर आणि दुसऱ्या बाजूला निळाशार अरबी समुद्र.',
+          hi: 'रत्नागिरी जिले में दापोली के मुरुड और कर्दे तट सुबह ७:३० बजे डॉल्फिन बोट सफारी के लिए प्रसिद्ध हैं। आगे दक्षिण में गणपतीपुले से रत्नागिरी के बीच का आरे-वारे तटीय मार्ग महाराष्ट्र की सबसे सुंदर सड़कों में गिना जाता है।',
+          en: 'South of the Savitri River, Ratnagiri rewards early risers with dolphin-watching boat rides off Murud and Karde near Dapoli. Continue down to Ganpatipule and drive the unforgettable Aare-Ware cliffside coastal road toward Ratnagiri town.',
+        },
+      },
+      {
+        heading: {
+          mr: 'दक्षिण कोकण (सिंधुदुर्ग): कुणकेश्वर, तारकर्ली आणि देवबाग संगम',
+          hi: 'दक्षिण कोंकण (सिंधुदुर्ग): कुणकेश्वर, तारकर्ली और देवबाग संगम',
+          en: 'South Konkan (Sindhudurg): Kunkeshwar, Tarkarli & Devbag Sangam',
+        },
+        body: {
+          mr: 'सिंधुदुर्ग जिल्ह्यात समुद्र अधिक स्वच्छ आणि निळाशार होतो. देवगडजवळील कुणकेश्वर किनारा, मालवणमधील तारकर्ली आणि कर्ली नदीच्या मुखावरील देवबाग संगम-भोगवे हे किनारे स्कूबा डायव्हिंग, बॅकवॉटर बोटिंग आणि अस्सल मालवणी घरगुती जेवणासाठी ओळखले जातात. कोकण रेल्वेवरील कुडाळ स्टेशन (~३५ किमी) व चिपी विमानतळ (~२० किमी) यामुळे येथे पोहोचणे अत्यंत सोयीचे झाले आहे.',
+          hi: 'सिंधुदुर्ग में अरब सागर का पानी सर्वाधिक स्वच्छ दिखाई देता है। कुणकेश्वर, तारकर्ली, देवबाग संगम और भोगवे तट स्नॉर्कलिंग, बैकवॉटर बोटिंग और मालवणी भोजन के लिए विश्वसनीय विकल्प हैं।',
+          en: 'Sindhudurg holds the clearest coastal waters in Maharashtra. Pair uncrowded Kunkeshwar Beach with Tarkarli, Devbag Sangam’s Karli estuary sandbar, and Bhogwe Beach—easily accessed via Kudal Railway Station (~35 km) or Sindhudurg Chipi Airport (~20 km).',
+        },
+      },
+    ],
+    practicalChecklist: [
+      { mr: 'ऑक्टोबर ते मार्च हा कोकण समुद्रकिनारे व बोटिंगसाठी सर्वोत्तम काळ आहे.', hi: 'अक्टूबर से मार्च कोंकण तटों व बोटिंग के लिए सर्वोत्तम मौसम है।', en: 'Best window: October to March for clear seas, ferries, and water sports.' },
+      { mr: 'कोकणातील किनारी रस्ते वळणाचे असल्याने रात्रीऐवजी दिवसा प्रवास करणे सुरक्षित ठरते.', hi: 'तटीय घाट मार्गों पर दिन के उजाले में ड्राइव करना सुरक्षित व दर्शनीय रहता है।', en: 'Drive coastal state highways in daylight to enjoy sea viewpoints safely.' },
+      { mr: 'घरगुती कोकणी जेवण व मोदकांसाठी होमस्टेमध्ये ३–४ तास आधी ऑर्डर द्यावी.', hi: 'ताज़ा कोंकणी भोजन और मोदक के लिए होमस्टे में कुछ घंटे पहले ऑर्डर दें।', en: 'Pre-order traditional Konkani meals and Ukadiche Modak at village homestays.' },
+    ],
+  },
+  {
+    slug: 'konkan-maratha-sea-forts-janjira-vijaydurg-sindhudurg',
+    title: {
+      mr: 'अरबी समुद्राचे रक्षक: मुरुड-जंजिरा, कुलाबा, सुवर्णदुर्ग, विजयदुर्ग व सिंधुदुर्ग जलदुर्ग सफर',
+      hi: 'अरब सागर के प्रहरी: मुरुड-जंजीरा, कोलाबा, सुवर्णदुर्ग, विजयदुर्ग और सिंधुदुर्ग जलदुर्ग गाइड',
+      en: 'Guardians of the Arabian Sea: Exploring Konkan’s Iconic Sea Forts from Kolaba to Sindhudurg',
+    },
+    deck: {
+      mr: 'छत्रपती शिवाजी महाराज व सरखेल कान्होजी आंग्रे यांच्या मराठा आरमाराची साक्ष देणारे कोकणातील ५ प्रमुख जलदुर्ग, इतिहास आणि बोट वेळा.',
+      hi: 'छत्रपति शिवाजी महाराज व सरखेल कान्होजी आंग्रे की नौसैनिक विरासत के प्रतीक पाँच प्रमुख समुद्री किले, UNESCO गौरव और नाव समय।',
+      en: 'History, ferry timings, and UNESCO heritage highlights across Maharashtra’s greatest coastal fortresses—Kolaba, Murud-Janjira, Suvarnadurg, Vijaydurg, and Sindhudurg.',
+    },
+    category: 'forts-history',
+    region: 'konkan',
+    coverImage: IMAGES.konkanSeaFort,
+    publishedDate: '2026-12-06',
+    readTimeMinutes: 7,
+    featured: true,
+    relatedDestinationSlug: 'murud-janjira-fort-konkan',
+    sections: [
+      {
+        heading: {
+          mr: 'कुलाबा (अलिबाग) आणि अजिंक्य मुरुड-जंजिरा',
+          hi: 'कोलाबा (अलीबाग) और अजेय मुरुड-जंजीरा जलदुर्ग',
+          en: 'Kolaba & Murud-Janjira: Raigad’s Twin Maritime Titans',
+        },
+        body: {
+          mr: 'उत्तर कोकणात अलिबाग किनाऱ्यासमोर १६८० मध्ये छत्रपती शिवाजी महाराजांनी उभारलेला किल्ले कुलाबा ओहोटीच्या वेळी पायी गाठता येतो. तेथून अवघ्या ५२ किमी दक्षिणेस राजपुरी जेट्टीवरून शिडाच्या बोटीने अजिंक्य मुरुड-जंजिरा जलदुर्गावर जाता येते—जेथे ४० फूट उंच काळ्या दगडाच्या तटबंदीत गोड्या पाण्याचे तलाव व कलाल बांगडीसारख्या अजस्त्र तोफा आजही थक्क करतात.',
+          hi: 'उत्तर कोंकण में अलीबाग तट से निम्न ज्वार में पैदल पहुँचा जाने वाला कोलाबा किला और ५२ किमी दक्षिण में राजपुरी जेट्टी से नाव द्वारा पहुँचा जाने वाला अजेय मुरुड-जंजीरा जलदुर्ग इतिहास प्रेमियों के लिए अनिवार्य पड़ाव हैं।',
+          en: 'Begin in Raigad by walking across the low-tide seabed to Kolaba Fort off Alibaug Beach—Chhatrapati Shivaji Maharaj’s final coastal bastion. Fifty-two kilometers south, board a sailboat at Rajapuri Jetty to Murud-Janjira, whose 40-foot black basalt walls and mid-sea freshwater tanks withstood every siege in history.',
+        },
+        marginNote: {
+          mr: 'जंजिरा, सुवर्णदुर्ग आणि सिंधुदुर्ग या जलदुर्गांच्या बोट सेवा पावसाळ्यात (जून–सप्टेंबर) बंद असतात.',
+          hi: 'जंजीरा, सुवर्णदुर्ग और सिंधुदुर्ग की नाव सेवा मानसून (जून–सितंबर) में बंद रहती है।',
+          en: 'Island ferries to Janjira, Suvarnadurg, and Sindhudurg close during monsoon months (June–September).',
+        },
+      },
+      {
+        heading: {
+          mr: 'UNESCO वारसा यादीतील सुवर्णदुर्ग आणि विजयदुर्ग',
+          hi: 'UNESCO विश्व धरोहर में शामिल सुवर्णदुर्ग और विजयदुर्ग',
+          en: 'UNESCO Maratha Military Landscapes: Suvarnadurg & Vijaydurg',
+        },
+        body: {
+          mr: 'दापोलीजवळील हर्णे बंदरातून १५ मिनिटांच्या बोट प्रवासावर वसलेला सुवर्णदुर्ग आणि देवगड तालुक्यातील वाघोटण खाडीवरील विजयदुर्ग हे दोन्ही किल्ले २०२५ मध्ये UNESCO च्या ‘मराठा मिलिटरी लँडस्केप्स ऑफ इंडिया’ यादीत समाविष्ट झाले आहेत. विजयदुर्गला थेट रस्ता असल्याने बोटीची गरज नाही; याची तिहेरी तटबंदी आणि समुद्राखाली लपवलेली १२२ मीटर लांब दगडी भिंत मराठा अभियांत्रिकीचा अद्भुत नमुना आहे.',
+          hi: 'हर्णे बंदरगाह (दापोली) के पास स्थित सुवर्णदुर्ग और देवगढ़ का विशाल विजयदुर्ग किला २०२५ में UNESCO की ‘मराठा मिलिटरी लँडस्केप्स’ सूची में शामिल हुए हैं। विजयदुर्ग सड़क मार्ग से सीधे जुड़ा है और इसकी तिहरी तटबंदी व जलमग्न दीवार अद्भुत हैं।',
+          en: 'Inscribed in 2025 under UNESCO’s Maratha Military Landscapes of India, Suvarnadurg (15 min by boat from Harnai Port) and Vijaydurg (reachable directly by road in Devgad) showcase Maratha naval genius. Known as the “Eastern Gibraltar”, Vijaydurg protected Admiral Kanhoji Angre’s fleet with triple stone ramparts and a hidden submerged reef wall.',
+        },
+      },
+      {
+        heading: {
+          mr: 'कुरटे बेटावरील किल्ले सिंधुदुर्ग (मालवण)',
+          hi: 'कुरटे द्वीप पर निर्मित सिंधुदुर्ग किला (मालवण)',
+          en: 'Sindhudurg Fort: Chhatrapati Shivaji Maharaj’s Naval Jewel',
+        },
+        body: {
+          mr: '१६६४ मध्ये छत्रपती शिवाजी महाराजांनी कुरटे बेटावर शिसें व चुन्याच्या भक्कम पायावर सिंधुदुर्ग जलदुर्ग उभारला. मालवण जेट्टीवरून स्थानिक बोटीने गडावर पोहोचताच लपलेला मुख्य दरवाजा, गोड्या पाण्याच्या तीन विहिरी आणि जगातील दुर्मीळ शिवराजेश्वर मंदिर पाहण्याचा अनुभव प्रत्येक भारतीयासाठी अभिमानास्पद ठरतो.',
+          hi: '१६६४ में कुरटे द्वीप पर निर्मित सिंधुदुर्ग किला मालवण जेट्टी से नाव द्वारा पहुँचा जाता है। इसका छिपा प्रवेशद्वार, मीठे पानी के कुएँ और भीतर स्थित शिवराजेश्वर मंदिर इसे दक्षिण कोंकण का गौरव बनाते हैं।',
+          en: 'Conclude your sea-fort trail at Malvan jetty, taking a short ferry to Kurte Island’s Sindhudurg Fort (begun in 1664). Look for its cleverly concealed gateway, three sweet-water wells surrounded by sea, and the historic Shivrajeshwar Temple.',
+        },
+      },
+    ],
+    practicalChecklist: [
+      { mr: 'सकाळी ८:०० ते ११:०० या वेळेत बोट फेरी घेतल्यास गर्दी व दुपारचे कडक ऊन टाळता येते.', hi: 'सुबह ८:०० से ११:०० के बीच नाव यात्रा करने से भीड़ और धूप से बचा जा सकता है।', en: 'Board sea-fort ferries between 8:00 AM and 11:00 AM for cooler walking and smaller queues.' },
+      { mr: 'कुलाबा किल्ल्यासाठी अलिबागच्या ओहोटीच्या (Low Tide) वेळा आधी तपासाव्यात.', hi: 'कोलाबा किले के लिए अलीबाग के निम्न ज्वार (लो टाइड) का समय पहले जाँचें।', en: 'Check daily low-tide charts before walking across to Kolaba Fort.' },
+      { mr: 'पिण्याचे पाणी, टोपी आणि मजबूत पकड असलेले शूज सोबत ठेवावेत; गडांचे पावित्र्य व स्वच्छता जपावी.', hi: 'पानी, टोपी व आरामदायक जूते रखें और ऐतिहासिक किलों की स्वच्छता बनाए रखें।', en: 'Carry drinking water, sun protection, and gripping shoes; leave zero litter on ASI monuments.' },
+    ],
+  },
+  {
+    slug: 'konkan-sacred-coastal-mandirs-ganpatipule-harihareshwar-kunkeshwar',
+    title: {
+      mr: 'कोकण तीर्थयात्रा: गणपतीपुळे, हरिहरेश्वर, कुणकेश्वर आणि मार्लेश्वर मंदिरांचा आध्यात्मिक प्रवास',
+      hi: 'कोंकण मंदिर यात्रा: गणपतीपुले, हरिहरेश्वर, कुणकेश्वर और मार्लेश्वर की पवित्र यात्रा गाइड',
+      en: 'Sacred Konkan Mandir Trail: Ganpatipule, Harihareshwar, Kunkeshwar & Marleshwar',
+    },
+    deck: {
+      mr: 'अरबी समुद्राच्या साक्षीने वसलेली प्राचीन कोकण मंदिरे—दर्शन वेळा, आरती, प्रदक्षिणा मार्ग आणि जवळची कोकण रेल्वे स्थानके.',
+      hi: 'अरब सागर तट और सह्याद्रि गुफाओं में बसे कोंकण के चार प्रमुख मंदिर—दर्शन समय, इतिहास और रेल संपर्क।',
+      en: 'From west-facing Swayambhu Ganesha on Ganpatipule beach to Dakshin Kashi Harihareshwar, cliffside Kunkeshwar, and cave-enshrined Marleshwar.',
+    },
+    category: 'temples-heritage',
+    region: 'konkan',
+    coverImage: IMAGES.konkanCoastalMandir,
+    publishedDate: '2026-12-05',
+    readTimeMinutes: 5,
+    featured: true,
+    relatedDestinationSlug: 'ganpatipule-mandir-beach-konkan',
+    sections: [
+      {
+        heading: {
+          mr: 'हरिहरेश्वर (दक्षिण काशी) आणि गणपतीपुळे (पश्चिमद्वार देवता)',
+          hi: 'हरिहरेश्वर (दक्षिण काशी) और गणपतीपुले का स्वयंभू गणेश मंदिर',
+          en: 'Harihareshwar & Ganpatipule: Devotion on the Arabian Sea',
+        },
+        body: {
+          mr: 'रायगड जिल्ह्यातील हरिहरेश्वर हे पेशव्यांचे श्रद्धास्थान व ‘दक्षिण काशी’ मानले जाते; येथे काळभैरव व हरिहरेश्वर दर्शनानंतर ओहोटीच्या वेळी समुद्राकाठच्या खडकाळ प्रदक्षिणा वाटेवरून चालण्याचा अद्वितीय अनुभव मिळतो. पुढे रत्नागिरी जिल्ह्यात ४०० वर्षे प्राचीन पश्चिमाभिमुख स्वयंभू गणपतीपुळे मंदिर (दर्शन: पहाटे ५ ते रात्री ९) आणि डोंगर प्रदक्षिणा प्रत्येक भाविकाला शांतता देते.',
+          hi: 'रायगढ़ का हरिहरेश्वर ‘दक्षिण काशी’ कहलाता है, जहाँ कालभैरव व हरिहरेश्वर दर्शन के बाद निम्न ज्वार में समुद्री प्रदक्षिणा पथ अद्भुत अनुभव देता है। वहीं रत्नागिरी के गणपतीपुले में ४०० वर्ष प्राचीन पश्चिममुखी गणेश प्रतिमा और १ किमी पहाड़ी प्रदक्षिणा अत्यंत पावन मानी जाती है।',
+          en: 'Start in southern Raigad at Harihareshwar—famed as Dakshin Kashi—where pilgrims visit Kalbhairav and Harihareshwar before tracing the wave-carved low-tide coastal pradakshina. Continue south into Ratnagiri to Shri Kshetra Ganpatipule (open 5:00 AM–9:00 PM), where the 400-year-old west-facing Swayambhu Ganesha overlooks golden sands.',
+        },
+      },
+      {
+        heading: {
+          mr: 'मार्लेश्वर गुहा मंदिर व दक्षिण कोकणची काशी कुणकेश्वर',
+          hi: 'मार्लेश्वर गुफा मंदिर और दक्षिण कोंकण की काशी कुणकेश्वर',
+          en: 'Marleshwar Cave Shrine & Cliffside Kunkeshwar Mandir',
+        },
+        body: {
+          mr: 'रत्नागिरीतील संगमेश्वरपासून १८ किमी आत सह्याद्रीच्या कुशीत ४००+ पायऱ्यांवरील मार्लेश्वर गुहा मंदिर आणि बाजूचा धारेश्वर धबधबा भक्ती व निसर्गाचा संगम घडवतो. पुढे सिंधुदुर्गात देवगडजवळील ११व्या शतकातील कुणकेश्वर शिवमंदिर समुद्राच्या कड्यावर दिमाखात उभे असून पायथ्याशी स्वच्छ निळाशार किनारा पसरला आहे.',
+          hi: 'संगमेश्वर से १८ किमी अंदर सह्याद्रि की चट्टान में बसा मार्लेश्वर गुफा मंदिर और धारेश्वर झरना आध्यात्मिक शांति देते हैं, जबकि देवगढ़ का ११वीं शताब्दी का कुणकेश्वर मंदिर सीधे अरब सागर के तट पर विराजमान है।',
+          en: 'Turn inland from Sangameshwar (18 km) to climb the stone steps to Marleshwar’s natural rock-cave Shiva shrine beside Dhareshwar Waterfall. Finally, head south into Sindhudurg to 11th-century Kunkeshwar Mandir near Devgad, standing high on a cliff directly above a serene 5-km white-sand shore.',
+        },
+      },
+    ],
+    practicalChecklist: [
+      { mr: 'गणपतीपुळे (रत्नागिरी स्टेशन ३२ किमी), मार्लेश्वर (संगमेश्वर १८ किमी), कुणकेश्वर (कणकवली ४२ किमी).', hi: 'कोंकण रेलवे के रत्नागिरी, संगमेश्वर रोड और कणकवली स्टेशनों से सभी मंदिर सुगमता से जुड़े हैं।', en: 'Konkan Railway railheads: Mangaon (Harihareshwar), Ratnagiri (Ganpatipule), Sangameshwar (Marleshwar), Kankavli (Kunkeshwar).' },
+      { mr: 'हरिहरेश्वरची समुद्री प्रदक्षिणा केवळ ओहोटीच्या (Low Tide) वेळीच करावी.', hi: 'हरिहरेश्वर का समुद्री प्रदक्षिणा पथ केवल निम्न ज्वार में ही तय करें।', en: 'Walk Harihareshwar’s coastal rock pradakshina strictly during low tide.' },
+      { mr: 'मंदिर दर्शनासाठी सभ्य पारंपरिक वेशभूषा व सकाळची शांत वेळ निवडावी.', hi: 'प्रातःकालीन दर्शन चुनें और मंदिर परंपरा व स्वच्छता का सम्मान करें।', en: 'Visit early morning for peaceful aarti and wear modest temple attire.' },
+    ],
+  },
+  {
+    slug: 'goa-complete-travel-guide-north-south-old-goa',
+    title: {
+      mr: 'गोवा संपूर्ण प्रवास मार्गदर्शक: उत्तर गोव्याचे किल्ले, दक्षिण गोव्याचे शांत किनारे आणि ओल्ड गोवा वारसा',
+      hi: 'गोवा संपूर्ण यात्रा गाइड: उत्तर गोवा के किले, दक्षिण गोवा के शांत तट और ओल्ड गोवा की विरासत',
+      en: 'Complete Goa Travel Guide: Balancing North Goa Forts, South Goa Bays & Old Goa Heritage',
+    },
+    deck: {
+      mr: 'मोपा (GOX) व दाबोळीम (GOI) विमानतळ अंतर, थिवीम-करमाळी-मडगाव रेल्वे स्थानके, फोर्ट अगुआडा, पालोलेम, बॅसिलिका ऑफ बॉम जीझस व मंगेशी मंदिर संपूर्ण माहिती.',
+      hi: 'मोपा (GOX) और दाबोलिम (GOI) एयरपोर्ट, रेलवे स्टेशन, फोर्ट अगुआडा, चापोरा, पालोलेम और ओल्ड गोवा की Google-सत्यापित संपूर्ण यात्रा जानकारी।',
+      en: 'Verified airport & railway transit, seasonal tips, and how to experience North Goa, South Goa, UNESCO Old Goa, and Ponda’s iconic temples in one balanced trip.',
+    },
+    category: 'konkan-beaches',
+    region: 'konkan',
+    coverImage: IMAGES.goaNorthFortBeach,
+    publishedDate: '2026-12-09',
+    readTimeMinutes: 7,
+    featured: true,
+    relatedDestinationSlug: 'north-goa-beaches-forts',
+    sections: [
+      {
+        heading: {
+          mr: 'योग्य विमानतळ आणि रेल्वे स्थानक कसे निवडावे?',
+          hi: 'सही एयरपोर्ट और रेलवे स्टेशन कैसे चुनें?',
+          en: 'Choosing Between Mopa (GOX) & Dabolim (GOI) and Goa’s Railheads',
+        },
+        body: {
+          mr: 'गोव्याला दोन विमानतळे आहेत: उत्तर गोव्यासाठी (कळंगुट, बागा, अंजुना, चापोरा) मनोहर आंतरराष्ट्रीय विमानतळ, मोपा (GOX – ~२७–४२ किमी) अत्यंत सोयीचे आहे, तर दक्षिण गोव्यासाठी (कोलवा, बेनौलिम, पालोलेम) दाबोळीम विमानतळ (GOI – ~२५–६५ किमी) जवळ पडते. कोकण रेल्वेने येताना उत्तर गोव्यासाठी थिवीम (THVM), ओल्ड गोव्यासाठी करमाळी (KRMI – केवळ २ किमी) आणि दक्षिण गोव्यासाठी मडगाव जंक्शन (MAO) उतरावे.',
+          hi: 'गोवा में दो हवाई अड्डे हैं: उत्तर गोवा के लिए मोपा (GOX ~२७–४२ किमी) और दक्षिण गोवा के लिए दाबोलिम (GOI ~२५–६५ किमी) अधिक सुविधाजनक हैं। ट्रेन से आने पर उत्तर गोवा हेतु थिवीम, ओल्ड गोवा हेतु करमाली (~२ किमी) और दक्षिण गोवा हेतु मडगांव जंक्शन उतरना सबसे बेहतर है।',
+          en: 'Pick your arrival hub by region: Manohar International Airport at Mopa (GOX) sits 27–42 km from North Goa’s beaches, while Dabolim Airport (GOI) is closer to Central and South Goa (25 km to Colva, 65 km to Palolem). On the Konkan Railway, alight at Thivim for North Goa, Karmali (just 2 km) for Old Goa, and Madgaon Junction for South Goa.',
+        },
+        marginNote: {
+          mr: 'मोपा (GOX) ते पालोलेम ~१०० किमी (२+ तास) असल्याने दक्षिण गोव्यासाठी दाबोळीम किंवा मडगाव स्टेशन अधिक वेळ वाचवते.',
+          hi: 'दक्षिण गोवा (पालोलेम) के लिए दाबोलिम एयरपोर्ट या मडगांव स्टेशन समय की बड़ी बचत करता है।',
+          en: 'For Palolem & South Goa stays, Dabolim (GOI) or Madgaon Junction saves over an hour compared to Mopa.',
+        },
+      },
+      {
+        heading: {
+          mr: 'उत्तर गोवा विरुद्ध दक्षिण गोवा: कोणासाठी काय योग्य?',
+          hi: 'उत्तर गोवा बनाम दक्षिण गोवा: आपके लिए क्या उपयुक्त है?',
+          en: 'North Goa vs. South Goa: Picking Your Ideal Vibe',
+        },
+        body: {
+          mr: 'जर तुम्हाला १७व्या शतकातील फोर्ट अगुआडा, चापोरा किल्ल्यावरील सूर्यास्त, जलक्रीडा, बाजार आणि उत्साही कॅफे हवे असतील तर उत्तर गोवा निवडा. परंतु जर तुम्हाला स्वच्छ अर्धचंद्राकृती पालोलेम बीच, कायाकिंग, अगोंडाची शांतता आणि काबो दे रामा किल्ल्याचे निसर्गदृश्य हवे असेल, तर दक्षिण गोव्यातील २ रात्रीचा मुक्काम मनाला खरी विश्रांती देतो.',
+          hi: 'यदि आपको ऐतिहासिक फोर्ट अगुआडा, चापोरा सूर्यास्त, जलक्रीड़ा और जीवंत बाजार पसंद हैं तो उत्तर गोवा चुनें; वहीं शांत अर्धचंद्राकार पालोलेम, अगोंडा तट और काबो दे रामा किले के सुकून के लिए दक्षिण गोवा सर्वश्रेष्ठ है।',
+          en: 'Choose North Goa for Fort Aguada’s lighthouse, Chapora sunset views, water sports at Baga–Calangute, and lively markets. Choose South Goa for tranquil crescent Palolem, peaceful Agonda sands, kayaking, and cliffside sunsets at Cabo de Rama Fort—or split a 4-day trip evenly between both.',
+        },
+      },
+      {
+        heading: {
+          mr: 'ओल्ड गोवा UNESCO वारसा व फोंड्यातील प्राचीन मंदिरे',
+          hi: 'ओल्ड गोवा UNESCO धरोहर और पोंडा के प्रसिद्ध मंदिर',
+          en: 'Don’t Miss: UNESCO Old Goa & Ponda’s Temple Circuit',
+        },
+        body: {
+          mr: 'एक दिवस खास गोव्याच्या सांस्कृतिक वारशासाठी ठेवा: सकाळी पणजीजवळील ओल्ड गोव्यात बॅसिलिका ऑफ बॉम जीझस व से कॅथेड्रल पहा, दुपारी प्रियोळमधील श्री मंगेशी व कवळ्यातील श्री शांतादुर्गा मंदिरांचे दर्शन घ्या (पारंपरिक सभ्य वेशभूषा ठेवा) आणि संध्याकाळी पणजीतील रंगीबेरंगी फॉन्टेनहास गल्ल्यांमध्ये फेरफटका मारा.',
+          hi: 'गोवा यात्रा का एक दिन सांस्कृतिक विरासत के नाम करें: सुबह ओल्ड गोवा में बेसिलिका ऑफ बॉम जीसस व से कैथेड्रल, दोपहर में पोंडा के श्री मंगेशी व श्री शांतादुर्गा मंदिर और शाम को पणजी के रंगीन फॉन्टेनहास में हेरिटेज वॉक।',
+          en: 'Dedicate one day to Goa’s living heritage: explore the UNESCO-listed Basilica of Bom Jesus and Se Cathedral in Old Goa by morning, drive 12 km inland to Shri Mangueshi and Shri Shantadurga temples in Ponda, and finish with golden-hour photographs in Panaji’s Fontainhas Latin Quarter.',
+        },
+      },
+    ],
+    practicalChecklist: [
+      { mr: 'नोव्हेंबर ते फेब्रुवारी हा सर्वोत्तम हंगाम; डिसेंबरच्या शेवटच्या आठवड्यात आगाऊ बुकिंग आवश्यक.', hi: 'नवंबर से फरवरी सर्वोत्तम समय; दिसंबर के अंतिम सप्ताह में पहले से बुकिंग कराएँ।', en: 'Peak weather: November–February; pre-book stays and vehicles well ahead for late December.' },
+      { mr: 'ओल्ड गोवा चर्च आणि मंगेशी-शांतादुर्गा मंदिरात सभ्य वेशभूषा (खांदे व गुडघे झाकलेले) परिधान करावी.', hi: 'चर्च और पोंडा मंदिरों में मर्यादित पारंपरिक वेशभूषा पहनें।', en: 'Dress modestly when entering Old Goa churches and Ponda temples.' },
+      { mr: 'दोनचाकी चालवताना हेल्मेट व वैध परवाना सोबत ठेवावा; गोवा माईल किंवा प्रीपेड टॅक्सी वापरावी.', hi: 'दोपहिया चलाते समय हेलमेट व लाइसेंस अनिवार्य है।', en: 'Carry a valid driving licence and wear helmets; obey beach lifeguard flags.' },
+    ],
+  },
+  {
+    slug: 'konkan-to-goa-4-day-itinerary-from-mumbai-pune',
+    title: {
+      mr: 'दक्षिण कोकण आणि गोवा ४ दिवसांचा प्रवास आराखडा (मुंबई-पुण्याहून NH 66 व कोकण रेल्वे)',
+      hi: 'दक्षिण कोंकण और गोवा ४ दिन की संपूर्ण यात्रा योजना (मुंबई-पुणे से रोड व ट्रेन गाइड)',
+      en: 'How to Plan a 4-Day South Konkan & Goa Coastal Trip from Mumbai or Pune',
+    },
+    deck: {
+      mr: 'विजयदुर्ग, कुणकेश्वर, सिंधुदुर्ग-तारकर्ली आणि पुढे उत्तर व दक्षिण गोवा—अंतर, मुक्काम आणि आदर्श दिवसनिहाय वेळापत्रक.',
+      hi: 'विजयदुर्ग, कुणकेश्वर, मालवण-तारकर्ली से होते हुए उत्तर और दक्षिण गोवा तक ४ दिनों की संतुलित यात्रा रूपरेखा।',
+      en: 'A practical 4-day itinerary pairing Sindhudurg’s sea forts and clear Malvan shores with North Goa, Old Goa, and South Goa.',
+    },
+    category: 'weekend-getaways',
+    region: 'konkan',
+    coverImage: IMAGES.goaSouthPalolemBay,
+    publishedDate: '2026-12-10',
+    readTimeMinutes: 5,
+    featured: false,
+    relatedDestinationSlug: 'south-goa-palolem-cabo-de-rama',
+    sections: [
+      {
+        heading: {
+          mr: 'दिवस १ व २: देवगड-कुणकेश्वर, सिंधुदुर्ग किल्ला आणि देवबाग संगम',
+          hi: 'दिन १ व २: कुणकेश्वर, सिंधुदुर्ग किला और देवबाग संगम',
+          en: 'Days 1–2: Vijaydurg, Kunkeshwar, Sindhudurg Fort & Devbag',
+        },
+        body: {
+          mr: 'पुणे किंवा कोल्हापूरहून फोंडा/गगनबावडा घाटाद्वारे दक्षिण कोकणात प्रवेश करा. पहिल्या दिवशी देवगडमधील कुणकेश्वर मंदिर व विजयदुर्ग किल्ला पाहून मालवण-तारकर्ली येथे मुक्काम करा. दुसऱ्या दिवशी सकाळी बोटीने किल्ले सिंधुदुर्ग दर्शन आणि दुपारी देवबाग संगम-भोगवे बीचवर निवांत सूर्यास्त अनुभवा.',
+          hi: 'पुणे/कोल्हापुर से फोंडा घाट होते हुए पहले दिन कुणकेश्वर मंदिर व विजयदुर्ग देखकर मालवण में ठहरें। दूसरे दिन सुबह सिंधुदुर्ग किला और शाम देवबाग संगम व मालवणी भोजन का आनंद लें।',
+          en: 'Enter Sindhudurg via Phonda or Gaganbawda Ghat. Visit Vijaydurg Fort and cliffside Kunkeshwar Mandir on Day 1 before checking in near Malvan. On Day 2, take the early ferry to Sindhudurg Fort and unwind at Devbag Sangam and Bhogwe Beach.',
+        },
+      },
+      {
+        heading: {
+          mr: 'दिवस ३ व ४: मालवण ते उत्तर गोवा, ओल्ड गोवा आणि दक्षिण गोवा',
+          hi: 'दिन ३ व ४: मालवण से उत्तर गोवा, ओल्ड गोवा और दक्षिण गोवा',
+          en: 'Days 3–4: Crossing into North Goa, Old Goa & Palolem',
+        },
+        body: {
+          mr: 'तिसऱ्या दिवशी सकाळी मालवणहून NH 66 ने अवघ्या ३ तासांत (~११० किमी) उत्तर गोव्यात पोहोचा; चापोरा किल्ला, वागातोर आणि फोर्ट अगुआडा पहा. चौथ्या दिवशी सकाळी ओल्ड गोवा (बॅसिलिका ऑफ बॉम जीझस) व श्री मंगेशी मंदिर पाहून दुपारी दक्षिण गोव्यातील काबो दे रामा किल्ला किंवा पालोलेम किनाऱ्यावर प्रवासाची गोड सांगता करा.',
+          hi: 'तीसरे दिन मालवण से मात्र ~११० किमी (३ घंटे) चलकर उत्तर गोवा पहुँचें और चापोरा व फोर्ट अगुआडा देखें। चौथे दिन ओल्ड गोवा, श्री मंगेशी मंदिर और दक्षिण गोवा में पालोलेम या काबो दे रामा किले पर यात्रा संपन्न करें।',
+          en: 'On Day 3, drive just 110 km (~3 hrs) south on NH 66 from Malvan into North Goa for Chapora Fort, Vagator, and Fort Aguada. On Day 4, tour Old Goa and Shri Mangueshi Temple before unwinding at Cabo de Rama Fort and crescent Palolem Beach in South Goa.',
+        },
+      },
+    ],
+    practicalChecklist: [
+      { mr: 'मालवण ते उत्तर गोवा अंतर फक्त ~११० किमी असल्याने कोकण + गोवा एकत्र करणे अतिशय सोयीचे होते.', hi: 'मालवण से उत्तर गोवा मात्र ~११० किमी है, जिससे दोनों क्षेत्र एक ही यात्रा में जुड़ जाते हैं।', en: 'Malvan sits just ~110 km north of North Goa—making a combined Konkan–Goa loop effortless.' },
+      { mr: 'रेल्वेने प्रवास करताना जाताना कुडाळला उतरावे आणि परतीसाठी मडगाव किंवा थिवीम स्टेशन निवडावे.', hi: 'ट्रेन से जाते समय कुडाल उतरें और वापसी मडगांव या थिवीम से करें।', en: 'By Konkan Railway: alight at Kudal outbound and board your return train from Thivim or Madgaon.' },
+    ],
+  },
 ];
 
 export function getBlogBySlug(slug: string): BlogArticle | undefined {
   return BLOG_ARTICLES.find((b) => b.slug === slug);
 }
+
