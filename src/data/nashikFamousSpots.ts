@@ -30,7 +30,7 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7920° E',
       mapQuery: 'Ramkund,Panchavati,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.panchavatiGhats,
+    coverImage: IMAGES.panchavatiRamkund,
     galleryImages: [
       {
         src: IMAGES.panchavatiGhats,
@@ -41,7 +41,7 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
         },
       },
       {
-        src: IMAGES.trimbakeshwarBrahmagiri,
+        src: IMAGES.panchavatiRamkund,
         caption: {
           mr: 'गोदावरीच्या पवित्र प्रवाहाचा नाशिक व त्र्यंबकेश्वर धार्मिक वारसा',
           hi: 'गोदावरी नदी से जुड़ी नाशिक और त्र्यंबकेश्वर की तीर्थ परंपरा',
@@ -178,10 +178,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7945° E',
       mapQuery: 'Kalaram+Mandir,Panchavati,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.gondeshwarTemple,
+    coverImage: IMAGES.kalaramTemple,
     galleryImages: [
       {
-        src: IMAGES.gondeshwarTemple,
+        src: IMAGES.kalaramTemple,
         caption: {
           mr: 'नाशिक विभागातील काळ्या पाषाणातील पारंपरिक मंदिर स्थापत्य वारसा',
           hi: 'नाशिक क्षेत्र की पारंपरिक काले पाषाण की मंदिर वास्तुकला परंपरा',
@@ -189,7 +189,7 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
         },
       },
       {
-        src: IMAGES.panchavatiGhats,
+        src: IMAGES.kalaramTemple,
         caption: {
           mr: 'काळाराम मंदिरापासून पायी अंतरावरील पंचवटी आणि गोदावरी घाट',
           hi: 'कालाराम मंदिर से पैदल दूरी पर स्थित पंचवटी और गोदावरी घाट',
@@ -325,10 +325,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7955° E',
       mapQuery: 'Sita+Gufa,Panchavati,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.panchavatiGhats,
+    coverImage: IMAGES.sitagufa,
     galleryImages: [
       {
-        src: IMAGES.panchavatiGhats,
+        src: IMAGES.sitagufa,
         caption: {
           mr: 'पंचवटीतील प्राचीन वारसा परिसर व गोदावरी काठ',
           hi: 'पंचवटी का प्राचीन धार्मिक परिसर और गोदावरी तट',
@@ -454,10 +454,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7927° E',
       mapQuery: 'Kapaleshwar+Mahadev+Temple,Panchavati,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.trimbakeshwarBrahmagiri,
+    coverImage: IMAGES.kapaleshwarTemple,
     galleryImages: [
       {
-        src: IMAGES.trimbakeshwarBrahmagiri,
+        src: IMAGES.kapaleshwarTemple,
         caption: {
           mr: 'नाशिक जिल्ह्यातील प्राचीन शैव मंदिर परंपरा',
           hi: 'नाशिक क्षेत्र की प्राचीन शैव मंदिर परंपरा',
@@ -590,24 +590,16 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7924° E',
       mapQuery: 'Naroshankar+Temple,Panchavati,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.panchavatiGhats,
+    coverImage: IMAGES.naroshankar,
     galleryImages: [
       {
-        src: IMAGES.panchavatiGhats,
+        src: IMAGES.naroshankar,
         caption: {
           mr: 'गोदावरी नदीकाठावरील ऐतिहासिक दगडी घाट आणि मंदिर परिसर, पंचवटी',
           hi: 'गोदावरी तट पर स्थित ऐतिहासिक घाट एवं मंदिर वास्तुकला, पंचवटी',
           en: 'Historic Godavari riverfront temples and stone ghats in Panchavati, Nashik',
         },
-      },
-      {
-        src: IMAGES.gondeshwarTemple,
-        caption: {
-          mr: 'नाशिक परिसरातील कोरीव दगडी मंदिर स्थापत्य परंपरा',
-          hi: 'नाशिक क्षेत्र की नक्काशीदार पाषाण मंदिर परंपरा',
-          en: 'Carved basalt temple architecture across Nashik heritage sites',
-        },
-      },
+      }
     ],
     tagline: {
       mr: '१७४७ मधील गोदावरी काठावरील कोरीव शिवमंदिर आणि वसई मोहिमेतील ऐतिहासिक ‘नरोशंकर घंटा’',
@@ -726,10 +718,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7907° E',
       mapQuery: 'Sundarnarayan+Temple,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.gondeshwarTemple,
+    coverImage: IMAGES.sundarnarayan,
     galleryImages: [
       {
-        src: IMAGES.gondeshwarTemple,
+        src: IMAGES.sundarnarayan,
         caption: {
           mr: 'नाशिक परिसरातील प्राचीन दगडी शिखर आणि कोरीव मंदिर स्थापत्य',
           hi: 'नाशिक क्षेत्र की नक्काशीदार पाषाण मंदिर वास्तुकला',
@@ -1145,22 +1137,14 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.8378° E',
       mapQuery: 'Muktidham+Temple,Nashik+Road,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.gondeshwarTemple,
+    coverImage: IMAGES.muktidham,
     galleryImages: [
       {
-        src: IMAGES.gondeshwarTemple,
+        src: IMAGES.muktidham,
         caption: {
           mr: 'नाशिक जिल्ह्यातील विविध धार्मिक वारसा व मंदिर परंपरा',
           hi: 'नाशिक क्षेत्र की समृद्ध मंदिर एवं सांस्कृतिक परंपरा',
           en: 'Rich temple heritage across Nashik district',
-        },
-      },
-      {
-        src: IMAGES.panchavatiGhats,
-        caption: {
-          mr: 'नाशिक रोडपासून पंचवटी व गोदावरी घाटाकडे जाणारा तीर्थ मार्ग',
-          hi: 'नाशिक रोड से पंचवटी और गोदावरी घाट का तीर्थ मार्ग',
-          en: 'Pilgrimage corridor connecting Nashik Road to Panchavati',
         },
       },
     ],
@@ -1286,10 +1270,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7299° E',
       mapQuery: 'Someshwar+Temple,Gangapur+Road,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.trimbakeshwarBrahmagiri,
+    coverImage: IMAGES.someshwarTemple,
     galleryImages: [
       {
-        src: IMAGES.trimbakeshwarBrahmagiri,
+        src: IMAGES.someshwarTemple,
         caption: {
           mr: 'नाशिकच्या निसर्गरम्य परिसरातील प्राचीन शिवमंदिर वारसा',
           hi: 'नाशिक के प्राकृतिक परिवेश में स्थित प्राचीन शिव मंदिर परंपरा',
@@ -1427,10 +1411,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7198° E',
       mapQuery: 'Someshwar+Waterfall,Dudhsagar+Waterfall,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.sahyadriWaterfall,
+    coverImage: IMAGES.someshwarwaterfall,
     galleryImages: [
       {
-        src: IMAGES.sahyadriWaterfall,
+        src: IMAGES.someshwarwaterfall,
         caption: {
           mr: 'पावसाळ्यात काळ्या खडकांवरून कोसळणारा फेसाळ पांढराशुभ्र जलप्रपात',
           hi: 'मानसून में काली चट्टानों से गिरता दूधिया सफेद जलप्रपात',
@@ -1564,10 +1548,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7260° E',
       mapQuery: 'Someshwar,Gangapur+Road,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.anjaneriPlateau,
+    coverImage: IMAGES.someshwarparisar,
     galleryImages: [
       {
-        src: IMAGES.anjaneriPlateau,
+        src: IMAGES.someshwarparisar,
         caption: {
           mr: 'नाशिकच्या पश्चिमेकडील हिरवागार परिसर आणि सह्याद्रीची पार्श्वभूमी',
           hi: 'नाशिक के पश्चिमी बाहरी क्षेत्र की हरियाली और सह्याद्रि परिदृश्य',
@@ -1575,7 +1559,7 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
         },
       },
       {
-        src: IMAGES.sahyadriWaterfall,
+        src: IMAGES.someshwarwaterfall,
         caption: {
           mr: 'सोमेश्वर परिसरातील पावसाळी जलप्रवाह आणि निसर्गसौंदर्य',
           hi: 'सोमेश्वर क्षेत्र का मानसूनी जलप्रपात और प्राकृतिक सौंदर्य',
@@ -1700,24 +1684,17 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.6717° E',
       mapQuery: 'Gangapur+Dam,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.nandurMadhmeshwar,
+    coverImage: IMAGES.gangapurdam,
     galleryImages: [
       {
-        src: IMAGES.nandurMadhmeshwar,
+        src: IMAGES.gangapurdam,
         caption: {
           mr: 'नाशिक जिल्ह्यातील गोदावरी खोऱ्यातील विस्तीर्ण जलाशय आणि निसर्गसौंदर्य',
           hi: 'नाशिक जिले में गोदावरी घाटी का विशाल जलाशय और प्राकृतिक दृश्य',
           en: 'Expansive Godavari basin waters and tranquil horizons in Nashik district',
         },
       },
-      {
-        src: IMAGES.anjaneriPlateau,
-        caption: {
-          mr: 'गंगापूर धरणापलीकडील सह्याद्रीच्या डोंगररांगा',
-          hi: 'गंगापुर बांध के आसपास की सह्याद्रि पहाड़ियाँ',
-          en: 'Sahyadri hill silhouettes framing Nashik’s western reservoirs',
-        },
-      },
+      
     ],
     tagline: {
       mr: 'गोदावरी नदीवरील महाराष्ट्रातील प्रमुख मातीचे धरण, विस्तीर्ण जलाशय आणि शांत सूर्यास्त दृश्य',
@@ -1842,10 +1819,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.8124° E',
       mapQuery: 'Tapovan+Shri+Ram+Srushti,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.panchavatiGhats,
+    coverImage: IMAGES.tapovan,
     galleryImages: [
       {
-        src: IMAGES.panchavatiGhats,
+        src: IMAGES.tapovan,
         caption: {
           mr: 'गोदावरी व कपिला संगमाजवळील ऐतिहासिक तपोवन आणि पंचवटी वारसा परिसर',
           hi: 'गोदावरी और कपिला नदी क्षेत्र से जुड़ा ऐतिहासिक तपोवन व पंचवटी परिसर',
@@ -1853,7 +1830,7 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
         },
       },
       {
-        src: IMAGES.gondeshwarTemple,
+        src: IMAGES.ramsrushti,
         caption: {
           mr: 'नाशिकच्या आध्यात्मिक पर्यटन परंपरेतील भव्य मंदिर व उद्यान परिसर',
           hi: 'नाशिक की आध्यात्मिक पर्यटन परंपरा से जुड़ा क्षेत्र',
@@ -1989,10 +1966,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7686° E',
       mapQuery: 'Chambhar+Leni+Gajapantha+Jain+Caves,Mhasrul,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.pandavleniCaves,
+    coverImage: IMAGES.jainleni,
     galleryImages: [
       {
-        src: IMAGES.pandavleniCaves,
+        src: IMAGES.jainleni,
         caption: {
           mr: 'नाशिक जिल्ह्यातील प्राचीन शैलकृत लेणी व डोंगरी वारसा परंपरा',
           hi: 'नाशिक जिले की प्राचीन शैलकृत गुफा और पर्वतीय विरासत परंपरा',
@@ -2136,10 +2113,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.7512° E',
       mapQuery: 'Pandit+Jawaharlal+Nehru+Botanical+Garden+Butterfly+Garden,Pandavleni,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.anjaneriPlateau,
+    coverImage: IMAGES.butterfly,
     galleryImages: [
       {
-        src: IMAGES.anjaneriPlateau,
+        src: IMAGES.butterfly,
         caption: {
           mr: 'पांडवलेणी डोंगराच्या पायथ्याशी निसर्गसंपन्न हिरवळ आणि वन उद्यान परिसर',
           hi: 'पांडवलेणी पहाड़ी की तलहटी में हरा-भरा वन उद्यान और प्रकृति क्षेत्र',
@@ -2283,10 +2260,10 @@ export const NASHIK_FAMOUS_SPOTS: Destination[] = [
       lng: '73.6889° E',
       mapQuery: 'Sula+Vineyards,Govardhan+Village,Gangapur+Savargaon+Road,Nashik,Maharashtra',
     },
-    coverImage: IMAGES.anjaneriPlateau,
+    coverImage: IMAGES.sulawine,
     galleryImages: [
       {
-        src: IMAGES.anjaneriPlateau,
+        src: IMAGES.sulawine,
         caption: {
           mr: 'गंगापूर धरण परिसरातील हिरव्यागार द्राक्षबागा व सह्याद्री डोंगररांगांची पार्श्वभूमी',
           hi: 'गंगापुर बांध क्षेत्र की हरियाली और सह्याद्रि पहाड़ियों की पृष्ठभूमि',

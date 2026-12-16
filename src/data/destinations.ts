@@ -703,10 +703,10 @@ export const DESTINATIONS: Destination[] = [
     featured: false,
     distanceFromNashikKm: '8',
     coordinates: { lat: '19.9415° N', lng: '73.7491° E', mapQuery: 'Dadasaheb+Phalke+Smarak,Nashik,Maharashtra' },
-    coverImage: IMAGES.pandavleniCaves,
+    coverImage: IMAGES.phalakesmarak,
     galleryImages: [
       {
-        src: IMAGES.pandavleniCaves,
+        src: IMAGES.phalakesmarak,
         caption: {
           mr: 'फाळके स्मारकाच्या वरच्या डोंगरावरील प्राचीन त्रिरश्मी (पांडवलेणी) बौद्ध लेणी',
           hi: 'दादासाहेब फाल्के स्मारक के ठीक ऊपर स्थित प्राचीन पांडवलेणी बौद्ध गुफाएँ',

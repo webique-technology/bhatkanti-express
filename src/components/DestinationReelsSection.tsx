@@ -77,7 +77,7 @@ export function DestinationReelsSection({
         </div>
 
         <a
-          href="https://www.instagram.com/bhatkanti.express?dmpr=Ymtldnd3M3E3ZnVt"
+          href=" https://www.instagram.com/reel/Df_O5Xxvo41/?dmpr=bHZmdnVnbzd2MjV3"
           target="_blank"
           rel="noopener noreferrer"
           className={`inline-flex items-center gap-2 text-sm font-semibold transition-colors shrink-0 ${

@@ -1,8 +1,18 @@
 export const DESTINATION_IMAGE_SETS = {
   gondeshwarTemple: [
-    '/src/assets/images/dest_gondeshwar_temple_1796370538741.jpg',
-    '/src/assets/images/hero_godavari_panchavati_1796370537662.jpg',
-    '/src/assets/images/dest_trimbakeshwar_brahmagiri_1796374055827.jpg',
+    '/src/assets/images/gondeshwar-bhatkanti.webp',
+    '/src/assets/images/gondeshwar/gondeshwar-1.webp',
+    '/src/assets/images/gondeshwar/gondeshwar-2.webp',
+    '/src/assets/images/gondeshwar/gondeshwar-3.webp',
+    '/src/assets/images/gondeshwar/gondeshwar-4.webp',
+    '/src/assets/images/gondeshwar/gondeshwar-5.webp'
+    
+  ],
+  nandurMadhmeshwar: [
+    '/src/assets/images/nandur/bhatkanti-nandur.webp',
+    '/src/assets/images/nandur/bhatkanti-nandur1.webp',
+    '/src/assets/images/nandur/bhatkanti-nandur2.webp',
+    '/src/assets/images/nandur/bhatkanti-nandur3.webp'
   ],
 } as const;
 
@@ -15,16 +25,34 @@ export function getGalleryImageUrls(images: readonly string[] | string): readonl
 }
 
 export const IMAGES = {
-  sahyadriFort: '/src/assets/images/hero_sahyadri_fort_1796370539919.jpg',
-  panchavatiGhats: '/src/assets/images/hero_godavari_panchavati_1796370537662.jpg',
+  toptwentibanner:'/src/assets/images/bhatkanti-offer.webp',
+  sahyadriFort: '/src/assets/images/raigad-bhatkanti.webp',
+  panchavatiGhats: '/src/assets/images/panchavati-bhatkanti.webp',
+  panchavatiRamkund: '/src/assets/images/bhatakanti-panchavati.webp',
+  sitagufa: '/src/assets/images/bhatakanti-sita-gufa.webp',
+  kapaleshwarTemple: '/src/assets/images/bhatakanti-kapaleshwar.webp',
+  naroshankar: '/src/assets/images/bhatakanti-naroshankar.webp',
+  sundarnarayan: '/src/assets/images/bhatkanti-sundarnarayan.webp',
+  tapovan: '/src/assets/images/bhatkanti-tapovan.webp',
+  ramsrushti: '/src/assets/images/bhatkanti-ramsrushti.webp',
+  jainleni: '/src/assets/images/bhatkanti-jainleni.webp',
+  phalakesmarak: '/src/assets/images/bhatkanti-phalake.webp',
+  muktidham: '/src/assets/images/bhatakanti-muktidham.webp',
+  someshwarTemple: '/src/assets/images/bhatakanti-someshwar.webp',
+  someshwarwaterfall: '/src/assets/images/bhatkanti-someshwar-waterfall.webp',
+  someshwarparisar: '/src/assets/images/bhatkanti-someshwar-parisar.webp',
+  gangapurdam: '/src/assets/images/bhatkanti-gangapur.webp',
+  butterfly: '/src/assets/images/bhatkanti-butterfly.webp',
+  sulawine: '/src/assets/images/bhatkanti-sula.webp',
   gondeshwarTemple: getCoverImage(DESTINATION_IMAGE_SETS.gondeshwarTemple),
-  nandurMadhmeshwar: '/src/assets/images/dest_nandur_madhmeshwar_1796370541931.jpg',
-  myanmarGate: '/src/assets/images/dest_myanmar_gate_igatpuri_1796370544803.jpg',
+  nandurMadhmeshwar: getCoverImage(DESTINATION_IMAGE_SETS.nandurMadhmeshwar),
+  myanmarGate: '/src/assets/images/bhatkanti-myanmar.webp',
+  kalaramTemple: '/src/assets/images/bhatakanti-kalaram.webp',
   konkanCoast: '/src/assets/images/dest_konkan_coast_1796370549026.jpg',
-  trimbakeshwarBrahmagiri: '/src/assets/images/dest_trimbakeshwar_brahmagiri_1796374055827.jpg',
+  trimbakeshwarBrahmagiri: '/src/assets/images/trimbakeshwar-bhatkanti.webp',
   sahyadriWaterfall: '/src/assets/images/dest_sahyadri_waterfall_1796374056904.jpg',
-  anjaneriPlateau: '/src/assets/images/dest_anjaneri_plateau_1796374058652.jpg',
-  pandavleniCaves: '/src/assets/images/dest_pandavleni_caves_1796374058065.jpg',
+  anjaneriPlateau: '/src/assets/images/anjaneri-bhatkanti.webp',
+  pandavleniCaves: '/src/assets/images/bhatkanti-pandawaleni.webp',
   roomDeluxeCourtyard: '/src/assets/images/room_deluxe_courtyard_1796751356261.jpg',
   roomFamilySuite: '/src/assets/images/room_family_suite_1796751330606.jpg',
   roomCottageKonkan: '/src/assets/images/room_cottage_konkan_1796751335185.jpg',

@@ -80,7 +80,7 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     slug: 'first-20-business-free-offer',
     isOfferSlide: true,
-    image: IMAGES.anjaneriPlateau,
+    image: IMAGES.toptwentibanner,
     coords: 'FIRST 20 ONLY · 0% COMMISSION',
     kicker: {
       mr: 'मर्यादित लॉन्च ऑफर · घाई करा',
