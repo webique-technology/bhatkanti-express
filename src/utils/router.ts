@@ -31,6 +31,7 @@ const RESERVED_ROOT_SEGMENTS = new Set([
   'search',
   'privacy-policy',
   'terms-disclaimer',
+  'refund-cancellation-policy',
   'owner-enquiries',
   'category',
   'region',

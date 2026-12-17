@@ -44,7 +44,13 @@ function toAbsImage(origin: string, src: string): string {
 
 function resolveChangeFreq(subpath: string): ChangeFreq {
   if (subpath === '/') return 'daily';
-  if (subpath === '/privacy-policy' || subpath === '/terms-disclaimer') return 'yearly';
+  if (
+    subpath === '/privacy-policy' ||
+    subpath === '/terms-disclaimer' ||
+    subpath === '/refund-cancellation-policy'
+  ) {
+    return 'yearly';
+  }
   if (subpath === '/about' || subpath === '/contact' || subpath === '/faq') return 'monthly';
   return 'weekly';
 }

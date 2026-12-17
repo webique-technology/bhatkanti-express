@@ -196,6 +196,15 @@ export function Footer({ lang, onNavigate, isHome = false }: FooterProps) {
                   </a>
                 </li>
                 <li>
+                  <a href={`/${lang}/refund-cancellation-policy`} onClick={linkClick('/refund-cancellation-policy')} className="hover:text-ochre-400 transition-colors">
+                    {lang === 'mr'
+                      ? 'परतावा व रद्दीकरण धोरण'
+                      : lang === 'hi'
+                        ? 'रिफंड व रद्दीकरण नीति'
+                        : 'Refund & Cancellation Policy'}
+                  </a>
+                </li>
+                <li>
                   <a href={`/${lang}/owner-enquiries`} onClick={linkClick('/owner-enquiries')} className="hover:text-ochre-400 transition-colors">
                     {lang === 'mr'
                       ? 'चौकशी ट्रॅकर'

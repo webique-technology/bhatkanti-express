@@ -36,6 +36,7 @@ import { LocationSearchPage } from './pages/LocationSearchPage';
 import { MaharashtraRegionsPage } from './pages/MaharashtraRegionsPage';
 import { OwnerEnquiriesPage } from './pages/OwnerEnquiriesPage';
 import { RegionPage } from './pages/RegionPage';
+import { RefundPolicyPage } from './pages/RefundPolicyPage';
 import { RESTAURANTS_SEO_FAQS, RestaurantsCafesPage } from './pages/RestaurantsCafesPage';
 import { SimhasthaKumbhPage } from './pages/SimhasthaKumbhPage';
 import { TravelPackageDetailPage } from './pages/TravelPackageDetailPage';
@@ -816,6 +817,28 @@ export default function App() {
         url: currentUrl,
         inLanguage: lang,
       };
+    } else if (segments[0] === 'refund-cancellation-policy') {
+      const refundLabel =
+        lang === 'mr'
+          ? 'परतावा आणि रद्दीकरण धोरण (Refund & Cancellation Policy)'
+          : lang === 'hi'
+            ? 'रिफंड एवं रद्दीकरण नीति (Refund & Cancellation Policy)'
+            : 'Refund & Cancellation Policy';
+      title = `${refundLabel} | ${brand}`;
+      description =
+        lang === 'mr'
+          ? 'भटकंती एक्सप्रेसचे व्यवसाय सूचीकरण सदस्यत्व परतावा व रद्दीकरण धोरण: मासिक, ६ महिने व १ वर्ष योजना अटी, परतावा प्रक्रिया आणि ग्राहक प्रवास व्यवहार स्पष्टता.'
+          : lang === 'hi'
+            ? 'भटकंती एक्सप्रेस व्यवसाय सूचीकरण सदस्यता रिफंड एवं रद्दीकरण नीति: मासिक, 6 माह व 1 वर्ष योजना नियम, रिफंड प्रक्रिया और ग्राहक लेन-देन स्पष्टता।'
+            : 'Refund & Cancellation Policy for Bhatkanti Express business listing subscriptions: monthly, 6-month, and annual refund terms, processing time, and direct transaction clarity.';
+      breadcrumbItems = [{ label: t.nav.home, subpath: '/' }, { label: refundLabel }];
+      primarySchema = {
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: currentUrl,
+        inLanguage: lang,
+      };
     } else if (segments[0] === 'owner-enquiries') {
       title =
         lang === 'mr'
@@ -1075,6 +1098,10 @@ export default function App() {
 
     if (first === 'terms-disclaimer') {
       return <LegalPage lang={lang} mode="terms" onNavigate={navigate} />;
+    }
+
+    if (first === 'refund-cancellation-policy') {
+      return <RefundPolicyPage lang={lang} onNavigate={navigate} />;
     }
 
     if (first === 'owner-enquiries') {
